@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0">
+  <meta name="description" content="Questionário de percepção e interpretação de obras de arte.">
+  <title>Quiz de percepção de obras de arte | TIC-s</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="config.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="TIC-s — voltar ao início">
+        <span class="brand-mark" aria-hidden="true">T</span>
+        <span>TIC-s <small>Pesquisa em artes</small></span>
+      </a>
+      <span class="edition">Versão de demonstração</span>
+    </header>
+    <main class="layout">
+      <aside class="intro-panel" aria-label="Sobre a atividade">
+        <span class="eyebrow">Um olhar, muitas interpretações</span>
+        <h1>O que você <em>percebe</em> em uma obra de arte?</h1>
+        <p>Este questionário convida você a registrar como imaginou uma obra e quais elementos mais chamaram sua atenção.</p>
+        <div class="line-art" aria-hidden="true"><span></span><span></span><span></span></div>
+        <div class="meta-block">
+          <span class="meta-label">Como funciona</span>
+          <p>Você pode marcar mais de uma alternativa. Não há respostas certas ou erradas.</p>
+        </div>
+      </aside>
+      <section class="form-panel" aria-label="Questionário">
+        <div id="app" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer class="footer">
+      <span>TIC-s · Protótipo para pesquisa acadêmica</span>
+      <span>Respostas não enviadas pela internet nesta versão</span>
+    </footer>
+  </div>
+</body>
+</html>
