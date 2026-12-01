@@ -27,13 +27,19 @@ const works=[
  {id:"obra-23",title:"Charlotte e Sarah Carteret-Hardy",artist:"Thomas Lawrence",year_label:"1801",image_url:"https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-23.jpg",image_path:null,audio_path:null,transcript:"",position:23,active:true}
 ];
 const qs=works.map((w,i)=>({id:"question-"+i,artwork_id:w.id,prompt:"O que você conseguiu imaginar melhor na obra?",options:[{code:"A",text:"A cena principal"},{code:"H",text:"Não consegui imaginar",exclusive:true}],position:1,multiple:true,active:true}));
+const v={id:"visit-1",display_name:"Pessoa de teste",consented_at:"2026-12-01T08:00:00Z",created_at:"2026-12-01T08:00:00Z"};
+const response={id:"answer-1",visit_id:v.id,artwork_id:"obra-07",question_id:"question-0",selections:["A"],question_snapshot:{prompt:"O que você conseguiu imaginar melhor na obra?",options:qs[0].options},created_at:"2026-12-01T08:05:00Z"};
+const all={gallery_artworks:works,gallery_questions:qs,gallery_visits:[v],gallery_answers:[response],exhibitions:[{id:"exhibition-1",title:"Pesquisa formal",status:"draft",slug:"formal"}],admins:[{user_id:"admin-1"}]};
 return{
+ auth:{getUser(){return Promise.resolve({data:{user:{id:"admin-1",email:"admin@example.test",is_anonymous:false}},error:null})},signOut(){return Promise.resolve({error:null})}},
  from(table){return{
    select(){return this},
    eq(k,v){this._filter=(this._filter||[]).concat([[k,v]]);return this},
    order(){return this},
+   range(){return this},
+   maybeSingle(){return Promise.resolve({data:all[table]?.[0]||null,error:null})},
    insert(rows){window.__writes.push({table,rows});return Promise.resolve({error:null})},
-   then(ok,bad){let data=table==="gallery_artworks"?works:table==="gallery_questions"?qs:[];for(const [key,value] of(this._filter||[]))data=data.filter(x=>x[key]===value);return Promise.resolve({data,error:null}).then(ok,bad)}
+   then(ok,bad){let data=all[table]||[];for(const [key,value] of(this._filter||[]))data=data.filter(x=>x[key]===value);return Promise.resolve({data,error:null}).then(ok,bad)}
  }},
  storage:{from(bucket){return{getPublicUrl(path){return {data:{publicUrl:"https://example.com/"+bucket+"/"+path}}}}}}
 };
@@ -76,8 +82,18 @@ try{
     await page.reload({waitUntil:"domcontentloaded"});
     await page.locator("#visitor-name").waitFor();
     assert.equal(await page.locator("#visitor-name").inputValue(),"");
+    // O painel exige perfil ADM; a simulação concede um usuário sem alterar o backend real.
+    await page.goto(url+"admin.html",{waitUntil:"domcontentloaded"});
+    await page.locator("#gallery-pick").waitFor({timeout:15000});
+    assert.match(await page.locator("#gallery-editor").textContent(),/Perguntas desta imagem/);
+    await page.locator('button[data-edit-question]').first().click();
+    assert.match(await page.locator("#gallery-question-prompt").inputValue(),/O que você conseguiu imaginar/);
+    await page.locator('button[data-tab="gallery-results"]').click();
+    await page.locator("#gallery-results-output").waitFor({timeout:15000});
+    assert.match(await page.locator("#gallery-results-output").textContent(),/Pessoa de teste/);
+    assert.match(await page.locator("#gallery-results-output").textContent(),/A cena principal/);
     assert.equal(errors.length,0,"Erros JavaScript: "+errors.join(" | "));
-    console.log("Fluxo consentido verificado: "+spec.name);
+    console.log("Fluxos público e ADM verificados: "+spec.name);
     await context.close();
   }
 }finally{
