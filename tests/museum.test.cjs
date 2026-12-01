@@ -69,3 +69,19 @@ test("Exposição inaugural permanece em rascunho, sem coleta automática",()=>{
   assert.match(seed,/question_items/);
   assert.doesNotMatch(seed,/insert into public\.participant_sessions/i);
 });
+
+test("Ativação ADM exige login, e-mail confirmado e código único sem chave no navegador",()=>{
+  const sql=fs.readFileSync("supabase/migrations/20261201110000_ativacao_administrativa_unica.sql","utf8");
+  assert.match(admin,/auth\.signUp/);
+  assert.match(admin,/signInWithPassword/);
+  assert.match(admin,/renderActivation/);
+  assert.match(admin,/db\.rpc\("activate_museum_admin"/);
+  assert.match(sql,/v_confirmed is null/);
+  assert.match(sql,/is_anonymous/);
+  assert.match(sql,/used_at is null/);
+  assert.match(sql,/security definer/);
+  assert.match(sql,/grant execute on function public\.activate_museum_admin\(text\) to authenticated/);
+  assert.match(sql,/revoke all on private_museum\.admin_activations from PUBLIC, anon, authenticated/);
+  assert.doesNotMatch(admin,/service_role|sb_secret_/);
+  assert.doesNotMatch(sql,/Gxen9Aqi5WEPAUNT775KpGuqh9luKX4GDEcs/);
+});
