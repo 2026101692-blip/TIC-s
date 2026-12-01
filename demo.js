@@ -17,25 +17,17 @@
       description:"Uma onda enorme e azul-escura se ergue no primeiro plano, curvando-se sobre o mar. A crista branca se divide em formas pontiagudas que lembram garras. Abaixo da onda aparecem barcos compridos com remadores. Outras ondas agitadas ocupam a parte inferior da imagem. Ao fundo, perto do centro, o monte Fuji é pequeno, com o cume claro. A diferença de tamanho entre a onda e a montanha reforça a força do mar."
     }
   ];
-  var q1={id:"q1",prompt:"O que você conseguiu imaginar melhor na obra?",multiple:true,
-    options:[
-      ["A","A pessoa, o objeto ou a cena principal bem no centro da atenção"],
-      ["B","O lugar ou o fundo onde a cena acontece"],
-      ["C","As cores e o brilho da obra"],
-      ["D","As formas, linhas, pinceladas e texturas"],
-      ["E","As expressões, os gestos ou posições dos corpos"],
-      ["F","O movimento ou a sensação de algo acontecendo"],
-      ["G","Imaginei partes soltas, mas foi difícil juntar tudo"],
-      ["H","Não consegui imaginar bem a obra"]
-    ]};
-  var q2={id:"q2",prompt:"O que mais chamou sua atenção na descrição da obra?",multiple:true,
-    options:[
-      ["A","Um detalhe pequeno com significado especial"],
-      ["B","O contraste de luz, sombra e cores"],
-      ["C","A distância entre pessoas, objetos e planos"],
-      ["D","O clima do ambiente representado"],
-      ["E","A postura, o gesto ou o sentimento das figuras"]
-    ]};
+  var quiz=window.TICS_QUIZ_CONFIG;
+  if(!quiz || !quiz.artworks || !quiz.artworks[0] || !quiz.artworks[0].questions ||
+      quiz.artworks[0].questions.length<2){
+    root.textContent="O roteiro da demonstração não pôde ser carregado.";return;
+  }
+  function question(item){
+    return {id:item.id,prompt:item.title,multiple:true,
+      options:item.options.map(function(o){return[o.code,o.text,Boolean(o.exclusive)];})};
+  }
+  var q1=question(quiz.artworks[0].questions[0]);
+  var q2=question(quiz.artworks[0].questions[1]);
   var state={index:0,phase:"intro",answers:{},played:false,readTranscript:false,voice:null};
   var escape=function(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -76,7 +68,7 @@
     return '<fieldset class="form-question" data-question="'+q.id+'"><legend>'+escape(q.prompt)+'</legend>'+
       '<p class="form-question-hint">Marque uma ou mais opções</p>'+
       q.options.map(function(option){
-        return '<label class="quiz-option"><input type="checkbox" name="'+q.id+'" value="'+option[0]+'" data-exclusive="'+(option[0]==="H"?"1":"0")+'">'+
+        return '<label class="quiz-option"><input type="checkbox" name="'+q.id+'" value="'+option[0]+'" data-exclusive="'+(option[2]?"1":"0")+'">'+
         '<span><strong>'+option[0]+')</strong> '+escape(option[1])+'</span></label>';
       }).join("")+'</fieldset>';
   }
