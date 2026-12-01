@@ -295,3 +295,36 @@ input,textarea,select{max-width:100%}
 .visitor-audio-side details{margin-top:14px;text-align:left}
 .visitor-audio-side details p{white-space:pre-wrap;line-height:1.65}
 @media(max-width:600px){.gallery-manage-preview img{max-width:100%;max-height:200px}.gallery-questions-list{gap:10px}}
+
+
+/* Administração: enunciado em destaque e cada alternativa em linha própria. */
+.gallery-question-row{padding:20px;border-color:#d3c9b5;background:#fdfbf5}
+.gallery-question-topline{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:13px}
+.gallery-question-number{font-size:.72rem;line-height:1.4;text-transform:uppercase;letter-spacing:.09em;font-weight:800;color:#5a6d5b}
+.gallery-question-status{display:inline-flex;align-items:center;border:1px solid #c4d6c2;background:#e6f0e3;color:#31543a;border-radius:99px;padding:4px 10px;font-size:.7rem;font-weight:800}
+.gallery-question-status.is-hidden{background:#f1e9de;border-color:#ddcbb3;color:#79562e}
+.gallery-question-row .gallery-question-prompt{font-size:1.04rem;font-weight:800;line-height:1.55;color:#283b2f;margin:0 0 20px;overflow-wrap:anywhere}
+.gallery-option-group{padding-top:17px;border-top:1px solid #ddd7c9}
+.gallery-option-group h4{font-size:.76rem;text-transform:uppercase;letter-spacing:.07em;color:#5c6c5b;margin:0 0 11px;font-weight:800}
+.gallery-option-list{display:grid;gap:8px;list-style:none;padding:0;margin:0}
+.gallery-option-item{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:start;gap:12px;background:#fffefb;border:1px solid #e0dccc;border-radius:9px;padding:10px 12px}
+.gallery-option-code{display:grid;place-items:center;min-height:34px;border-radius:7px;background:#e5ece0;color:#294c34;font-weight:800;font-size:.88rem}
+.gallery-option-text{font-size:.85rem;line-height:1.55;color:#38463c;padding-top:5px;overflow-wrap:anywhere}
+.gallery-exclusive-label{display:block;font-size:.68rem;font-weight:700;color:#756044;margin-top:4px}
+.gallery-question-row .gallery-question-actions{margin-top:19px;padding-top:16px;border-top:1px solid #e5ddcf;gap:10px}
+.gallery-question-form{margin-top:25px;border-top:1px solid #d8cfbb;padding-top:22px}
+.gallery-question-form .gallery-form-heading{font-size:1rem;color:#2a3d30;margin:0 0 2px}
+.gallery-options-editor{padding:15px;border:1px solid #d9d1bf;border-radius:10px;background:#f9f6ed;min-width:0}
+.gallery-options-editor legend{font-size:.85rem;font-weight:800;color:#344b39;padding:0 6px}
+.gallery-options-editor .field-help{font-size:.76rem;line-height:1.6;margin:0 0 13px;color:#5d675d}
+.gallery-options-editor textarea{width:100%;max-width:100%;line-height:1.8}
+@media(max-width:600px){
+ .gallery-question-row{padding:14px}
+ .gallery-question-row .gallery-question-prompt{font-size:.98rem;margin-bottom:16px}
+ .gallery-option-item{grid-template-columns:32px minmax(0,1fr);gap:10px;padding:9px}
+ .gallery-option-code{min-height:32px}
+ .gallery-option-text{font-size:.82rem}
+ .gallery-question-row .gallery-question-actions{display:grid;grid-template-columns:1fr;gap:8px}
+ .gallery-question-row .gallery-question-actions .museum-btn{width:100%}
+ .gallery-options-editor{padding:12px}
+}
