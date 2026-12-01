@@ -21,9 +21,9 @@ window.supabase={createClient:function(){
     admins:[{user_id:"adm"}],
     workshop_settings:[{singleton:1,correct_artwork_id:"obra-2"}],
     workshop_stages:[
-      {stage:"colega",label:"Audiodescrição do colega",audio_path:"a.mp3",transcript:"Transcrição A",position:1,active:true},
-      {stage:"chatgpt",label:"Audiodescrição com ChatGPT",audio_path:"b.mp3",transcript:"Transcrição B",position:2,active:true},
-      {stage:"museologica",label:"Audiodescrição museológica",audio_path:"c.mp3",transcript:"Transcrição C",position:3,active:true}
+      {stage:"colega",label:"Audiodescrição do colega",audio_path:location.search.includes("presencial")?null:"a.mp3",transcript:"Transcrição A",position:1,active:true},
+      {stage:"chatgpt",label:"Audiodescrição com ChatGPT",audio_path:location.search.includes("presencial")?null:"b.mp3",transcript:"Transcrição B",position:2,active:true},
+      {stage:"museologica",label:"Audiodescrição museológica",audio_path:location.search.includes("presencial")?null:"c.mp3",transcript:"Transcrição C",position:3,active:true}
     ],
     workshop_questions:[{id:"q1",prompt:"O que conseguiu imaginar?",position:1,multiple:true,active:true,options:[{code:"A",text:"Cena principal"},{code:"H",text:"Nada",exclusive:true}]}],
     gallery_artworks:[
@@ -105,16 +105,23 @@ try{
     await page.route("https://example.com/**",r=>r.fulfill({status:200,body:"",contentType:"audio/mpeg"}));
     await page.route("https://fonts.googleapis.com/**",r=>r.abort());
     await page.route("https://fonts.gstatic.com/**",r=>r.abort());
-    await page.goto(host+"oficina.html",{waitUntil:"domcontentloaded"});
+    const live=viewport.width===390;
+    await page.goto(host+"oficina.html"+(live?"?presencial":""),{waitUntil:"domcontentloaded"});
     await page.locator("#workshop-consent").waitFor();
     assert.equal(await page.locator("#workshop-name").count(),0);
     assert.equal(await page.evaluate(()=>Boolean(window.__unexpectedAnonymousAuth)),false);
     await page.locator("#workshop-consent").check();
     await page.locator("#workshop-start button[type=submit]").click();
     for(let i=0;i<3;i++){
-      await page.locator("#workshop-player").waitFor();
+      await page.locator("#workshop-live").waitFor();
       assert.equal(await page.locator("#after-listen").isDisabled(),true);
-      await page.locator("#workshop-player").evaluate(el=>el.dispatchEvent(new Event("ended")));
+      if(live){
+        assert.equal(await page.locator("#workshop-player").count(),0);
+        await page.locator("#workshop-live").click();
+      }else{
+        await page.locator("#workshop-player").waitFor();
+        await page.locator("#workshop-player").evaluate(el=>el.dispatchEvent(new Event("ended")));
+      }
       await page.locator("#after-listen").click();
       await page.locator("#workshop-survey").waitFor();
       assert.equal(await page.locator(".workshop-art-option").count(),0);
@@ -132,6 +139,7 @@ try{
     assert.equal(writes.find(x=>x.table==="workshop_sessions").rows[0].display_name,undefined);
     assert.deepEqual(writes.filter(x=>x.table==="workshop_answers").map(x=>x.rows[0].stage),["colega","chatgpt","museologica"]);
     assert.deepEqual(writes.filter(x=>x.table==="workshop_guesses").map(x=>x.rows[0].stage),["colega","chatgpt","museologica"]);
+    assert.deepEqual(writes.filter(x=>x.table==="workshop_answers").map(x=>x.rows[0].media_mode),Array(3).fill(live?"live":"audio"));
     await page.goto(host+"apresentador.html",{waitUntil:"domcontentloaded"});
     await page.locator(".presenter-setup").waitFor();
     assert.equal(await page.locator(".presenter-media-item").count(),3);
