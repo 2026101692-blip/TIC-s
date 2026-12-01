@@ -17,16 +17,16 @@ test("Caminhada e cortinas preservam acesso com movimento reduzido",()=>{
   assert.match(gallery,/prefers-reduced-motion: reduce/);
   assert.match(gallery,/classList\.add\("active"\)/);
 });
-test("Áudio previsto ao lado das obras, sem tocar antes do upload",()=>{
-  assert.match(gallery,/visitor-audio-side/);
-  assert.match(gallery,/disabled aria-label="Áudio ainda não cadastrado/);
+test("Galeria exibe obras e questões sem controles de gravação",()=>{
+  assert.doesNotMatch(gallery,/visitor-audio-side|<audio|audio_path/);
+  assert.doesNotMatch(gallery,/áudio|transcrição/i);
   assert.match(gallery,/visitor-questions/);
 });
 test("Página principal coleta apenas após consentimento e registra no backend",()=>{
   assert.match(home,/src="artworks-catalog\.js"/);
   assert.match(home,/src="gallery\.js"/);
   assert.match(home,/src="backend\.js"/);
-  assert.match(research,/src="backend\.js"/);
+  assert.match(research,/url=oficina.html/);
   assert.match(gallery,/from\("gallery_visits"\)\.insert/);
   assert.match(gallery,/from\("gallery_answers"\)\.insert/);
   assert.match(gallery,/currentConsent\(\)/);
@@ -75,7 +75,7 @@ test("Administração de 28 imagens e respostas vinculados por usuário",()=>{
   assert.match(main,/gallery-works/);assert.match(main,/gallery-results/);
   assert.match(shell,/gallery-admin\.js/);
   assert.match(adm,/gallery-replace-image/);
-  assert.match(adm,/gallery-replace-audio/);
+  assert.doesNotMatch(adm,/gallery-replace-audio|gallery-transcript|gallery-audio|<audio/);
   assert.match(adm,/gallery-questions-list/);
   assert.match(adm,/gallery-results-export/);
   assert.match(adm,/gallery_answers/);
