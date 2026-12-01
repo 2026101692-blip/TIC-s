@@ -26,6 +26,14 @@ A página inicial `index.html` apresenta uma galeria museológica de **28 obras*
 
 A publicação da versão de testes em Vercel é independente da publicação Github Pages, que segue bloqueada por permissão para criação do Pages. Para sincronização GitHub → Vercel, a integração GitHub da equipe precisa ter acesso ao repositório `2026101692-blip/TIC-s`. A simples implantação manual não configura sincronização automática.
 
+## Primeiro acesso à administração
+
+O primeiro administrador é ativado em `admin.html` sem inserir manualmente senhas ou tokens no código. O responsável cria sua conta usando e-mail e senha próprios, confirma o endereço se o provedor solicitar, faz login e informa um **código de uso único** entregue por canal privado. A ativação é permitida somente para o endereço previamente autorizado; o banco armazena exclusivamente hashes SHA-256 do código e do e-mail com sal independente. O código em texto simples nunca é publicado no GitHub.
+
+A função `public.activate_museum_admin` chama uma rotina protegida em `private_museum`, verifica a identidade autenticada, a confirmação do e-mail e a condição de utilização única do código, e insere o identificador da conta em `public.admins`. Visitantes anônimos não podem chamá-la. O código não serve para entrar na conta: a senha é escolhida e controlada pela própria pessoa.
+
+**Pendente do proprietário:** a verificação por e-mail e a criação de senha exigem ação da pessoa titular do endereço, e a integração GitHub → Vercel continua dependente da autorização da conta GitHub `2026101692-blip` à instalação Vercel. O projeto existente permanece preservado; não criar outra instância na Vercel.
+
 ## Galeria pública com registro de respostas (nova implementação)
 
 A página `index.html` passa a utilizar as tabelas `gallery_artworks`, `gallery_questions`, `gallery_visits` e `gallery_answers`. As **28 obras e perguntas originais** foram cadastradas na base com migração versionada em `supabase/migrations/20261201094000_galeria_respostas_admin.sql`. A galeria pública permite escolher livremente a obra e gravar respostas por pergunta, com nome opcional e consentimento explícito (`piloto-v1`). O registro só é criado depois de aceitar o aviso; se a conexão falhar, não há falso sucesso. As respostas persistem no banco, mesmo após atualizar a página, mas uma nova visita é iniciada após recarregar.

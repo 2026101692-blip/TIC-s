@@ -23,7 +23,7 @@
     showLoading("Verificando acesso…");
     var result=await db.auth.getUser();
     if(result.data && result.data.user){
-      try{await confirmAdmin(result.data.user);return;}catch(e){await db.auth.signOut();renderLogin(msg(e));return;}
+      try{await confirmAdmin(result.data.user);return;}catch(e){renderActivation(result.data.user,msg(e));return;}
     }
     renderLogin();
   }
@@ -35,7 +35,12 @@
       '<div class="field"><label for="login-email">E-mail</label><input id="login-email" type="email" autocomplete="username" required></div>'+
       '<div class="field"><label for="login-password">Senha</label><input id="login-password" type="password" autocomplete="current-password" required></div>'+
       '<button type="submit" class="museum-btn">Entrar</button><div id="login-error" class="museum-error" role="alert" '+(message?'':'hidden')+'>'+esc(message||"")+'</div>'+
-      '</form><p>Não existe cadastro público de administradores. Crie a conta no serviço de autenticação e conceda o perfil ADM conforme o guia do projeto.</p></div></section>';
+      '</form><div class="admin-divider"></div>'+
+      '<h3>Primeiro acesso</h3><p>Se ainda não tem conta, cadastre seu e-mail e escolha uma senha forte. Confirme o e-mail, caso receba a mensagem de verificação. Depois entre e informe o código de ativação.</p>'+
+      '<form id="admin-signup-form" class="admin-form"><div class="field"><label for="signup-email">E-mail</label><input id="signup-email" type="email" autocomplete="email" required></div>'+
+      '<div class="field"><label for="signup-password">Crie uma senha com 12 caracteres ou mais</label><input id="signup-password" type="password" autocomplete="new-password" minlength="12" required></div>'+
+      '<button class="museum-btn secondary" type="submit">Criar conta</button></form>'+
+      '<div id="signup-feedback" role="status" aria-live="polite"></div></div></section>';
     root.querySelector("#login-form").addEventListener("submit",async function(e){
       e.preventDefault();
       var submit=this.querySelector("button");submit.disabled=true;
@@ -43,11 +48,60 @@
         var email=root.querySelector("#login-email").value.trim(),password=root.querySelector("#login-password").value;
         var result=await db.auth.signInWithPassword({email:email,password:password});
         if(result.error)throw result.error;
-        await confirmAdmin(result.data.user);
+        try{await confirmAdmin(result.data.user);}catch(deny){renderActivation(result.data.user,msg(deny));}
       }catch(error){
         await db.auth.signOut();
         renderLogin("Não foi possível autenticar: "+msg(error));
       }finally{submit.disabled=false;}
+    });
+
+    root.querySelector("#admin-signup-form").addEventListener("submit",async function(ev){
+      ev.preventDefault();
+      var btn=this.querySelector("button");btn.disabled=true;
+      var feedback=root.querySelector("#signup-feedback");
+      try{
+        var email=root.querySelector("#signup-email").value.trim();
+        var password=root.querySelector("#signup-password").value;
+        var created=await db.auth.signUp({email:email,password:password});
+        if(created.error)throw created.error;
+        if(created.data.session&&created.data.user){
+          renderActivation(created.data.user,"Conta criada. Informe seu código de ativação.");
+        }else{
+          feedback.className="museum-success";
+          feedback.textContent="Solicitação recebida. Confirme o endereço se receber um e-mail e depois entre com sua senha.";
+        }
+      }catch(err){feedback.className="museum-error";feedback.textContent="Não foi possível criar a conta: "+msg(err);}
+      finally{if(btn.isConnected)btn.disabled=false;}
+    });
+  }
+
+  function renderActivation(user,message){
+    if(!user||!user.id){renderLogin("Entre antes de ativar o acesso.");return;}
+    root.innerHTML='<section class="admin-login"><h1>Ativação do pesquisador</h1><div class="admin-card">'+
+      '<p>Conta autenticada: <strong>'+esc(user.email||"")+'</strong></p>'+
+      '<p>O perfil administrativo ainda não está liberado. Informe o código de uso único, fornecido pelo responsável. A conta precisa ter o e-mail confirmado e corresponder ao endereço previamente autorizado.</p>'+
+      '<form id="admin-activate-form" class="admin-form">'+
+      '<div class="field"><label for="admin-activation-code">Código de ativação</label><input id="admin-activation-code" type="password" minlength="30" maxlength="128" autocomplete="off" required></div>'+
+      '<button type="submit" class="museum-btn">Ativar administração</button></form>'+
+      '<div id="activation-error" class="museum-error" role="alert" '+(message?'':'hidden')+'>'+esc(message||"")+'</div>'+
+      '<button type="button" id="activation-signout" class="museum-btn secondary">Sair e trocar de conta</button>'+
+      '</div></section>';
+    root.querySelector("#activation-signout").addEventListener("click",async function(){await db.auth.signOut();renderLogin();});
+    root.querySelector("#admin-activate-form").addEventListener("submit",async function(ev){
+      ev.preventDefault();
+      var btn=this.querySelector("button");btn.disabled=true;
+      var code=root.querySelector("#admin-activation-code").value.trim();
+      try{
+        var result=await db.rpc("activate_museum_admin",{one_time_code:code});
+        if(result.error)throw result.error;
+        if(!result.data)throw new Error("Ativação não concluída.");
+        await confirmAdmin(user);
+      }catch(err){
+        var output=root.querySelector("#activation-error");
+        output.textContent="Não foi possível ativar: "+msg(err);
+        output.hidden=false;
+        btn.disabled=false;
+      }
     });
   }
   async function confirmAdmin(user){
