@@ -86,6 +86,11 @@ try{
     await page.goto(url+"admin.html",{waitUntil:"domcontentloaded"});
     await page.locator("#gallery-pick").waitFor({timeout:15000});
     assert.match(await page.locator("#gallery-editor").textContent(),/Perguntas desta imagem/);
+    assert.equal(await page.locator(".gallery-question-row .gallery-question-prompt").count(),1);
+    assert.equal(await page.locator(".gallery-question-row .gallery-option-item").count(),2);
+    assert.match(await page.locator(".gallery-option-item").first().textContent(),/A cena principal/);
+    assert.match(await page.locator(".gallery-option-group h4").textContent(),/Opções de resposta/);
+    assert.equal(await page.locator(".gallery-question-status").textContent(),"Ativa");
     await page.locator('button[data-edit-question]').first().click();
     assert.match(await page.locator("#gallery-question-prompt").inputValue(),/O que você conseguiu imaginar/);
     await page.locator('button[data-tab="gallery-results"]').click();
