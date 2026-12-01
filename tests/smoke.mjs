@@ -12,7 +12,7 @@ const server=createServer(async(req,res)=>{
   let filename;
   try {
     const url=new URL(req.url,"http://localhost");
-    filename=resolve(root,decodeURIComponent(url.pathname).replace(/^\\/+/, "")||"index.html");
+    filename=resolve(root,decodeURIComponent(url.pathname).replace(new RegExp("^/+"),"")||"index.html");
     if(!filename.startsWith(root+sep))throw Error("Caminho inválido");
     const bytes=await readFile(filename);
     res.writeHead(200,{"Content-Type":types[extname(filename)]||"application/octet-stream"});
