@@ -93,6 +93,8 @@ grant select on public.exhibitions,public.artworks,public.questions to anon,auth
 grant insert,update,delete on public.exhibitions,public.artworks,public.questions to authenticated;
 grant select,insert,update,delete on public.artwork_audio to authenticated;
 grant select,insert on public.participant_sessions,public.responses to authenticated;
+-- Exclusão de sessão permite retirada do consentimento e apaga respostas em cascata.
+grant delete on public.participant_sessions to authenticated;
 
 alter table public.admins enable row level security;
 alter table public.exhibitions enable row level security;
@@ -170,6 +172,12 @@ create policy sessions_owner_insert on public.participant_sessions
       and e.status='published' and e.consent_version=consent_version
     )
   );
+
+create policy sessions_owner_delete on public.participant_sessions
+  for delete to authenticated using (owner_id=(select auth.uid()));
+create policy sessions_admin_delete on public.participant_sessions
+  for delete to authenticated
+  using (exists(select 1 from public.admins a where a.user_id=(select auth.uid())));
 
 create policy responses_owner_read on public.responses
   for select to authenticated using (owner_id=(select auth.uid()));
