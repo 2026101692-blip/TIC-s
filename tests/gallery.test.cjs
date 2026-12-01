@@ -29,9 +29,23 @@ test("Página inicial é museu sem coletar dados pessoais",()=>{
   assert.match(research,/src="backend\.js"/);
   assert.doesNotMatch(gallery,/\.from\("responses"\)|signInAnonymously|localStorage|sessionStorage/);
 });
-test("26 obras versionadas no GitHub têm URLs válidas",()=>{
-  for(let i=1;i<=28;i++){ if(i===7||i===23)continue;
+test("28 obras versionadas no GitHub têm URLs e arquivos válidos",()=>{
+  for(let i=1;i<=28;i++){
     const p="assets/obras/obra-"+String(i).padStart(2,"0")+".jpg";
+    assert.ok(fs.existsSync(p),"Imagem ausente: "+p);
+    const bytes=fs.readFileSync(p);
+    assert.ok(bytes.length>1000,"Imagem vazia: "+p);
+    assert.equal(bytes[0],0xff);
+    assert.equal(bytes[1],0xd8);
     assert.match(data,new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
   }
+});
+
+test("Identificação opcional de visitante antes da avaliação",()=>{
+  assert.match(gallery,/id="visitor-intro-form"/);
+  assert.match(gallery,/id="visitor-name-room"/);
+  assert.match(gallery,/captureVisitorName\("#visitor-name-room"\)/);
+  assert.match(gallery,/maxlength="80"/);
+  assert.match(gallery,/visitorName=input.value.trim/);
+  assert.doesNotMatch(gallery,/localStorage|sessionStorage|signInAnonymously/);
 });

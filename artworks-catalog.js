@@ -53,7 +53,7 @@ window.TICS_ARTWORKS = [
     "title": "Duas Amigas",
     "artist": "Ernesto de Fiori",
     "year": "1943",
-    "image": "https://drive.google.com/thumbnail?id=1xrlicGNt3xiIRrGQQeAFJc6FFMhBWK23&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-07.jpg",
     "driveId": "1xrlicGNt3xiIRrGQQeAFJc6FFMhBWK23"
   },
   {
@@ -181,7 +181,7 @@ window.TICS_ARTWORKS = [
     "title": "Charlotte e Sarah Carteret-Hardy",
     "artist": "Thomas Lawrence",
     "year": "1801",
-    "image": "https://drive.google.com/thumbnail?id=1-Zu90ckBaJPw4X2A5Gw9YMh9PKguKUkS&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-23.jpg",
     "driveId": "1-Zu90ckBaJPw4X2A5Gw9YMh9PKguKUkS"
   },
   {
