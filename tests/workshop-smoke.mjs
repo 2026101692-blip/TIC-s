@@ -14,6 +14,8 @@ const server=createServer(async(req,res)=>{
 });
 await new Promise(done=>server.listen(0,"127.0.0.1",done));
 const host="http://127.0.0.1:"+server.address().port+"/";
+const questionSql=await readFile(resolve(base,"supabase/migrations/20261201221000_oficina_cinco_questoes.sql"),"utf8");
+const completeQuestions=JSON.parse(questionSql.split("$questionario$")[1]).map(q=>({...q,id:"q"+q.position,active:true}));
 const fake=`
 window.__writes=[];
 window.supabase={createClient:function(){
@@ -25,7 +27,7 @@ window.supabase={createClient:function(){
       {stage:"chatgpt",label:"Audiodescrição com ChatGPT",audio_path:location.search.includes("presencial")?null:"b.mp3",transcript:"Transcrição B",position:2,active:true},
       {stage:"museologica",label:"Audiodescrição museológica",audio_path:location.search.includes("presencial")?null:"c.mp3",transcript:"Transcrição C",position:3,active:true}
     ],
-    workshop_questions:[{id:"q1",prompt:"O que conseguiu imaginar?",position:1,multiple:true,active:true,options:[{code:"A",text:"Cena principal"},{code:"H",text:"Nada"}]},{id:"q2",prompt:"O que chamou atenção?",position:2,multiple:true,active:true,options:[{code:"A",text:"Detalhe"},{code:"B",text:"Cores"}]}],
+    workshop_questions:${JSON.stringify(completeQuestions)},
     gallery_artworks:[
       {id:"obra-1",title:"Primeira obra",artist:"Artista 1",position:1,active:true,image_url:"https://example.com/a.jpg",image_path:null},
       {id:"obra-2",title:"Segunda obra",artist:"Artista 2",position:2,active:true,image_url:"https://example.com/b.jpg",image_path:null}
@@ -121,9 +123,15 @@ try{
       await page.locator("#workshop-live").click();
       await page.locator("#workshop-survey").waitFor();
       assert.equal(await page.locator(".workshop-art-option").count(),0);
-      await page.locator('input[name="q-q1"]').first().check();
-      await page.locator('input[name="q-q1"]').last().check();
-      await page.locator('input[name="q-q2"]').first().check();
+      assert.equal(await page.locator("#workshop-survey fieldset").count(),5);
+      assert.equal(await page.locator("#workshop-survey input[type=checkbox]").count(),40);
+      for(const q of completeQuestions){
+        const options=page.locator('input[name="q-'+q.id+'"]');
+        await options.first().check();
+        await options.last().check();
+        assert.equal(await options.first().isChecked(),true);
+        assert.equal(await options.last().isChecked(),true);
+      }
       await page.locator("#workshop-survey button[type=submit]").click();
       await page.locator("#workshop-choice").waitFor();
       assert.equal(await page.locator(".workshop-art-option").count(),2);
@@ -139,12 +147,18 @@ try{
     assert.deepEqual(writes.filter(x=>x.table==="workshop_answers").map(x=>x.rows[0].stage),["colega","chatgpt","museologica"]);
     assert.deepEqual(writes.filter(x=>x.table==="workshop_guesses").map(x=>x.rows[0].stage),["colega","chatgpt","museologica"]);
     assert.deepEqual(writes.filter(x=>x.table==="workshop_answers").map(x=>x.rows[0].media_mode),Array(3).fill("live"));
+    for(const w of writes.filter(x=>x.table==="workshop_answers")){
+      assert.equal(w.rows[0].answers.length,5);
+      for(const answer of w.rows[0].answers)assert.deepEqual(answer.selections,["A","H"]);
+    }
     await page.goto(host+"apresentador.html",{waitUntil:"domcontentloaded"});
     await page.locator(".presenter-setup").waitFor();
     assert.equal(await page.locator(".presenter-media-item").count(),3);
     assert.equal(await page.locator("audio, input[accept*=audio]").count(),0);
     assert.doesNotMatch(await page.locator(".presenter-setup").textContent(),/áudio|transcrição/i);
     assert.equal(await page.locator(".presenter-result").count(),3);
+    assert.equal(await page.locator("[data-question-form]").count(),5);
+    assert.equal(await page.locator(".presenter-question-stats").count(),15);
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Participante 1/);
     assert.doesNotMatch(await page.locator(".presenter-table-wrap").textContent(),/Pessoa teste/);
     assert.equal(errors.length,0,errors.join(" | "));
