@@ -2,6 +2,20 @@
 
 Plataforma de pesquisa acadêmica sobre percepção de obras de arte **antes e depois da audiodescrição**, em uma experiência de **museu virtual**. Projeto independente do Scriptorium.
 
+## Visita demonstrativa para testes de usabilidade
+
+Acesse **`demo.html`** a partir da página inicial (`index.html`). O percurso mostra duas obras de domínio público reproduzidas a partir do Wikimedia Commons, com as perguntas originais antes e depois da audiodescrição, duas salas e animações de caminhada/cortinas.
+
+A narração do modo de testes usa a síntese de voz do navegador (`speechSynthesis`): o participante clica em **Reproduzir audiodescrição**, pode parar a voz e também abrir a transcrição. A qualidade e a disponibilidade de vozes em português dependem do dispositivo. É uma **narração demonstrativa**, não a gravação final da pesquisa.
+
+**Sem coleta de dados:** a demonstração não inicializa Supabase, não requer login, não envia nomes ou respostas e mantém escolhas somente na memória da aba enquanto a página estiver aberta. Recarregar descarta tudo. Não use as respostas de demonstração para pesquisa acadêmica.
+
+**Publicação:** o workflow `.github/workflows/publicar-museu.yml` foi preparado para instalar o site no GitHub Pages a partir da branch `main`, executando testes antes da publicação. Só informe o endereço como ativo depois de confirmar uma execução bem-sucedida do workflow e a página carregada.
+
+**Fontes das obras demonstrativas:**
+- Vincent van Gogh, *A Noite Estrelada* — [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:VanGogh-starry_night.jpg), domínio público.
+- Katsushika Hokusai, *A Grande Onda de Kanagawa* — [Wikimedia Commons / Metropolitan Museum of Art](https://commons.wikimedia.org/wiki/File:%E3%80%8C%E5%AF%8C%E5%B6%BD%E4%B8%89%E5%8D%81%E5%85%AD%E6%99%AF_%E7%A5%9E%E5%A5%88%E5%B7%9D%E6%B2%96%E6%B5%AA%E8%A3%8F%E3%80%8D-Under_the_Wave_off_Kanagawa_(Kanagawa_oki_nami_ura),_or_The_Great_Wave,_from_the_series_Thirty-six_Views_of_Mount_Fuji_(Fugaku_sanj%C5%ABrokkei)_MET_DP141042.jpg), domínio público.
+
 ## Experiência do participante
 
 1. Seleciona uma exposição publicada, informa seu nome opcionalmente e registra consentimento.

@@ -78,8 +78,10 @@
       '<h1>Há mais de uma forma <em>de ver.</em></h1>' +
       '<p>Entre em uma galeria de arte, observe cada imagem e registre o que percebeu. Em seguida, ouça sua audiodescrição e descubra se algo mudou em seu olhar.</p>' +
       '<div class="museum-note">Sua primeira resposta será registrada <strong>antes</strong> de a audiodescrição ficar disponível. Depois de ouvir, você poderá responder novamente.</div>' +
-      (choices ? '<div class="exhibition-list"><span class="museum-kicker">Escolha uma exposição</span>' + choices + '</div>' :
-      '<div class="museum-note">Ainda não há exposições abertas ao público. Volte quando o pesquisador publicar uma.</div>') +
+      '<div class="museum-actions"><a class="museum-btn demo-link" href="demo.html">Experimentar visita demonstrativa →</a></div>' +
+      '<p class="demo-muted">Duas salas, obras de domínio público e audiodescrição de teste. Não registra respostas no banco.</p>' +
+      (choices ? '<div class="exhibition-list"><span class="museum-kicker">Exposições de pesquisa disponíveis</span>' + choices + '</div>' :
+      '<div class="museum-note">A coleta acadêmica ainda não está aberta. Você já pode testar o percurso demonstrativo acima.</div>') +
       '</div></section>';
     root.querySelectorAll("[data-exhibition]").forEach(function (button) {
       button.addEventListener("click", function () {

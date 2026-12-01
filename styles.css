@@ -205,3 +205,17 @@ input,textarea,select{max-width:100%}
 @media(max-width:760px){.museum-header{grid-template-columns:1fr auto;min-height:75px;padding:14px 18px}.museum-wordmark{grid-column:2;grid-row:1;font-size:1.45rem}.museum-header-side,.header-link{display:none}.institution>span{font-size:.65rem}.institution small{font-size:.57rem}.institution img{height:34px;width:24px}.museum-footer{font-size:.65rem}.gallery-stage{padding:20px 12px 48px}.gallery-top{margin-bottom:13px}.gallery-info-content{padding:23px 19px}.museum-hero{min-height:calc(100vh - 130px)}.museum-hero h1{font-size:clamp(3rem,11vw,5rem)}}
 @media(max-width:460px){.museum-header{grid-template-columns:1fr}.museum-wordmark{grid-column:1;grid-row:2;text-align:left;font-size:1.25rem;padding-left:36px}.museum-wordmark small{margin-top:4px}.museum-hero{padding-top:45px}.gallery-info-content{padding:22px 15px}.quiz-option{padding:10px}.intake-card{padding:20px 15px}.admin-main{padding:24px 12px 55px}.admin-tab{padding:10px 12px;font-size:.76rem}.museum-btn{width:100%}.museum-actions{align-items:stretch}.room-progress-track{width:72px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.museum-transition{display:none!important}}
+
+/* Visita demonstrativa pública, sem armazenamento de participantes */
+.demo-badge{display:inline-block;margin-bottom:15px;padding:6px 10px;border-radius:2px;background:#e7e6d8;color:#36543a;font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.demo-link{display:inline-flex;text-decoration:none;align-items:center;justify-content:center}
+.demo-link:hover{background:#dfd0a523}
+.demo-muted{color:#c7c4b3!important;font-size:.72rem!important;margin-top:23px!important}
+.demo-source{margin:15px auto 0;font-size:.69rem;line-height:1.5;color:#cbbd98}
+.demo-source a{text-underline-offset:4px;color:#d9c28d}
+.demo-player-controls{justify-content:flex-start;align-items:center;margin:6px 0 17px}
+.demo-player-controls .museum-btn.secondary{color:#274936;border-color:#829079}
+.demo-player-controls .museum-btn.secondary:hover:not(:disabled){background:#e4e9df}
+.demo-player-controls .museum-btn{font-size:.77rem}
+.demo-player-controls .museum-btn:hover:not(:disabled){transform:none}
+@media(max-width:600px){.demo-player-controls .museum-btn{width:100%}.demo-source{font-size:.64rem}}
