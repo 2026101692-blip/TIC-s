@@ -21,3 +21,9 @@ jobs:
           node --check public-config.js
       - name: Executar testes
         run: node --test tests/*.test.cjs
+      - name: Instalar navegador para testes de usabilidade
+        run: |
+          npm install --no-save --no-package-lock playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Testar navegação em Chromium (desktop e celular)
+        run: node tests/smoke.mjs
