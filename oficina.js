@@ -43,8 +43,8 @@
       ]);
       const bad=results.find(x=>x.error);if(bad)throw bad.error;
       s.rounds=results[0].data||[];s.questions=results[1].data||[];s.artworks=results[2].data||[];
-      if(s.rounds.length!==3||stageOrder.some((name,i)=>s.rounds[i]?.stage!==name)||s.rounds.some(x=>!x.audio_path)||!s.questions.length||!s.artworks.length){
-        layout("A oficina está em preparação.","O apresentador ainda precisa configurar e liberar as três audiodescrições.",
+      if(s.rounds.length!==3||stageOrder.some((name,i)=>s.rounds[i]?.stage!==name)||!s.questions.length||!s.artworks.length){
+        layout("A oficina está em preparação.","O apresentador ainda precisa liberar as três etapas da oficina.",
           '<p class="workshop-info">Enquanto isso, você pode explorar a galeria de obras.</p>'+
           '<div class="museum-actions"><a class="museum-btn" href="./">Visitar o museu</a></div>');
         return;
@@ -62,7 +62,7 @@
     layout("Escute. Imagine. Escolha.","Três modos de descrever uma obra — três oportunidades de registrar sua percepção.",
       '<ol class="workshop-roadmap"><li>Escute a audiodescrição do colega.</li><li>Responda à percepção e escolha a obra imaginada.</li>'+
       '<li>Repita com a versão do ChatGPT e depois com a versão museológica.</li></ol>'+
-      '<p class="workshop-info">As imagens só serão mostradas depois de cada questionário. Você não saberá se acertou até o encerramento conduzido pelo apresentador.</p>'+
+      '<p class="workshop-info">Você pode ouvir a descrição presencialmente ou usar o áudio disponível no site. As imagens só serão mostradas depois de cada questionário. Você não saberá se acertou até o encerramento conduzido pelo apresentador.</p>'+
       '<form id="workshop-start" class="workshop-form">'+
       '<p class="workshop-info">Participação sem nome ou e-mail. Um identificador técnico anônimo é usado somente para reunir suas três respostas nesta oficina.</p>'+
       '<label class="workshop-consent"><input type="checkbox" id="workshop-consent" required> Concordo com o registro das minhas respostas de percepção e escolhas de obras, sem identificação nominal, para análise da oficina.</label>'+
@@ -103,19 +103,21 @@
   function renderAudio(){
     s.step="audio";s.mediaMode=null;
     const now=stage();
-    const url=db.storage.from("workshop-audio").getPublicUrl(now.audio_path).data.publicUrl;
+    const url=now.audio_path?db.storage.from("workshop-audio").getPublicUrl(now.audio_path).data.publicUrl:null;
     layout("Primeiro, escute a descrição.","Neste momento, a imagem permanece oculta. Concentre-se naquilo que consegue imaginar.",
       '<div class="workshop-media"><span class="museum-kicker">'+esc(now.label)+'</span>'+
       '<p>'+esc(explanations[now.stage])+'</p>'+
-      '<audio id="workshop-player" controls preload="none" aria-label="'+esc(now.label)+'" src="'+esc(url)+'">Seu navegador não suporta áudio.</audio>'+
+      (url?'<audio id="workshop-player" controls preload="none" aria-label="'+esc(now.label)+'" src="'+esc(url)+'">Seu navegador não suporta áudio.</audio>':'<p class="workshop-info">Esta etapa pode ser realizada ao vivo. Aguarde o colega ou apresentador concluir a audiodescrição.</p>')+
       (now.transcript?'<details id="workshop-transcript"><summary>Alternativa acessível: ler a transcrição</summary><p>'+esc(now.transcript)+'</p></details>':'')+
-      '<p class="field-help" id="workshop-media-help">Escute até o fim para liberar o questionário. O áudio não começa automaticamente.</p></div>'+
+      '<p class="field-help" id="workshop-media-help">Após ouvir a descrição presencialmente, confirme abaixo. Se houver áudio gravado, você também pode ouvi-lo até o fim.</p>'+
+      '<div class="museum-actions"><button type="button" id="workshop-live" class="museum-btn secondary">Já ouvi a audiodescrição presencialmente</button></div></div>'+
       '<div class="museum-actions"><button type="button" id="after-listen" class="museum-btn" disabled>Responder ao questionário →</button></div>');
     const next=root.querySelector("#after-listen");
     const unlock=mode=>{s.mediaMode=mode;next.disabled=false;root.querySelector("#workshop-media-help").textContent="Escuta concluída. Pode registrar sua percepção.";};
-    root.querySelector("#workshop-player").addEventListener("ended",()=>unlock("audio"));
-    root.querySelector("#workshop-player").addEventListener("error",()=>{
-      root.querySelector("#workshop-media-help").textContent=now.transcript?"Áudio indisponível. Use a transcrição acessível.":"O áudio não pôde ser carregado. Avise o apresentador.";
+    root.querySelector("#workshop-live").addEventListener("click",()=>unlock("live"));
+    root.querySelector("#workshop-player")?.addEventListener("ended",()=>unlock("audio"));
+    root.querySelector("#workshop-player")?.addEventListener("error",()=>{
+      root.querySelector("#workshop-media-help").textContent="Áudio indisponível. Você pode confirmar a escuta presencial ou usar a transcrição, se disponível.";
     });
     root.querySelector("#workshop-transcript")?.addEventListener("toggle",e=>{if(e.target.open)unlock("transcript");});
     next.addEventListener("click",()=>{if(!s.mediaMode)return;s.step="survey";renderSurvey();});

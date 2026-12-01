@@ -97,28 +97,28 @@
         })
       ));
       return {stage:stage.stage,label:stage.label,answers:aa.length,guesses:gg.length,hits,
-        rate:gg.length&&correct?Math.round(hits/gg.length*100):null,votes,options};
+        rate:gg.length&&correct?Math.round(hits/gg.length*100):null,votes,options,live:aa.filter(x=>x.media_mode==="live").length,audio:aa.filter(x=>x.media_mode==="audio").length,transcript:aa.filter(x=>x.media_mode==="transcript").length};
     });
   }
   function statusText(){return data.stages.every(x=>x.active)?"Publicada":"Em preparação";}
   function dataBadge(ok,yes,no){return '<span class="admin-status '+(ok?"published":"")+'">'+(ok?yes:no)+'</span>';}
-  function configured(){return Boolean(data.settings.correct_artwork_id)&&data.stages.length===3&&data.stages.every(s=>s.audio_path)&&data.questions.some(q=>q.active);}
+  function configured(){return data.stages.length===3&&data.questions.some(q=>q.active)&&data.artworks.some(w=>w.active);}
   function settingsHtml(){
-    const locked=data.sessions.length>0,settings=data.settings;
+    const locked=data.sessions.length>0,settings=data.settings,targetLocked=locked&&Boolean(settings.correct_artwork_id);
     const options=data.artworks.filter(w=>w.active||w.id===settings.correct_artwork_id).map(w=>
       '<option value="'+esc(w.id)+'" '+(w.id===settings.correct_artwork_id?'selected':'')+'>'+esc(w.title)+' — '+esc(w.artist||"")+'</option>').join("");
     const q=data.questions.find(x=>x.active),opts=q?(q.options||[]).map(o=>(o.exclusive?"!":"")+o.code+"|"+o.text).join("\n"):"";
     return '<section class="admin-card presenter-setup"><h2>Preparação da oficina</h2>'+
-      '<p>As três rodadas usam o mesmo questionário e o mesmo conjunto de obras para que as respostas sejam comparáveis. O gabarito só é visível nesta página.</p>'+
-      (locked?'<div class="museum-note">Já existem participantes registrados. A configuração está bloqueada para preservar os dados desta oficina.</div>':'')+
+      '<p>As três rodadas usam o mesmo questionário e o mesmo conjunto de obras para que as respostas sejam comparáveis. Os áudios são opcionais: a descrição pode ser feita presencialmente. O gabarito só é visível nesta página e pode ser informado depois, se ainda não estiver definido.</p>'+
+      (locked?'<div class="museum-note">Já existem participantes registrados. O questionário e as descrições estão preservados. Se o gabarito ainda não foi definido, você pode cadastrá-lo uma única vez.</div>':'')+
       '<form id="workshop-target-form" class="admin-form"><div class="field"><label for="workshop-target">Qual é a obra correta nas três rodadas?</label>'+
-      '<select id="workshop-target" required '+(locked?'disabled':'')+'><option value="">Selecione a obra correta…</option>'+options+'</select></div>'+
-      (!locked?'<button type="submit" class="museum-btn small">Salvar obra correta</button>':'')+'</form>'+
-      '<h3>Três áudios da oficina</h3><div class="presenter-media-grid">'+data.stages.map(x=>
+      '<select id="workshop-target" required '+(targetLocked?'disabled':'')+'><option value="">Selecione a obra correta…</option>'+options+'</select></div>'+
+      (!targetLocked?'<button type="submit" class="museum-btn small">Salvar obra correta</button>':'')+'</form>'+
+      '<h3>Audiodescrições: presenciais ou gravadas</h3><div class="presenter-media-grid">'+data.stages.map(x=>
         '<form class="admin-form presenter-media-item" data-stage-form="'+esc(x.stage)+'"><h4>'+esc(x.label)+'</h4>'+
-        dataBadge(Boolean(x.audio_path), "Áudio cadastrado","Áudio pendente")+
+        dataBadge(Boolean(x.audio_path), "Áudio cadastrado","Descrição presencial (sem áudio)")+
         (x.audio_path?'<audio controls preload="none" src="'+esc(db.storage.from("workshop-audio").getPublicUrl(x.audio_path).data.publicUrl)+'"></audio>':'')+
-        (!locked?'<div class="field"><label for="audio-'+esc(x.stage)+'">Enviar áudio (MP3/M4A/OGG/WAV/WebM, até 40 MB)</label>'+
+        (!locked?'<div class="field"><label for="audio-'+esc(x.stage)+'">Enviar áudio opcional (MP3/M4A/OGG/WAV/WebM, até 40 MB)</label>'+
           '<input type="file" id="audio-'+esc(x.stage)+'" accept="audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/x-wav,audio/webm"></div>'+
           '<div class="field"><label for="transcript-'+esc(x.stage)+'">Transcrição acessível (opcional)</label>'+
           '<textarea id="transcript-'+esc(x.stage)+'" rows="4" maxlength="30000">'+esc(x.transcript||"")+'</textarea></div>'+
@@ -136,7 +136,7 @@
       '<p>'+dataBadge(data.stages.every(x=>x.active),"Oficina publicada","Oficina não publicada")+'</p>'+
       (!locked?'<button type="button" id="workshop-publish" class="museum-btn" '+(!configured()?'disabled':'')+'>'+
         (data.stages.every(x=>x.active)?"Oficina já liberada":"Liberar três rodadas para participantes")+'</button>':'')+
-      '<p class="field-help">Libere a oficina somente quando os três áudios, o questionário e a obra correta estiverem definidos. A primeira participação fixa essa configuração.</p></section>';
+      '<p class="field-help">A oficina pode ser liberada sem arquivos de áudio ou gabarito. A primeira participação preserva as descrições e o questionário. A obra correta pode ser definida posteriormente, se ainda não cadastrada.</p></section>';
   }
   function anonymousLabel(sessionId){return "Participante "+(data.participantNumbers.get(sessionId)||"?");}
   function summaryHtml(){
@@ -151,7 +151,8 @@
       '<div class="presenter-report-grid">'+sums.map(item=>
         '<article class="presenter-result"><h3>'+esc(item.label)+'</h3>'+
         '<p><strong>'+item.answers+'</strong> questionários · <strong>'+item.guesses+'</strong> escolhas</p>'+
-        '<p class="presenter-hit">'+(item.rate===null?'Gabarito não definido':item.rate+'% de identificação correta ('+item.hits+'/'+item.guesses+')')+'</p>'+
+        '<p class="field-help">Presencial: '+item.live+' · Áudio: '+item.audio+' · Transcrição: '+item.transcript+'</p>'+
+        '<p class="presenter-hit">'+(item.rate===null?(correct?'Nenhuma escolha registrada':'Gabarito ainda não definido'):item.rate+'% de identificação correta ('+item.hits+'/'+item.guesses+')')+'</p>'+
         '<h4>Obras escolhidas</h4>'+
         (item.votes.size?Array.from(item.votes.entries()).sort((a,b)=>b[1]-a[1]).map(([id,n])=>
           '<div class="presenter-bar-row"><span>'+esc(lookup.get(id)?.title||id)+'</span><strong>'+n+'</strong>'+
@@ -215,7 +216,6 @@
     root.querySelector("#presenter-refresh").onclick=refresh;
     root.querySelector("#presenter-logout").onclick=async()=>{await db.auth.signOut();login();};
     root.querySelector("#presenter-csv").onclick=csvExport;
-    if(data.sessions.length)return;
     root.querySelector("#workshop-target-form").addEventListener("submit",async ev=>{
       ev.preventDefault();await action(async()=>{
         const id=root.querySelector("#workshop-target").value;if(!id)throw Error("Escolha uma obra.");
@@ -223,6 +223,7 @@
         if(r.error)throw r.error;
       });
     });
+    if(data.sessions.length)return;
     root.querySelectorAll("[data-stage-form]").forEach(form=>form.addEventListener("submit",async ev=>{
       ev.preventDefault();await action(async()=>{
         const stage=form.dataset.stage,file=form.querySelector('input[type="file"]').files[0];
