@@ -9,7 +9,7 @@
     chatgpt:"Audiodescrição produzida com ChatGPT a partir da proposta de um colega.",
     museologica:"Audiodescrição museológica elaborada por um colega."
   };
-  const s={rounds:[],questions:[],artworks:[],sessionId:null,name:"",answers:new Map(),guesses:new Map(),
+  const s={rounds:[],questions:[],artworks:[],sessionId:null,answers:new Map(),guesses:new Map(),
     index:0,step:"audio",mediaMode:null,loading:false};
   const btn=(id,text)=>'<button class="museum-btn" type="button" id="'+id+'">'+text+'</button>';
   const alertHtml=text=>'<p class="museum-error" role="alert">'+esc(text)+'</p>';
@@ -73,25 +73,24 @@
       '<li>Repita com a versão do ChatGPT e depois com a versão museológica.</li></ol>'+
       '<p class="workshop-info">As imagens só serão mostradas depois de cada questionário. Você não saberá se acertou até o encerramento conduzido pelo apresentador.</p>'+
       '<form id="workshop-start" class="workshop-form">'+
-      '<div class="field"><label for="workshop-name">Seu nome</label><input id="workshop-name" type="text" name="participant" autocomplete="name" maxlength="80" required placeholder="Como deseja ser identificado?"></div>'+
-      '<label class="workshop-consent"><input type="checkbox" id="workshop-consent" required> Concordo que meu nome, minhas respostas de percepção e as três escolhas de obra sejam registrados para análise da oficina pelos pesquisadores.</label>'+
+      '<p class="workshop-info">Participação sem nome ou e-mail. Um identificador técnico anônimo é usado somente para reunir suas três respostas nesta oficina.</p>'+
+      '<label class="workshop-consent"><input type="checkbox" id="workshop-consent" required> Concordo com o registro das minhas respostas de percepção e escolhas de obras, sem identificação nominal, para análise da oficina.</label>'+
       '<p id="workshop-error" class="museum-error" role="alert" hidden></p>'+
       '<div class="museum-actions"><button class="museum-btn" type="submit">Começar a primeira escuta</button></div></form>');
     root.querySelector("#workshop-start").addEventListener("submit",start);
   }
   async function start(ev){
     ev.preventDefault();if(s.loading)return;
-    const name=root.querySelector("#workshop-name").value.trim().replace(/\s+/g," ");
-    if(!name||!root.querySelector("#workshop-consent").checked){fail(Error("Informe seu nome e aceite o registro da atividade."));return;}
+    if(!root.querySelector("#workshop-consent").checked){fail(Error("Confirme que concorda com o registro anônimo das respostas."));return;}
     s.loading=true;
     const submit=root.querySelector("#workshop-start button[type=submit]");submit.disabled=true;
     try{
       const user=await ensureUser();
       const insert=await db.from("workshop_sessions").insert({
-        owner_id:user.id,display_name:name,consent_version:"oficina-v1"
+        owner_id:user.id,consent_version:"oficina-v2-anonima"
       }).select("id").single();
       if(insert.error)throw insert.error;
-      s.sessionId=insert.data.id;s.name=name;s.index=0;s.step="audio";
+      s.sessionId=insert.data.id;s.index=0;s.step="audio";
       s.answers=new Map();s.guesses=new Map();
       window.sessionStorage.setItem(store,s.sessionId);
       renderAudio();
@@ -99,14 +98,14 @@
   }
   async function resume(id){
     try{
-      const session=await db.from("workshop_sessions").select("id,display_name").eq("id",id).maybeSingle();
+      const session=await db.from("workshop_sessions").select("id").eq("id",id).maybeSingle();
       if(session.error||!session.data){window.sessionStorage.removeItem(store);return false;}
       const [answers,guesses]=await Promise.all([
         db.from("workshop_answers").select("stage,answers,media_mode").eq("session_id",id),
         db.from("workshop_guesses").select("stage,artwork_id").eq("session_id",id)
       ]);
       if(answers.error||guesses.error)throw answers.error||guesses.error;
-      s.sessionId=id;s.name=session.data.display_name;
+      s.sessionId=id;
       s.answers=new Map((answers.data||[]).map(a=>[a.stage,a]));
       s.guesses=new Map((guesses.data||[]).map(g=>[g.stage,g]));
       for(let i=0;i<3;i++){
@@ -211,7 +210,7 @@
     root.innerHTML='<section class="museum-hero"><div class="museum-hero-content">'+
       '<span class="museum-kicker">Oficina TIC-s · 3 de 3 etapas</span><div class="hero-motif" aria-hidden="true">✧ ─── ✧</div>'+
       '<h1>Experiência <em>concluída.</em></h1>'+
-      '<p>'+esc(s.name)+', suas três percepções e suas três escolhas de obras foram registradas.'+
+      '<p>Suas três percepções e suas três escolhas de obras foram registradas anonimamente.'+
       ' Obrigado por participar. O apresentador fará a análise das respostas no painel da oficina.</p>'+
       (!completed?alertHtml("Há uma etapa pendente. Retome a oficina para completá-la."):"")+
       '<div class="museum-actions"><a class="museum-btn secondary" href="./">Visitar o acervo livre</a></div></div></section>';
