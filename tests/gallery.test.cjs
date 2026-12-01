@@ -1,7 +1,7 @@
 const test=require("node:test");
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const data=fs.readFileSync("gallery-data.js","utf8");
+const data=fs.readFileSync("artworks-catalog.js","utf8");
 const gallery=fs.readFileSync("gallery.js","utf8");
 const home=fs.readFileSync("index.html","utf8");
 const research=fs.readFileSync("pesquisa.html","utf8");
@@ -23,7 +23,7 @@ test("Áudio previsto ao lado das obras, sem tocar antes do upload",()=>{
   assert.match(gallery,/visitor-questions/);
 });
 test("Página inicial é museu sem coletar dados pessoais",()=>{
-  assert.match(home,/src="gallery-data\.js"/);
+  assert.match(home,/src="artworks-catalog\.js"/);
   assert.match(home,/src="gallery\.js"/);
   assert.doesNotMatch(home,/src="backend\.js"/);
   assert.match(research,/src="backend\.js"/);
