@@ -11,7 +11,7 @@ test("Oficina segue audio -> questionário -> escolha nas três rodadas",()=>{
  assert.match(participant,/renderChoices\(\)/);
  assert.match(participant,/s\.index\+\+;renderAudio\(\)/);
  assert.match(participant,/renderFinished\(\)/);
- assert.match(participant,/addEventListener\("ended"/);
+ assert.match(participant,/workshop-live/);
  assert.match(participant,/const answers=s\.questions\.map/);
  assert.match(participant,/rpc\("workshop_submit_answers_guest"/);
  assert.match(participant,/rpc\("workshop_submit_guess_guest"/);
@@ -92,8 +92,20 @@ test("Oficina presencial funciona sem arquivos de áudio e sem gabarito prévio"
  assert.ok(liveSql.includes("('audio','transcript','live')"));
  assert.match(liveSql,/update public.workshop_stages set active=true/);
  assert.match(participant,/workshop-live/);
- assert.ok(participant.includes('unlock("live")'));
+ assert.ok(participant.includes('s.mediaMode="live"'));
  assert.ok(!participant.includes('s.rounds.some(x=>!x.audio_path)'));
  assert.match(presenter,/targetLocked/);
  assert.match(presenter,/media_mode==="live"/);
+});
+
+test("Apresentação neutra e escolha somente pelas imagens",()=>{
+ assert.ok(participant.includes('["Primeira escuta","Segunda escuta","Terceira escuta"]'));
+ assert.ok(!participant.includes("current.label"));
+ assert.ok(!participant.includes("esc(w.title)"));
+ assert.ok(!participant.includes("esc(w.artist"));
+ assert.ok(!participant.includes("<audio "));
+ assert.ok(!participant.includes("com ChatGPT"));
+ assert.ok(!participant.includes("audiodescrição museológica"));
+ assert.ok(participant.includes("snapshot.data.questions"));
+ assert.ok(presenter.includes("questionTotals"));
 });
