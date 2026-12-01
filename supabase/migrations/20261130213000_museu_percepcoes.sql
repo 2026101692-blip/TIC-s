@@ -112,7 +112,7 @@ create policy exhibitions_admin_read on public.exhibitions
   using (exists(select 1 from public.admins a where a.user_id=(select auth.uid())));
 create policy exhibitions_admin_insert on public.exhibitions
   for insert to authenticated
-  with check (exists(select 1 from public.admins a where a.user_id=(select auth.uid())));
+  with check (status='draft' and exists(select 1 from public.admins a where a.user_id=(select auth.uid())));
 create policy exhibitions_admin_update on public.exhibitions
   for update to authenticated
   using (exists(select 1 from public.admins a where a.user_id=(select auth.uid())))
@@ -213,19 +213,32 @@ create policy artwork_audio_admin_delete on public.artwork_audio
 -- enquanto as pessoas estão respondendo.
 create or replace function public.guard_exhibition_content()
 returns trigger language plpgsql set search_path = '' as $$
-declare v_exhibition_id uuid;
+declare
+  v_old_exhibition uuid;
+  v_new_exhibition uuid;
 begin
   if tg_table_name='artwork_audio' then
-    select w.exhibition_id into v_exhibition_id from public.artworks w
-    where w.id=coalesce(new.artwork_id,old.artwork_id);
+    if tg_op <> 'INSERT' then
+      select w.exhibition_id into v_old_exhibition from public.artworks w where w.id=old.artwork_id;
+    end if;
+    if tg_op <> 'DELETE' then
+      select w.exhibition_id into v_new_exhibition from public.artworks w where w.id=new.artwork_id;
+    end if;
   else
-    v_exhibition_id:=coalesce(new.exhibition_id,old.exhibition_id);
+    if tg_op <> 'INSERT' then v_old_exhibition:=old.exhibition_id; end if;
+    if tg_op <> 'DELETE' then v_new_exhibition:=new.exhibition_id; end if;
   end if;
-  if exists (select 1 from public.exhibitions e where e.id=v_exhibition_id and e.status='published')
-     or exists (select 1 from public.participant_sessions s where s.exhibition_id=v_exhibition_id) then
+  if exists (
+    select 1 from public.exhibitions e
+    where e.id in (v_old_exhibition,v_new_exhibition) and e.status='published'
+  ) or exists (
+    select 1 from public.participant_sessions s
+    where s.exhibition_id in (v_old_exhibition,v_new_exhibition)
+  ) then
     raise exception 'A exposição já está publicada ou recebeu participantes. Crie uma nova versão em rascunho para alterações.';
   end if;
-  return case when tg_op='DELETE' then old else new end;
+  if tg_op='DELETE' then return old; end if;
+  return new;
 end $$;
 
 create trigger guard_artworks before insert or update or delete on public.artworks
