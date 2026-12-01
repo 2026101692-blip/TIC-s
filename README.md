@@ -16,7 +16,7 @@ Plataforma de pesquisa acadêmica sobre percepção de obras de arte **antes e d
 
 Acesso em [admin.html](admin.html) por e-mail e senha com **perfil ADM autorizado no banco** — não há senha padrão, painel secreto, cadastro de ADM pela interface ou privilégio atribuído pelo navegador.
 
-- Criar exposições em rascunho e publicar quando completas;
+- Criar exposições em rascunho, publicar quando completas e encerrar a coleta definitivamente sem excluir os dados históricos;
 - subir imagens JPG/PNG/WebP e audiodescrições MP3/M4A/OGG/WAV/WebM;
 - associar transcrição textual a cada áudio e testar a reprodução no painel;
 - cadastrar, editar, excluir e ordenar perguntas para os momentos **antes** e **depois**;
@@ -24,7 +24,7 @@ Acesso em [admin.html](admin.html) por e-mail e senha com **perfil ADM autorizad
 - ver contagem de participantes, avaliações, modos de escuta e alternativas por etapa;
 - exportar dados identificáveis em CSV/JSON **somente com permissão ADM**, além de excluir participações e respectivas respostas quando necessário.
 
-O questionário original permanece disponível no arquivo [config.js](config.js) para importação no painel. As telas do protótipo foram substituídas pela experiência do museu.
+A exposição inaugural já foi criada no banco, **em rascunho**, com uma pergunta antes e duas perguntas depois da audiodescrição. Ainda não contém obras, áudio ou consentimento definitivo e não recebe inscrições. O questionário original permanece disponível no arquivo [config.js](config.js) para importação no painel. As telas do protótipo foram substituídas pela experiência do museu.
 
 ## Arquitetura e proteção dos dados
 

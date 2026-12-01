@@ -36,7 +36,7 @@ O frontend inclui `@supabase/supabase-js` fixado na versão **2.119.2**, carrega
 2. Crie uma exposição. Preencha a apresentação e o aviso de consentimento com os dados reais da pesquisa; salve.
 3. Em **Obras e áudios**, envie imagens e audiodescrições. Cadastre transcrições acessíveis quando disponíveis. Confira o player de cada obra.
 4. Em **Perguntas**, importe as duas perguntas originais do protótipo nos momentos *antes* e *depois*. Pode substituí-las por roteiro validado no projeto de pesquisa; manter itens e alternativas equivalentes facilita comparação quantitativa.
-5. Clique em **Publicar exposição**. O servidor só permite publicar com consentimento de pelo menos 80 caracteres, obras com áudio e perguntas nos dois momentos. O projeto fica **imutável depois da primeira participação**; para revisões, crie outra exposição/versionamento.
+5. Clique em **Publicar exposição**. O servidor só permite publicar com consentimento de pelo menos 80 caracteres, obras com áudio e perguntas nos dois momentos. O projeto fica **imutável depois da primeira participação**; para revisões, crie outra exposição/versionamento. Ao concluir a coleta, o ADM pode selecionar **Encerrar coleta**: a exposição deixa de receber novos participantes, mantém as respostas e as visitas já iniciadas podem ser retomadas. O encerramento é irreversível.
 6. Teste em um dispositivo real, com navegador normal e aba privativa, antes de divulgar o endereço.
 
 ## 5. Testes de aceitação obrigatórios
@@ -77,3 +77,9 @@ Exporte os dados periodicamente para armazenamento institucional restrito; **nã
 - Check inicial de segurança sem alertas, não substituindo testes de RLS com usuários reais.
 - Contas administrativas ainda não criadas; Auth anônimo precisa ser confirmado no painel.
 - Uma implantação pública também depende da configuração do host (GitHub Pages ou sincronização externa) e do cadastramento dos materiais.
+
+## 9. Preparação da exposição inaugural
+
+Foi criada no Supabase a exposição `exposicao-inaugural-percepcao-audiodescricao`, em estado **draft**, sem dados pessoais e sem obras cadastradas. O roteiro tem a pergunta sobre o que o participante conseguiu imaginar *antes* e *depois*, e a pergunta sobre a descrição somente *depois* do áudio. Isso preserva o sentido dos enunciados originais e evita perguntas sobre uma descrição que ainda não foi apresentada. Antes de publicar: preencher termo institucional, adicionar imagens, arquivos de áudio e transcrições, revisar o desenho da pesquisa e validar participantes de teste.
+
+O encerramento de coleta é definitivo e preserva os dados históricos. O usuário que já começou pode retomar a visita; novas inscrições ficam bloqueadas pelo banco e pelo site.

@@ -70,7 +70,7 @@
     var options=st.exhibitions.map(function(e){return '<option value="'+esc(e.id)+'" '+(e.id===st.selected?'selected':'')+'>'+esc(e.title)+'</option>';}).join("");
     return '<div class="admin-tools"><label for="current-exhibition">Exposição em edição</label>'+
       '<select id="current-exhibition"><option value="">Selecione…</option>'+options+'</select>'+
-      (selected()?'<span class="admin-status '+(selected().status==="published"?"published":"")+'">'+(selected().status==="published"?"Publicada":"Rascunho")+'</span>':"")+'</div>';
+      (selected()?'<span class="admin-status '+(selected().status==="published"?"published":selected().status==="closed"?"closed":"")+'">'+(selected().status==="published"?"Publicada":selected().status==="closed"?"Encerrada":"Rascunho")+'</span>':"")+'</div>';
   }
   function renderApp(){
     root.innerHTML='<div class="admin-heading"><div><h1>Curadoria da pesquisa</h1><p>Gerencie exposições, obras, audiodescrições, perguntas e respostas registradas.</p></div>'+
@@ -107,7 +107,7 @@
     var e=selected();
     var rows=st.exhibitions.map(function(x){
       return '<tr><td><strong>'+esc(x.title)+'</strong><small>'+esc(x.slug)+'</small></td>'+
-        '<td><span class="admin-status '+(x.status==="published"?"published":"")+'">'+(x.status==="published"?"Publicada":"Rascunho")+'</span></td>'+
+        '<td><span class="admin-status '+(x.status==="published"?"published":x.status==="closed"?"closed":"")+'">'+(x.status==="published"?"Publicada":x.status==="closed"?"Encerrada":"Rascunho")+'</span></td>'+
         '<td><button class="museum-btn secondary small" data-open="'+esc(x.id)+'">Editar</button></td></tr>';
     }).join("");
     setBody('<div class="admin-grid"><div class="admin-card"><h2>Criar exposição</h2>'+
@@ -126,9 +126,13 @@
       '<p class="field-help">Inclua responsável e canal de contato, finalidade, prazos de retenção e direitos dos titulares. Verifique a análise ética aplicável antes de publicar.</p>'+
       '<div class="museum-actions"><button class="museum-btn" type="submit">Salvar informações</button></div></form>'+
       '<div class="admin-divider"></div>'+
-      '<p><strong>Estado:</strong> '+(e.status==="published"?"Exposição publicada. Participantes podem acessá-la.":"Rascunho, invisível para os participantes.")+'</p>'+
+      '<p><strong>Estado:</strong> '+(e.status==="published"?"Exposição publicada e recebendo participantes.":e.status==="closed"?"Coleta encerrada. Não recebe novos participantes; visitas iniciadas podem terminar.":"Rascunho, invisível para os participantes.")+'</p>'+
       '<p>Uma publicação exige ao menos uma obra com imagem e áudio, perguntas para os dois momentos e termo de consentimento preenchido. Depois que houver participantes, o conteúdo da exposição fica bloqueado para preservar a pesquisa.</p>'+
-      '<div class="museum-actions"><button class="museum-btn '+(e.status==="published"?"secondary":"")+'" id="toggle-publish" type="button">'+(e.status==="published"?"Retirar da lista pública":"Publicar exposição")+'</button></div>')+
+      '<div class="museum-actions">'+(e.status==="closed"?
+        '<span class="admin-status closed">Encerrada definitivamente</span>':
+        '<button class="museum-btn '+(e.status==="published"?"danger":"")+'" id="toggle-publish" type="button">'+
+        (e.status==="published"?"Encerrar coleta":"Publicar exposição")+'</button>')+
+        '</div>')+
       '</div></div>');
     root.querySelectorAll("[data-open]").forEach(function(b){b.addEventListener("click",function(){st.selected=b.dataset.open;renderContent();});});
     root.querySelector("#exhibition-create").addEventListener("submit",async function(ev){
@@ -139,6 +143,10 @@
       st.selected=r.data.id;await refresh();renderContent();showNotice("Exposição criada como rascunho.");
     });
     if(!e)return;
+    if(e.status==="closed"){
+      var updateForm=root.querySelector("#exhibition-update");
+      if(updateForm)Array.from(updateForm.elements).forEach(function(el){el.disabled=true;});
+    }
     root.querySelector("#exhibition-update").addEventListener("submit",async function(ev){
       ev.preventDefault();
       var title=root.querySelector("#edit-title").value.trim(),intro=root.querySelector("#edit-intro").value.trim(),consent=root.querySelector("#edit-consent").value.trim(),version=root.querySelector("#edit-version").value.trim();
@@ -147,12 +155,15 @@
       if(r.error){showNotice(msg(r.error),true);return;}
       await refresh();renderContent();showNotice("Dados da exposição salvos.");
     });
-    root.querySelector("#toggle-publish").addEventListener("click",async function(){
-      if(!window.confirm(e.status==="published"?"Retirar esta exposição da entrada do museu?":"Publicar esta exposição e permitir a coleta de respostas?"))return;
-      var status=e.status==="published"?"draft":"published";
+    var publishButton=root.querySelector("#toggle-publish");
+    if(publishButton)publishButton.addEventListener("click",async function(){
+      if(!window.confirm(e.status==="published"?
+        "Encerrar definitivamente esta exposição? Novas participações serão bloqueadas e as respostas anteriores serão preservadas. Esta ação não pode ser desfeita.":
+        "Publicar esta exposição e permitir a coleta de respostas?"))return;
+      var status=e.status==="published"?"closed":"published";
       var r=await db.from("exhibitions").update({status:status}).eq("id",e.id);
       if(r.error){showNotice(msg(r.error),true);return;}
-      await refresh();renderContent();showNotice(status==="published"?"Exposição publicada.":"Exposição retirada da listagem pública.");
+      await refresh();renderContent();showNotice(status==="published"?"Exposição publicada.":"Coleta encerrada; dados preservados.");
     });
   }
   function validateFile(file,kind){
