@@ -55,7 +55,9 @@ O frontend inclui `@supabase/supabase-js` fixado na versão **2.119.2**, carrega
 - [ ] A resposta posterior é salva com `phase='after'`, `media_mode` e código da sessão.
 - [ ] Ao responder, a animação simula caminhada e cortinas se abrindo para a próxima obra; `prefers-reduced-motion` permite navegação sem movimento.
 - [ ] Recarregar a página no meio da visita retoma a sessão sem apagar respostas gravadas.
-- [ ] Participante consegue retirar a própria participação e excluir as respostas em cascata, inclusive depois da conclusão.\n- [ ] Administrador consegue excluir uma sessão do painel, após confirmação explícita.\n- [ ] Participante não consegue ler respostas ou nomes de outros participantes.
+- [ ] Participante consegue retirar a própria participação e excluir as respostas em cascata, inclusive depois da conclusão.
+- [ ] Administrador consegue excluir uma sessão do painel, após confirmação explícita.
+- [ ] Participante não consegue ler respostas ou nomes de outros participantes.
 - [ ] Conta autenticada não autorizada não consegue acessar, gravar ou excluir dados administrativos.
 - [ ] Painel ADM exibe as duas etapas e exporta arquivos corretos; CSV escapa fórmulas.
 - [ ] Imagens e áudio funcionam em celular, teclado, leitor de tela e conexões mais lentas.
