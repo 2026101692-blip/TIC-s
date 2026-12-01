@@ -35,3 +35,12 @@ test("26 obras versionadas no GitHub têm URLs válidas",()=>{
     assert.match(data,new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
   }
 });
+
+test("Identificação opcional de visitante antes da avaliação",()=>{
+  assert.match(gallery,/id="visitor-intro-form"/);
+  assert.match(gallery,/id="visitor-name-room"/);
+  assert.match(gallery,/captureVisitorName\("#visitor-name-room"\)/);
+  assert.match(gallery,/maxlength="80"/);
+  assert.match(gallery,/visitorName=input.value.trim/);
+  assert.doesNotMatch(gallery,/localStorage|sessionStorage|signInAnonymously/);
+});
