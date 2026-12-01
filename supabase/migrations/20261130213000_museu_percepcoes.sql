@@ -336,13 +336,13 @@ begin
     for v_code in select value from jsonb_array_elements_text(v_answer->'selections') loop
       if not exists(
         select 1 from jsonb_array_elements(v_question.options) o
-        where o->>'code'=v_code
+        where o.value->>'code'=v_code
       ) then
         raise exception 'Alternativa inválida.';
       end if;
       if v_count>1 and exists(
         select 1 from jsonb_array_elements(v_question.options) o
-        where o->>'code'=v_code and coalesce((o->>'exclusive')::boolean,false)
+        where o.value->>'code'=v_code and coalesce((o.value->>'exclusive')::boolean,false)
       ) then
         raise exception 'Alternativa exclusiva não permite seleção conjunta.';
       end if;

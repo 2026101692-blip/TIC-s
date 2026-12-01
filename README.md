@@ -29,15 +29,15 @@ O questionário original permanece disponível no arquivo [config.js](config.js)
 ## Arquitetura e proteção dos dados
 
 - **Frontend** estático em HTML/CSS/JavaScript, hospedável por GitHub Pages, Lovable sincronizado com GitHub ou outro host HTTPS.
-- **Backend previsto:** Supabase Auth (login administrativo e identidades anônimas dos participantes), PostgreSQL (respostas persistentes) e Storage (imagens públicas e áudios privados).
+- **Backend provisionado (projeto exclusivo, região São Paulo):** Supabase Auth (login administrativo e identidades anônimas dos participantes), PostgreSQL (respostas persistentes) e Storage (imagens públicas e áudios privados).
 - **Segurança:** políticas RLS para todas as tabelas, lista explícita de administradores, respostas sem edição, mídia privada liberada somente após a primeira avaliação, bloqueio de alterações após início da coleta.
 - **Privacidade:** nome opcional; consentimento obrigatório; exportações disponíveis somente ao administrador. O pesquisador deve completar os avisos de privacidade, definir retenção e avaliar os procedimentos éticos institucionais antes da coleta.
 
-**A aplicação não tem modo falso de coleta.** Se o backend não estiver configurado, o site informa que a pesquisa ainda não está habilitada e não simula o armazenamento de respostas.
+**A aplicação não tem modo falso de coleta.** O backend está conectado; se houver falha de autenticação ou nenhuma exposição publicada, o site não simula gravações nem coleta respostas.
 
 ## Estado de ativação
 
-A interface, o painel e a migração de banco estão versionados, mas **o repositório não provisiona automaticamente um projeto Supabase, não cria uma conta ADM e não habilita coleta real enquanto essas etapas não forem concluídas e testadas**.
+O projeto Supabase dedicado **tics-museu-percepcoes** foi provisionado na região **sa-east-1** em 30/11/2026. A migração inicial foi aplicada e as sete tabelas com RLS e buckets foram conferidos. O frontend está conectado com **chave pública**. **Ainda é necessário habilitar Anonymous Sign-Ins, criar e autorizar a conta ADM, cadastrar obras/áudios, validar testes ponta a ponta e publicar exposição antes de iniciar coleta real.**
 
 Siga o [guia de implantação](docs/implantacao.md) para configurar o backend, criar o administrador, testar o fluxo e publicar a coleta. Nenhuma senha ou chave secreta deve ser gravada no GitHub.
 

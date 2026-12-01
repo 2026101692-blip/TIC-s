@@ -6,7 +6,14 @@
   var libraryReady = Boolean(window.supabase && window.supabase.createClient);
   var client = validUrl && validKey && libraryReady
     ? window.supabase.createClient(settings.url.trim(), settings.publishableKey.trim(), {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: false,
+        storageKey: window.location.pathname.endsWith("/admin.html")
+          ? "tics-museu-admin-session"
+          : "tics-museu-visitor-session"
+      }
     })
     : null;
   window.MUSEUM_API = {

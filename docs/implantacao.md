@@ -2,15 +2,15 @@
 
 ## 1. Antes de abrir ao público
 
-Esta implantação é distinta do Scriptorium e não deve compartilhar banco, chaves, usuários ou dados de outra pesquisa. **Ainda não há banco provisionado automaticamente**. A criação de um projeto pode gerar custos de infraestrutura; escolha um projeto/organização apropriado e confira o valor antes de prosseguir.
+Esta implantação é distinta do Scriptorium e não deve compartilhar banco, chaves, usuários ou dados de outra pesquisa. O projeto Supabase **tics-museu-percepcoes**, ID `eprqvaywmkepsqjsymis`, foi criado na organização Homologação, região São Paulo (`sa-east-1`), com custo cotado de US$ 0/mês no plano gratuito. A existência do banco não implica que o projeto está pronto para coleta.
 
 Documente previamente: objetivo da pesquisa, público, responsável, contato, dados coletados, fundamento e consentimento, período de guarda, mecanismos de retirada e eliminação, riscos e cuidados com acessibilidade. Valide as exigências éticas institucionais (CEP/TCLE quando aplicáveis) e a LGPD. Nome é opcional; os identificadores técnicos são necessários para salvar e retomar a visita. Não coloque dados de participantes em código, screenshots públicos ou issues.
 
 ## 2. Criar backend
 
-1. Crie um projeto **Supabase dedicado** à pesquisa e selecione a região apropriada (por exemplo, São Paulo se disponível). Guarde a senha do banco em um gerenciador seguro.
+1. **Concluído:** projeto Supabase exclusivo criado e ativo na região São Paulo. Não crie outro projeto para esta instalação.
 2. No painel **Authentication → Providers**, habilite **Anonymous Sign-Ins** para que visitantes respondam sem criar senha. Configure os controles antiautomação/rate-limit e verifique o comportamento de cookies/sessões. Não habilite uma página de cadastro de ADM para visitantes.
-3. No **SQL Editor**, execute integralmente `supabase/migrations/20261130213000_museu_percepcoes.sql`. A migração cria 7 tabelas com políticas RLS, regras para respostas imutáveis e dois buckets (`museum-images` público e `museum-audio` privado).
+3. **Concluído:** migração `museu_percepcoes_initial_schema` aplicada em 30/11/2026 com sucesso. Criadas sete tabelas protegidas por RLS e dois buckets (`museum-images` público e `museum-audio` privado). **Não reaplique** essa migração em produção.
 4. No dashboard Authentication, crie ou convide o **primeiro usuário administrativo**, com e-mail próprio. Defina uma senha forte e, quando disponível, MFA. **Nunca inclua senha em GitHub**.
 5. No SQL Editor, conceda o perfil administrativo ao usuário já criado, substituindo somente o e-mail neste comando:
 
@@ -24,14 +24,7 @@ O comando deve produzir um usuário. Se não criar nenhum, confirme que o e-mail
 
 ## 3. Configurar a conexão pública
 
-No dashboard, copie **Project URL** e **Publishable key** (ou a chave pública `anon` legada) e altere `public-config.js` pelo GitHub:
-
-```js
-window.TICS_BACKEND = {
-  url: "https://SEU-PROJETO.supabase.co",
-  publishableKey: "sb_publishable_..."
-};
-```
+A conexão pública foi configurada pelo GitHub no arquivo `public-config.js` com a URL `https://eprqvaywmkepsqjsymis.supabase.co` e uma chave **publishable**. Não é necessário copiar novamente essas informações.
 
 As chaves **publishable** são feitas para o cliente. **Nunca** coloque `service_role`, secret keys, JWT admin, senhas pessoais ou tokens Lovable no HTML/JS público.
 
@@ -74,3 +67,13 @@ O código está no GitHub `2026101692-blip/TIC-s`. A publicação pode ser feita
 ## 7. Operação responsável
 
 Exporte os dados periodicamente para armazenamento institucional restrito; **não** comite CSV/JSON de participantes. Defina tempo de retenção e backups. O participante possui exclusão da própria sessão; o ADM pode excluir o registro correspondente e suas respostas no painel. Registros técnicos no serviço de autenticação e logs podem exigir políticas adicionais de expurgo e retenção. Garanta que o consentimento identifica explicitamente a instituição responsável e o pesquisador, e evite presumir que a simples disponibilização pública do site equivale à aprovação ética da pesquisa.
+
+
+## 8. Verificação de provisionamento em 30/11/2026
+
+- Banco ativo e saudável em São Paulo, sete tabelas com RLS ativado.
+- Bucket de imagens público e bucket de audiodescrição privado.
+- Triggers de integridade e bloqueio de alterações encontrados no banco.
+- Check inicial de segurança sem alertas, não substituindo testes de RLS com usuários reais.
+- Contas administrativas ainda não criadas; Auth anônimo precisa ser confirmado no painel.
+- Uma implantação pública também depende da configuração do host (GitHub Pages ou sincronização externa) e do cadastramento dos materiais.
