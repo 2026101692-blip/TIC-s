@@ -22,7 +22,8 @@ Acesso em [admin.html](admin.html) por e-mail e senha com **perfil ADM autorizad
 - cadastrar, editar, excluir e ordenar perguntas para os momentos **antes** e **depois**;
 - importar as perguntas originais do protótipo para os dois momentos;
 - ver contagem de participantes, avaliações, modos de escuta e alternativas por etapa;
-- exportar dados identificáveis em CSV/JSON **somente com permissão ADM**, além de excluir participações e respectivas respostas quando necessário.
+- comparar escolhas pareadas do mesmo participante na mesma obra antes e depois, sem interpretar mudança como melhora;
+- exportar dados identificáveis em CSV/JSON **somente com permissão ADM** e relatório pareado pseudonimizado sem nomes, além de excluir participações e respectivas respostas quando necessário.
 
 A exposição inaugural já foi criada no banco, **em rascunho**, com uma pergunta antes e duas perguntas depois da audiodescrição. Ainda não contém obras, áudio ou consentimento definitivo e não recebe inscrições. O questionário original permanece disponível no arquivo [config.js](config.js) para importação no painel. As telas do protótipo foram substituídas pela experiência do museu.
 

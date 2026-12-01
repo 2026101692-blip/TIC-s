@@ -86,7 +86,7 @@
   function renderContent(){
     var content=root.querySelector("#admin-content");
     if(!content)return;
-    content.innerHTML=selectionBar()+'<div class="admin-card">Carregando…</div>';
+    content.innerHTML=selectionBar()+'<div id="admin-tab-body" class="admin-card">Carregando…</div>';
     var picker=content.querySelector("#current-exhibition");
     if(picker)picker.addEventListener("change",function(){st.selected=this.value;st.editingQuestion=null;renderContent();});
     var renderers={exhibitions:renderExhibitions,artworks:renderArtworks,questions:renderQuestions,results:renderResults};
@@ -289,7 +289,7 @@
       '<div class="museum-actions"><button class="museum-btn" type="submit">'+(edit?"Salvar alteração":"Adicionar pergunta")+'</button>'+
       (edit?'<button class="museum-btn secondary" type="button" id="q-cancel">Cancelar edição</button>':"")+'</div></form>'+
       '<div class="admin-divider"></div><p>Para comparar o primeiro e o segundo olhar, use as mesmas perguntas nos dois momentos, mantendo os mesmos códigos das alternativas.</p>'+
-      '<button type="button" class="museum-btn secondary small" id="import-original">Importar perguntas originais nos dois momentos</button></div>'+
+      '<button type="button" class="museum-btn secondary small" id="import-original">Completar roteiro com perguntas originais</button></div>'+
       '<div class="admin-card"><h2>Roteiro de perguntas</h2>'+
       (rows?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Pergunta</th><th>Momento</th><th>Ordem</th><th>Ações</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="admin-empty">Ainda não há perguntas nesta exposição.</p>')+
       '</div></div>');
@@ -322,15 +322,20 @@
     root.querySelector("#import-original").addEventListener("click",async function(){
       var cfg=window.TICS_QUIZ_CONFIG;
       if(!cfg||!cfg.artworks||!cfg.artworks[0]||!cfg.artworks[0].questions){showNotice("Perguntas originais indisponíveis.",true);return;}
-      if(!window.confirm("Importar as duas perguntas originais em ambos os momentos? Perguntas já cadastradas não serão removidas."))return;
-      var original=cfg.artworks[0].questions;
-      var rows=[];
-      ["before","after"].forEach(function(phase){original.forEach(function(q,i){
-        rows.push({exhibition_id:e.id,phase:phase,prompt:q.title,options:q.options,multiple:true,position:i+1});
-      });});
+      if(!window.confirm("Completar o roteiro com perguntas originais ainda ausentes? A pergunta sobre a descrição ficará somente após o áudio."))return;
+      var original=cfg.artworks[0].questions, rows=[];
+      original.forEach(function(q,i){
+        var phases=i===0 ? ["before","after"] : ["after"];
+        phases.forEach(function(phase){
+          if(!data.some(function(existing){return existing.phase===phase && existing.prompt.trim()===q.title.trim();})){
+            rows.push({exhibition_id:e.id,phase:phase,prompt:q.title,options:q.options,multiple:true,position:i+1});
+          }
+        });
+      });
+      if(!rows.length){showNotice("O roteiro já contém as perguntas originais.");return;}
       var result=await db.from("questions").insert(rows);
       if(result.error){showNotice(msg(result.error),true);return;}
-      renderContent();showNotice("Perguntas originais adicionadas aos dois momentos.");
+      renderContent();showNotice(rows.length+" pergunta(s) original(is) adicionada(s).");
     });
   }
   async function fetchAll(table,setup){
@@ -378,9 +383,18 @@
         (a.selections||[]).forEach(function(code){var item=grouped.get(key);item.counts[code]=(item.counts[code]||0)+1;});
       });
     });
-    var questions=await db.from("questions").select("id,prompt,phase").eq("exhibition_id",e.id);
+    var questions=await db.from("questions").select("id,prompt,phase,options,multiple").eq("exhibition_id",e.id);
     if(questions.error)throw questions.error;
     var labels=new Map((questions.data||[]).map(function(q){return[q.id,q.prompt];}));
+    var engine=window.TICS_RESEARCH_ANALYSIS;
+    if(!engine)throw new Error("O módulo de comparação pareada não foi carregado.");
+    var paired=engine.buildPairedAnalysis(sessions,responses,questions.data||[]);
+    var pairedRows=paired.summaries.map(function(item){
+      var pct=item.total?Math.round(100*item.changed/item.total):0;
+      return '<tr><td>'+esc(item.prompt)+'</td><td>'+item.total+'</td><td>'+item.changed+
+        '</td><td>'+item.maintained+'</td><td>'+pct+'%</td></tr>';
+    }).join("");
+
     var breakdown=Array.from(grouped.values()).map(function(item){
       return '<tr><td>'+esc(item.phase==="before"?"Antes":"Depois")+'</td><td>'+esc(labels.get(item.id)||item.id)+'</td>'+
         '<td>'+esc(Object.entries(item.counts).map(function(p){return p[0]+": "+p[1];}).join(" · "))+'</td></tr>';
@@ -398,11 +412,16 @@
       '<p><strong>'+countBefore+'</strong> avaliações antes do áudio</p>'+
       '<p><strong>'+countAfter+'</strong> avaliações depois do áudio</p>'+
       '<p><strong>'+countAudio+'</strong> audiodescrições ouvidas até o fim · <strong>'+countText+'</strong> transcrições consultadas</p>'+
-      '<div class="museum-actions"><button type="button" class="museum-btn" id="export-csv">Exportar CSV</button>'+
-      '<button type="button" class="museum-btn secondary" id="export-json">Exportar JSON</button></div>'+
-      '<p class="field-help">As exportações podem conter nomes e devem ser guardadas apenas em locais autorizados. Não publique os arquivos no GitHub.</p></div>'+
+      '<div class="museum-actions"><button type="button" class="museum-btn" id="export-paired-csv">Exportar comparação (sem nomes)</button>'+
+      '<button type="button" class="museum-btn secondary" id="export-csv">Exportar CSV completo</button>'+
+      '<button type="button" class="museum-btn secondary" id="export-json">Exportar JSON completo</button></div>'+
+      '<p class="field-help">A comparação usa códigos P0001... sem nomes, mas continua pseudonimizada (não totalmente anônima). As exportações completas podem conter nomes; guarde-as apenas em local institucional restrito, nunca no GitHub.</p></div>'+
       '<div class="admin-card"><h2>Distribuição por alternativa</h2>'+
       (breakdown?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Etapa</th><th>Pergunta</th><th>Alternativas marcadas</th></tr></thead><tbody>'+breakdown+'</tbody></table></div>':'<p class="admin-empty">Nenhuma resposta para analisar.</p>')+'</div>'+
+      '<div class="admin-card full-span"><h2>Comparação pareada — antes e depois</h2>'+
+      '<p>Compara somente as escolhas feitas pela mesma pessoa na mesma obra, quando enunciado, alternativas e multiplicidade são equivalentes nos dois momentos. Mudança não significa melhora ou piora.</p>'+
+      (pairedRows?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Pergunta comparável</th><th>Pares</th><th>Mudaram</th><th>Mantiveram</th><th>Mudança</th></tr></thead><tbody>'+pairedRows+'</tbody></table></div>':'<p class="admin-empty">Não há questões equivalentes nos dois momentos para comparação.</p>')+
+      '</div>'+
       '<div class="admin-card full-span"><h2>Participantes e etapas concluídas</h2>'+
       (participantRows?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Código</th><th>Nome</th><th>Início</th><th>Antes</th><th>Depois</th><th>Exclusão</th></tr></thead><tbody>'+participantRows+'</tbody></table></div>':'<p class="admin-empty">Nenhum participante ainda.</p>')+'</div></div>');
     root.querySelectorAll("[data-delete-session]").forEach(function(button){
@@ -414,6 +433,15 @@
         if(removed.error){button.disabled=false;showNotice("Falha ao excluir: "+msg(removed.error),true);return;}
         await renderResults();showNotice("Participação excluída do banco de dados.");
       });
+    });
+    root.querySelector("#export-paired-csv").addEventListener("click",function(){
+      var rows=[["codigo_participante","obra_id","pergunta","antes","depois","mudou","modo_audiodescricao"]];
+      paired.rows.forEach(function(item){
+        rows.push([item.participant_code,item.artwork_id,item.question,
+          item.before_codes,item.after_codes,item.changed,item.media_mode]);
+      });
+      var body="\uFEFF"+rows.map(function(row){return row.map(csvField).join(";");}).join("\r\n");
+      exportFile(body,"tics-comparacao-pareada-"+e.slug+".csv","text/csv;charset=utf-8");
     });
     root.querySelector("#export-json").addEventListener("click",function(){
       exportFile(JSON.stringify({exhibition:e,sessions:sessions,responses:responses},null,2),
