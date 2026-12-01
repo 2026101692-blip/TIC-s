@@ -10,7 +10,8 @@ test("Respostas antes/depois são registradas com identificação e modo de míd
   assert.match(app,/from\("responses"\)\.insert/);
   assert.match(app,/phase==="before"/);
   assert.match(app,/media_mode:/);
-  assert.match(app,/sessionStorage/);\n  assert.match(app,/withdrawSession/);
+  assert.match(app,/sessionStorage/);
+  assert.match(app,/withdrawSession/);
 });
 test("Áudio privado somente depois do primeiro olhar, sem autoplay",()=>{
   assert.match(app,/createSignedUrl/);
@@ -25,7 +26,8 @@ test("Admin tem autenticação, upload de mídia e exportação",()=>{
   assert.match(admin,/museum-images/);
   assert.match(admin,/museum-audio/);
   assert.match(admin,/upload\(/);
-  assert.match(admin,/tics-pesquisa-/);\n  assert.match(admin,/data-delete-session/);
+  assert.match(admin,/tics-pesquisa-/);
+  assert.match(admin,/data-delete-session/);
 });
 test("Banco tem RLS, perfil seguro e barreira de audiodescrição",()=>{
   const tables=["admins","exhibitions","artworks","artwork_audio","questions","participant_sessions","responses"];
@@ -35,5 +37,7 @@ test("Banco tem RLS, perfil seguro e barreira de audiodescrição",()=>{
   assert.match(db,/guard_exhibition_publication/);
   assert.match(db,/validate_museum_response/);
   assert.match(db,/revoke all on public\.admins from anon,authenticated/);
-  assert.match(db,/status='draft' and exists/);\n  assert.match(db,/sessions_owner_delete/);\n  assert.match(db,/sessions_admin_delete/);
+  assert.match(db,/status='draft' and exists/);
+  assert.match(db,/sessions_owner_delete/);
+  assert.match(db,/sessions_admin_delete/);
 });
