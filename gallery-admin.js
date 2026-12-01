@@ -38,19 +38,30 @@ function parseOptions(raw){
 }
 function formControls(ctx,w,q){
   const S=x=>safe(ctx,x);
-  return '<div class="gallery-edit"><h3>Perguntas desta imagem</h3>'+
-    (q.length?'<div class="gallery-questions-list">'+q.map(item=>
-      '<div class="gallery-question-row"><p><strong>'+S(item.prompt)+'</strong> <small>'+(item.active?'Ativa':'Oculta')+'</small></p>'+
-      '<p class="field-help">'+S((item.options||[]).map(o=>o.code+") "+o.text).join(" · "))+'</p>'+
-      '<div class="museum-actions"><button class="museum-btn secondary small" data-edit-question="'+S(item.id)+'" type="button">Editar</button> '+
-      '<button class="museum-btn secondary small" data-toggle-question="'+S(item.id)+'" type="button">'+(item.active?'Ocultar pergunta':'Reativar pergunta')+'</button></div></div>').join("")+'</div>':'<p>Sem perguntas nesta imagem.</p>')+
-    '<form id="gallery-question-form" class="admin-form">'+
+  return '<section class="gallery-edit" aria-label="Perguntas cadastradas nesta imagem"><h3>Perguntas desta imagem</h3>'+
+    (q.length?'<div class="gallery-questions-list">'+q.map((item,index)=>
+      '<article class="gallery-question-row" aria-label="Pergunta '+(index+1)+'">'+
+      '<div class="gallery-question-topline"><span class="gallery-question-number">Pergunta '+String(index+1).padStart(2,"0")+'</span>'+
+      '<span class="gallery-question-status'+(item.active?'':' is-hidden')+'">'+(item.active?'Ativa':'Oculta')+'</span></div>'+
+      '<p class="gallery-question-prompt">'+S(item.prompt)+'</p>'+
+      '<div class="gallery-option-group"><h4>Opções de resposta</h4>'+
+      '<ol class="gallery-option-list">'+(Array.isArray(item.options)?item.options:[]).map(o=>
+        '<li class="gallery-option-item"><span class="gallery-option-code">'+S(o.code)+'</span>'+
+        '<span class="gallery-option-text">'+S(o.text)+(o.exclusive?'<small class="gallery-exclusive-label">Opção exclusiva</small>':'')+'</span></li>'
+      ).join("")+'</ol></div>'+
+      '<div class="museum-actions gallery-question-actions"><button class="museum-btn secondary small" data-edit-question="'+S(item.id)+'" type="button">Editar pergunta</button>'+
+      '<button class="museum-btn secondary small" data-toggle-question="'+S(item.id)+'" type="button">'+(item.active?'Ocultar pergunta':'Reativar pergunta')+'</button></div></article>'
+    ).join("")+'</div>':'<p>Sem perguntas nesta imagem.</p>')+
+    '<form id="gallery-question-form" class="admin-form gallery-question-form">'+
+    '<h4 class="gallery-form-heading">Editar ou adicionar pergunta</h4>'+
     '<input id="gallery-question-id" type="hidden" value="">'+
-    '<div class="field"><label for="gallery-question-prompt">Enunciado da pergunta</label><textarea id="gallery-question-prompt" required maxlength="1000"></textarea></div>'+
-    '<div class="field"><label for="gallery-question-options">Alternativas, uma por linha (A|Texto; !H|Exclusiva)</label><textarea id="gallery-question-options" required rows="8"></textarea></div>'+
+    '<div class="field"><label for="gallery-question-prompt">Enunciado da pergunta</label><textarea id="gallery-question-prompt" required maxlength="1000" rows="3"></textarea></div>'+
+    '<fieldset class="gallery-options-editor"><legend>Opções de resposta</legend>'+
+    '<p class="field-help">Escreva uma alternativa por linha, com a letra seguida de |. Exemplo: A|A cena principal. Para uma resposta exclusiva, use ! antes da letra: !H|Não consegui imaginar.</p>'+
+    '<div class="field"><label for="gallery-question-options">Alternativas (A, B, C…)</label><textarea id="gallery-question-options" required rows="8" spellcheck="true"></textarea></div></fieldset>'+
     '<div class="field check"><input type="checkbox" id="gallery-question-multiple" checked><label for="gallery-question-multiple">Permitir mais de uma alternativa</label></div>'+
-    '<div class="field"><label for="gallery-question-position">Ordem</label><input id="gallery-question-position" type="number" min="1" max="9999" value="'+(q.length+1)+'"></div>'+
-    '<div class="museum-actions"><button class="museum-btn small" type="submit">Salvar pergunta</button><button class="museum-btn secondary small" id="reset-gallery-question" type="button">Nova pergunta</button></div></form></div>';
+    '<div class="field"><label for="gallery-question-position">Ordem da pergunta</label><input id="gallery-question-position" type="number" min="1" max="9999" value="'+(q.length+1)+'"></div>'+
+    '<div class="museum-actions"><button class="museum-btn small" type="submit">Salvar pergunta</button><button class="museum-btn secondary small" id="reset-gallery-question" type="button">Nova pergunta</button></div></form></section>';
 }
 async function renderWorks(ctx){
   const [works,allQuestions]=await Promise.all([all(ctx,"gallery_artworks",q=>q.order("position")),all(ctx,"gallery_questions",q=>q.order("position"))]);
