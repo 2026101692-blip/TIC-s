@@ -87,17 +87,33 @@
     try{
       const result=await db.rpc("workshop_resume_guest",{p_session_id:id});
       if(result.error||!result.data){window.sessionStorage.removeItem(store);return false;}
+      const current=s.questions;
+      const previous=Array.isArray(result.data.questions)?result.data.questions:[];
+      if(previous.length&&current.map(q=>q.id).join("|")!==previous.map(q=>q.id).join("|")){
+        s.sessionId=null;
+        layout("Questionário atualizado.","A versão atual contém "+current.length+" questões por escuta.",
+          '<p class="workshop-info">Sua participação anterior utiliza uma versão diferente do questionário. As respostas já registradas serão preservadas. Você pode iniciar uma nova participação ou retomar a anterior.</p>'+
+          '<div class="museum-actions">'+btn("workshop-new-version","Iniciar com o novo questionário")+btn("workshop-resume-version","Retomar participação anterior")+'</div>');
+        root.querySelector("#workshop-new-version").onclick=()=>{
+          window.sessionStorage.removeItem(store);s.sessionId=null;s.questions=current;s.answers=new Map();s.guesses=new Map();s.index=0;renderIntake();
+        };
+        root.querySelector("#workshop-resume-version").onclick=()=>resumeVersion(id,result.data);
+        return true;
+      }
+      return resumeVersion(id,result.data);
+    }catch(error){window.sessionStorage.removeItem(store);return false;}
+  }
+  function resumeVersion(id,result){
       s.sessionId=id;
-      if(Array.isArray(result.data.questions)&&result.data.questions.length)s.questions=result.data.questions;
-      s.answers=new Map((result.data.answers||[]).map(stage=>[stage,{stage}]));
-      s.guesses=new Map((result.data.guesses||[]).map(stage=>[stage,{stage}]));
+      if(Array.isArray(result.questions)&&result.questions.length)s.questions=result.questions;
+      s.answers=new Map((result.answers||[]).map(stage=>[stage,{stage}]));
+      s.guesses=new Map((result.guesses||[]).map(stage=>[stage,{stage}]));
       for(let i=0;i<3;i++){
         s.index=i;s.mediaMode=null;
         if(!s.answers.has(stage().stage)){s.step="audio";renderAudio();return true;}
         if(!s.guesses.has(stage().stage)){s.step="choice";renderChoices();return true;}
       }
       renderFinished();return true;
-    }catch(error){window.sessionStorage.removeItem(store);return false;}
   }
   function renderAudio(){
     s.step="audio";s.mediaMode=null;
@@ -115,7 +131,7 @@
       ).join("");
       return '<fieldset class="form-question" data-question="'+esc(q.id)+'" data-multiple="'+(q.multiple?"1":"0")+'">'+
         '<legend>'+(i+1)+'. '+esc(q.prompt)+'</legend><p class="form-question-hint">'+
-        (q.multiple?"Não há certo nem errado. Marque as alternativas que correspondem à sua percepção.":"Marque somente uma opção.")+'</p>'+options+'</fieldset>';
+        (q.multiple?"Marque uma ou mais opções.":"Marque somente uma opção.")+'</p>'+options+'</fieldset>';
     }).join("");
     layout("Questionário de percepção","Não há certo nem errado. Responda às questões antes de escolher a imagem.",
       '<form id="workshop-survey" class="workshop-form">'+markup+
