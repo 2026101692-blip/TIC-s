@@ -53,7 +53,21 @@ test("Identificação opcional de visitante antes da avaliação",()=>{
   assert.doesNotMatch(gallery,/localStorage|sessionStorage|signInAnonymously/);
 });
 
-test("Administração de 28 imagens e respostas vinculadas por usuário",()=>{
+test("Painel administrativo mostra cada alternativa separada do enunciado",()=>{
+  const adm=fs.readFileSync("gallery-admin.js","utf8");
+  const css=fs.readFileSync("styles.css","utf8");
+  assert.match(adm,/gallery-question-prompt/);
+  assert.match(adm,/gallery-option-list/);
+  assert.match(adm,/gallery-option-item/);
+  assert.match(adm,/gallery-option-code/);
+  assert.match(adm,/gallery-option-group/);
+  assert.match(adm,/gallery-options-editor/);
+  assert.match(css,/\.gallery-option-item\{/);
+  assert.match(css,/@media\(max-width:600px\)/);
+  assert.doesNotMatch(adm,/\.map\(o=>o\.code\+"\) "\+o\.text\)\.join\(" · "\)/);
+});
+
+test("Administração de 28 imagens e respostas vinculados por usuário",()=>{
   const adm=fs.readFileSync("gallery-admin.js","utf8");
   const main=fs.readFileSync("admin.js","utf8");
   const shell=fs.readFileSync("admin.html","utf8");
