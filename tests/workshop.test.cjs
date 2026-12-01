@@ -85,3 +85,15 @@ test("Sessão técnica não permite listar respostas de terceiros ou divulgar ga
  assert.match(protectedSql,/security invoker/);
  assert.match(protectedSql,/grant usage on schema workshop_internal to anon/);
 });
+
+test("Oficina presencial funciona sem arquivos de áudio e sem gabarito prévio",()=>{
+ const liveSql=fs.readFileSync("supabase/migrations/20261201204500_oficina_presencial.sql","utf8");
+ assert.match(liveSql,/drop constraint if exists workshop_stage_audio_required_when_active/);
+ assert.ok(liveSql.includes("('audio','transcript','live')"));
+ assert.match(liveSql,/update public.workshop_stages set active=true/);
+ assert.match(participant,/workshop-live/);
+ assert.ok(participant.includes('unlock("live")'));
+ assert.ok(!participant.includes('s.rounds.some(x=>!x.audio_path)'));
+ assert.match(presenter,/targetLocked/);
+ assert.match(presenter,/media_mode==="live"/);
+});
