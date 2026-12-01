@@ -3,30 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f5f0">
-  <meta name="description" content="Questionário de percepção e interpretação de obras de arte.">
-  <title>Quiz de percepção de obras de arte | TIC-s</title>
+  <meta name="theme-color" content="#2f9e41">
+  <meta name="description" content="Questionário acadêmico de percepção e interpretação de obras de arte — TIC-s.">
+  <title>Percepção de obras de arte | TIC-s</title>
+  <link rel="icon" type="image/svg+xml" href="assets/if-simbolo.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script defer src="config.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#app">Ir para o questionário</a>
   <div class="site-shell">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="TIC-s — voltar ao início">
-        <span class="brand-mark" aria-hidden="true">T</span>
-        <span>TIC-s <small>Pesquisa em artes</small></span>
-      </a>
-      <span class="edition">Versão de demonstração</span>
+      <div class="topbar-main">
+        <a class="brand" href="./" aria-label="TIC-s — voltar ao início">
+          <img class="brand-mark" src="assets/if-simbolo.svg" alt="Símbolo do Instituto Federal" width="35" height="48">
+          <span class="brand-name">
+            <strong>INSTITUTO FEDERAL</strong>
+            <small>Rio Grande do Sul</small>
+          </span>
+        </a>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="project-name"><strong>TIC-s</strong><small>Pesquisa em artes visuais</small></span>
+      </div>
+      <span class="edition"><span class="edition-dot" aria-hidden="true"></span> Protótipo de pesquisa</span>
     </header>
     <main class="layout">
       <aside class="intro-panel" aria-label="Sobre a atividade">
-        <span class="eyebrow">Um olhar, muitas interpretações</span>
+        <p class="eyebrow"><span aria-hidden="true" class="eyebrow-line"></span> Pesquisa acadêmica · Artes visuais</p>
         <h1>O que você <em>percebe</em> em uma obra de arte?</h1>
-        <p>Este questionário convida você a registrar como imaginou uma obra e quais elementos mais chamaram sua atenção.</p>
-        <div class="line-art" aria-hidden="true"><span></span><span></span><span></span></div>
+        <p class="intro-copy">Este questionário convida você a registrar como imaginou uma obra e quais elementos mais chamaram sua atenção.</p>
+        <div class="journey" aria-label="Etapas da participação">
+          <p class="journey-label">COMO FUNCIONA</p>
+          <ol class="journey-list">
+            <li><span class="journey-num">01</span><span><strong>Identifique-se</strong><small>Informe seu nome ou participe sem se identificar.</small></span></li>
+            <li><span class="journey-num">02</span><span><strong>Responda às perguntas</strong><small>Marque os elementos que mais se aproximam da sua percepção.</small></span></li>
+            <li><span class="journey-num">03</span><span><strong>Revise e salve</strong><small>Confira suas escolhas e baixe as respostas ao final.</small></span></li>
+          </ol>
+        </div>
         <div class="meta-block">
-          <span class="meta-label">Como funciona</span>
+          <span class="meta-label"><span class="meta-dot" aria-hidden="true"></span> Sua percepção importa</span>
           <p>Você pode marcar mais de uma alternativa. Não há respostas certas ou erradas.</p>
         </div>
       </aside>
@@ -35,7 +54,7 @@
       </section>
     </main>
     <footer class="footer">
-      <span>TIC-s · Protótipo para pesquisa acadêmica</span>
+      <span><strong>TIC-s</strong> · Protótipo para pesquisa acadêmica</span>
       <span>Respostas não enviadas pela internet nesta versão</span>
     </footer>
   </div>

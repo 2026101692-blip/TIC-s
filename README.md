@@ -13,6 +13,18 @@ Protótipo de site responsivo, independente do Scriptorium, destinado à pesquis
 - estrutura de configuração separada para futuramente adicionar obras, descrições, imagens e perguntas;
 - funcionamento estático em computadores e celulares, sem login e sem dependências.
 
+## Identidade visual do Instituto Federal
+
+A interface usa a identidade visual do IF, seguindo como referência o [Manual de Aplicação da Marca dos Institutos Federais (2015)](https://portal.ifto.edu.br/ifto/reitoria/diretoria-sistemica/comunicacao/manuais-e-guias/manual-de-aplicacao-if.pdf):
+
+- **Verde institucional:** `#2F9E41`; **vermelho institucional:** `#CD191E`.
+- **Tipografia:** Open Sans, com fontes alternativas do sistema se não houver conexão.
+- **Símbolo:** `assets/if-simbolo.svg`, vetorizado a partir da imagem de referência do pesquisador, preservando a composição modular e as cores da marca.
+- Contraste aprimorado com variações mais escuras de verde para textos e botões, sem alterar as cores do símbolo.
+- A identificação do projeto TIC-s fica separada da assinatura do Instituto Federal no cabeçalho.
+
+Todas as mudanças são versionadas **exclusivamente via GitHub**. Não é necessário editar no Lovable nem consumir seus tokens. A importação/publicação automática por qualquer plataforma depende da configuração de sincronização dessa plataforma.
+
 ## Como testar
 
 Abra [index.html](index.html) em um navegador. Alternativamente, execute no diretório do projeto:
@@ -50,7 +62,7 @@ Não comite arquivos CSV/JSON de participantes, nomes, respostas identificáveis
 - styles.css — apresentação responsiva
 - config.js — obras e perguntas
 - app.js — identificação, questionário, revisão e exportação
-- assets/ — imagens futuras
+- assets/ — símbolo do IF e imagens futuras
 - tests/ — validação da configuração
 
 **Estado:** V1 de demonstração, sem obras cadastradas visualmente e sem armazenamento central de respostas.
