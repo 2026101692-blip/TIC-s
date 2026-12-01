@@ -61,7 +61,7 @@ function welcome(){
   root.innerHTML='<section class="museum-hero museum-gallery-hero"><div class="museum-hero-content">'+
     '<span class="museum-kicker">TIC-s · Museu de Percepções</span><div class="hero-motif" aria-hidden="true">✧ ─── ✧ ─── ✧</div>'+
     '<h1>Escolha um quadro. <em>Descubra outro olhar.</em></h1>'+
-    '<p>Explore livremente o acervo. Escolha uma obra, caminhe até ela e veja as cortinas vermelhas se abrirem. As perguntas aparecem abaixo da pintura.</p>'+
+    '<p>Explore livremente o acervo. Escolha uma obra, caminhe até ela e veja as cortinas vermelhas se abrirem. As perguntas aparecem abaixo da pintura.</p>'+ '<div class="museum-actions"><a class="museum-btn" href="oficina.html">Participar da oficina de 3 audiodescrições →</a></div>'+
     '<div class="museum-note"><strong>Registro de percepções.</strong> '+entries.length+' obras disponíveis. Com seu consentimento, o museu guarda seu nome informado, as obras visitadas, suas respostas e a data do registro para consulta restrita do pesquisador. O nome é opcional; suas respostas serão armazenadas no banco da plataforma.</div>'+
     (visitId?'<p class="museum-gallery-progress">Visita registrada · '+count+' obra(s) respondida(s) nesta visita.</p>':
       '<form class="visitor-name-form" id="visitor-intro-form"><label for="visitor-name">Seu nome nesta visita <small>(opcional)</small></label>'+
