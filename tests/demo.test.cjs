@@ -27,7 +27,7 @@ test("duas salas com audiodescrição iniciada pelo usuário e transcrição", (
 test("roteiro completo do questionário original e passagem de salas", () => {
   assert.match(html,/src="config\.js"/);
   assert.match(demo,/window\.TICS_QUIZ_CONFIG/);
-  assert.match(demo,/\["before","after"\]/);
+  assert.match(demo,/state\.phase="before"/);
   assert.match(demo,/transitionTo\(room\)/);
   assert.match(home,/href="demo\.html"/);
 });
