@@ -18,6 +18,8 @@ jobs:
           node --check admin.js
           node --check gallery.js
           node --check gallery-admin.js
+          node --check oficina.js
+          node --check apresentador.js
           node --check backend.js
           node --check config.js
           node --check public-config.js
