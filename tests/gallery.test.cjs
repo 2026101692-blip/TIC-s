@@ -1,0 +1,37 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const data=fs.readFileSync("gallery-data.js","utf8");
+const gallery=fs.readFileSync("gallery.js","utf8");
+const home=fs.readFileSync("index.html","utf8");
+const research=fs.readFileSync("pesquisa.html","utf8");
+test("Acervo de 28 obras selecionáveis livremente",()=>{
+  assert.equal((data.match(/"driveId":/g)||[]).length,28);
+  assert.match(data,/window\.TICS_ARTWORKS/);
+  assert.match(gallery,/data-choose/);
+  assert.match(gallery,/entries\.find/);
+  assert.match(gallery,/go\(\(\)=>room\(item\)\)/);
+});
+test("Caminhada e cortinas preservam acesso com movimento reduzido",()=>{
+  assert.match(gallery,/museum-transition/);
+  assert.match(gallery,/prefers-reduced-motion: reduce/);
+  assert.match(gallery,/classList\.add\("active"\)/);
+});
+test("Áudio previsto ao lado das obras, sem tocar antes do upload",()=>{
+  assert.match(gallery,/visitor-audio-side/);
+  assert.match(gallery,/disabled aria-label="Áudio ainda não cadastrado/);
+  assert.match(gallery,/visitor-questions/);
+});
+test("Página inicial é museu sem coletar dados pessoais",()=>{
+  assert.match(home,/src="gallery-data\.js"/);
+  assert.match(home,/src="gallery\.js"/);
+  assert.doesNotMatch(home,/src="backend\.js"/);
+  assert.match(research,/src="backend\.js"/);
+  assert.doesNotMatch(gallery,/\.from\("responses"\)|signInAnonymously|localStorage|sessionStorage/);
+});
+test("Os seis primeiros arquivos têm URLs locais válidas",()=>{
+  for(let i=1;i<=6;i++){
+    const p="assets/obras/obra-"+String(i).padStart(2,"0")+".jpg";
+    assert.match(data,new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
+  }
+});
