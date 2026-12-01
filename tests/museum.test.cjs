@@ -50,3 +50,22 @@ test("Ambientes administrativo e visitante não compartilham tokens no navegador
   assert.match(cfg,/https:\/\/eprqvaywmkepsqjsymis\.supabase\.co/);
   assert.match(cfg,/sb_publishable_/);
 });
+
+test("O museu permite retomar sessão de uma exposição encerrada",()=>{
+  assert.match(app,/previous\.data\.status !== "closed"/);
+  assert.match(app,/sessionStorage/);
+});
+test("O administrador pode encerrar, mas não reabrir, a coleta",()=>{
+  const migration=fs.readFileSync("supabase/migrations/20261130234500_encerramento_seguro_coleta.sql","utf8");
+  assert.match(migration,/new\.closed_at/);
+  assert.match(migration,/old\.status='closed'/);
+  assert.match(migration,/exhibitions_closed_session_read/);
+  assert.match(admin,/Encerrar coleta/);
+  assert.match(admin,/status==="closed"/);
+});
+test("Exposição inaugural permanece em rascunho, sem coleta automática",()=>{
+  const seed=fs.readFileSync("supabase/migrations/20261130233000_seed_exposicao_inaugural.sql","utf8");
+  assert.match(seed,/'draft'/);
+  assert.match(seed,/question_items/);
+  assert.doesNotMatch(seed,/insert into public\.participant_sessions/i);
+});
