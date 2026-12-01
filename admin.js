@@ -412,11 +412,16 @@
       '<p><strong>'+countBefore+'</strong> avaliações antes do áudio</p>'+
       '<p><strong>'+countAfter+'</strong> avaliações depois do áudio</p>'+
       '<p><strong>'+countAudio+'</strong> audiodescrições ouvidas até o fim · <strong>'+countText+'</strong> transcrições consultadas</p>'+
-      '<div class="museum-actions"><button type="button" class="museum-btn" id="export-csv">Exportar CSV</button>'+
-      '<button type="button" class="museum-btn secondary" id="export-json">Exportar JSON</button></div>'+
-      '<p class="field-help">As exportações podem conter nomes e devem ser guardadas apenas em locais autorizados. Não publique os arquivos no GitHub.</p></div>'+
+      '<div class="museum-actions"><button type="button" class="museum-btn" id="export-paired-csv">Exportar comparação (sem nomes)</button>'+
+      '<button type="button" class="museum-btn secondary" id="export-csv">Exportar CSV completo</button>'+
+      '<button type="button" class="museum-btn secondary" id="export-json">Exportar JSON completo</button></div>'+
+      '<p class="field-help">A comparação usa códigos P0001... sem nomes, mas continua pseudonimizada (não totalmente anônima). As exportações completas podem conter nomes; guarde-as apenas em local institucional restrito, nunca no GitHub.</p></div>'+
       '<div class="admin-card"><h2>Distribuição por alternativa</h2>'+
       (breakdown?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Etapa</th><th>Pergunta</th><th>Alternativas marcadas</th></tr></thead><tbody>'+breakdown+'</tbody></table></div>':'<p class="admin-empty">Nenhuma resposta para analisar.</p>')+'</div>'+
+      '<div class="admin-card full-span"><h2>Comparação pareada — antes e depois</h2>'+
+      '<p>Compara somente as escolhas feitas pela mesma pessoa na mesma obra, quando enunciado, alternativas e multiplicidade são equivalentes nos dois momentos. Mudança não significa melhora ou piora.</p>'+
+      (pairedRows?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Pergunta comparável</th><th>Pares</th><th>Mudaram</th><th>Mantiveram</th><th>Mudança</th></tr></thead><tbody>'+pairedRows+'</tbody></table></div>':'<p class="admin-empty">Não há questões equivalentes nos dois momentos para comparação.</p>')+
+      '</div>'+
       '<div class="admin-card full-span"><h2>Participantes e etapas concluídas</h2>'+
       (participantRows?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Código</th><th>Nome</th><th>Início</th><th>Antes</th><th>Depois</th><th>Exclusão</th></tr></thead><tbody>'+participantRows+'</tbody></table></div>':'<p class="admin-empty">Nenhum participante ainda.</p>')+'</div></div>');
     root.querySelectorAll("[data-delete-session]").forEach(function(button){
