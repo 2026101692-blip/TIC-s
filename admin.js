@@ -86,7 +86,7 @@
   function renderContent(){
     var content=root.querySelector("#admin-content");
     if(!content)return;
-    content.innerHTML=selectionBar()+'<div class="admin-card">Carregando…</div>';
+    content.innerHTML=selectionBar()+'<div id="admin-tab-body" class="admin-card">Carregando…</div>';
     var picker=content.querySelector("#current-exhibition");
     if(picker)picker.addEventListener("change",function(){st.selected=this.value;st.editingQuestion=null;renderContent();});
     var renderers={exhibitions:renderExhibitions,artworks:renderArtworks,questions:renderQuestions,results:renderResults};
@@ -289,7 +289,7 @@
       '<div class="museum-actions"><button class="museum-btn" type="submit">'+(edit?"Salvar alteração":"Adicionar pergunta")+'</button>'+
       (edit?'<button class="museum-btn secondary" type="button" id="q-cancel">Cancelar edição</button>':"")+'</div></form>'+
       '<div class="admin-divider"></div><p>Para comparar o primeiro e o segundo olhar, use as mesmas perguntas nos dois momentos, mantendo os mesmos códigos das alternativas.</p>'+
-      '<button type="button" class="museum-btn secondary small" id="import-original">Importar perguntas originais nos dois momentos</button></div>'+
+      '<button type="button" class="museum-btn secondary small" id="import-original">Completar roteiro com perguntas originais</button></div>'+
       '<div class="admin-card"><h2>Roteiro de perguntas</h2>'+
       (rows?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Pergunta</th><th>Momento</th><th>Ordem</th><th>Ações</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<p class="admin-empty">Ainda não há perguntas nesta exposição.</p>')+
       '</div></div>');
@@ -322,15 +322,20 @@
     root.querySelector("#import-original").addEventListener("click",async function(){
       var cfg=window.TICS_QUIZ_CONFIG;
       if(!cfg||!cfg.artworks||!cfg.artworks[0]||!cfg.artworks[0].questions){showNotice("Perguntas originais indisponíveis.",true);return;}
-      if(!window.confirm("Importar as duas perguntas originais em ambos os momentos? Perguntas já cadastradas não serão removidas."))return;
-      var original=cfg.artworks[0].questions;
-      var rows=[];
-      ["before","after"].forEach(function(phase){original.forEach(function(q,i){
-        rows.push({exhibition_id:e.id,phase:phase,prompt:q.title,options:q.options,multiple:true,position:i+1});
-      });});
+      if(!window.confirm("Completar o roteiro com perguntas originais ainda ausentes? A pergunta sobre a descrição ficará somente após o áudio."))return;
+      var original=cfg.artworks[0].questions, rows=[];
+      original.forEach(function(q,i){
+        var phases=i===0 ? ["before","after"] : ["after"];
+        phases.forEach(function(phase){
+          if(!data.some(function(existing){return existing.phase===phase && existing.prompt.trim()===q.title.trim();})){
+            rows.push({exhibition_id:e.id,phase:phase,prompt:q.title,options:q.options,multiple:true,position:i+1});
+          }
+        });
+      });
+      if(!rows.length){showNotice("O roteiro já contém as perguntas originais.");return;}
       var result=await db.from("questions").insert(rows);
       if(result.error){showNotice(msg(result.error),true);return;}
-      renderContent();showNotice("Perguntas originais adicionadas aos dois momentos.");
+      renderContent();showNotice(rows.length+" pergunta(s) original(is) adicionada(s).");
     });
   }
   async function fetchAll(table,setup){
