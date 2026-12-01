@@ -223,5 +223,101 @@ window.TICS_ARTWORKS = [
     "year": "1882",
     "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-28.jpg",
     "driveId": "1g7HWAS_gZ16Gk5ZOuzsEBhEtb8cZzgOh"
+  },
+  {
+    "id": "obra-29",
+    "title": "A Noiva Judia",
+    "artist": "Rembrandt van Rijn",
+    "year": "1666",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-29.jpg",
+    "driveId": "1NE8nsxF5dVFZLZ2Gf_ApiR6krUSdHUmR"
+  },
+  {
+    "id": "obra-30",
+    "title": "Autorretrato com Isabela Brandt",
+    "artist": "Rubens",
+    "year": "1609",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-30.jpg",
+    "driveId": "1BCl6OFzbvWdrluvo7OkZWLzLPkuYb1VH"
+  },
+  {
+    "id": "obra-31",
+    "title": "The Kiss",
+    "artist": "Gustav Klimt",
+    "year": "1908",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-31.jpg",
+    "driveId": "1b7muwIyBcny4QVTx6L9rhlkgLTYyXbGR"
+  },
+  {
+    "id": "obra-32",
+    "title": "L’Anniversaire",
+    "artist": "Marc Chagall",
+    "year": "1915",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-32.jpg",
+    "driveId": "1pve_7rIwj57JDNnBXIpUOzg53cjBQtf3"
+  },
+  {
+    "id": "obra-33",
+    "title": "Les amants",
+    "artist": "René Magritte",
+    "year": "1928",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-33.jpg",
+    "driveId": "1UOeBBi4tniVnOr9i2J_Snczo7_fcdix4"
+  },
+  {
+    "id": "obra-34",
+    "title": "O Violeiro",
+    "artist": "Almeida Júnior",
+    "year": "1899",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-34.jpg",
+    "driveId": "1fRwcTchXPyljXXUGqB-Imnbjem2By9Er"
+  },
+  {
+    "id": "obra-35",
+    "title": "O Beijo",
+    "artist": "Francesco Hayez",
+    "year": "1859",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-35.jpg",
+    "driveId": "1dWw8smiJeFxVGyAvv7s63KOE9xl26klk"
+  },
+  {
+    "id": "obra-36",
+    "title": "Dança no Campo",
+    "artist": "Pierre-Auguste Renoir",
+    "year": "1883",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-36.jpg",
+    "driveId": "15nDqsDW801n46aq8x2HmLoxSC_8Hi4kI"
+  },
+  {
+    "id": "obra-37",
+    "title": "The Promenade",
+    "artist": "Pierre-Auguste Renoir",
+    "year": "1870",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-37.jpg",
+    "driveId": "1sI7e3BthVt8mvCeqEJKyRzqB2d6sPnM6"
+  },
+  {
+    "id": "obra-38",
+    "title": "Elegant Couple in Interior (Cena Galante)",
+    "artist": "Pio Ricci",
+    "year": "",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-38.jpg",
+    "driveId": "1b4dH5_iFYC70_Uico5MpJK0A4qaOW_8D"
+  },
+  {
+    "id": "obra-39",
+    "title": "O casal Sisley",
+    "artist": "Pierre-Auguste Renoir",
+    "year": "1868",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-39.jpg",
+    "driveId": "1YzZfEWCkMrm-LfbuNylUfOLJC2BOi-CH"
+  },
+  {
+    "id": "obra-40",
+    "title": "Dança em Bougival",
+    "artist": "Pierre-Auguste Renoir",
+    "year": "1883",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-40.jpg",
+    "driveId": "15RZI-Z1Ww2pLLjQdqANK25jp9-eju7Ra"
   }
 ];
