@@ -1,0 +1,111 @@
+// Chromium: três rodadas e painel ADM, sem alterar o banco real.
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {resolve,sep,extname} from "node:path";
+import {chromium} from "playwright";
+const base=process.cwd(),mime={".html":"text/html",".js":"text/javascript",".css":"text/css",".svg":"image/svg+xml"};
+const server=createServer(async(req,res)=>{
+  try{
+    const path=resolve(base,decodeURIComponent(new URL(req.url,"http://localhost").pathname).replace(/^\/+/,"")||"index.html");
+    if(!path.startsWith(base+sep))throw Error("invalid");
+    res.writeHead(200,{"Content-Type":mime[extname(path)]||"application/octet-stream"});res.end(await readFile(path));
+  }catch{res.writeHead(404);res.end("Not found");}
+});
+await new Promise(done=>server.listen(0,"127.0.0.1",done));
+const host="http://127.0.0.1:"+server.address().port+"/";
+const fake=`
+window.__writes=[];
+window.supabase={createClient:function(){
+  const data={
+    admins:[{user_id:"adm"}],
+    workshop_settings:[{singleton:1,correct_artwork_id:"obra-2"}],
+    workshop_stages:[
+      {stage:"colega",label:"Audiodescrição do colega",audio_path:"a.mp3",transcript:"Transcrição A",position:1,active:true},
+      {stage:"chatgpt",label:"Audiodescrição com ChatGPT",audio_path:"b.mp3",transcript:"Transcrição B",position:2,active:true},
+      {stage:"museologica",label:"Audiodescrição museológica",audio_path:"c.mp3",transcript:"Transcrição C",position:3,active:true}
+    ],
+    workshop_questions:[{id:"q1",prompt:"O que conseguiu imaginar?",position:1,multiple:true,active:true,options:[{code:"A",text:"Cena principal"},{code:"H",text:"Nada",exclusive:true}]}],
+    gallery_artworks:[
+      {id:"obra-1",title:"Primeira obra",artist:"Artista 1",position:1,active:true,image_url:"https://example.com/a.jpg",image_path:null},
+      {id:"obra-2",title:"Segunda obra",artist:"Artista 2",position:2,active:true,image_url:"https://example.com/b.jpg",image_path:null}
+    ],
+    workshop_sessions:[],workshop_answers:[],workshop_guesses:[]
+  };
+  function query(table){
+    let filters=[],newRows=null,patch=null;
+    function run(single){
+      const records=(data[table]||[]).filter(r=>filters.every(([k,v])=>r[k]===v));
+      if(newRows){
+        const rows=newRows.map(r=>({...r,id:r.id||"session-id"}));
+        data[table].push(...rows);
+        window.__writes.push({table,rows});
+        return {data:single?rows[0]:null,error:null};
+      }
+      if(patch){records.forEach(r=>Object.assign(r,patch));return {data:null,error:null};}
+      return {data:single?records[0]||null:records,error:null};
+    }
+    const q={
+      select(){return q},eq(k,v){filters.push([k,v]);return q},order(){return q},range(){return q},
+      insert(r){newRows=Array.isArray(r)?r:[r];return q},update(r){patch=r;return q},
+      single(){return Promise.resolve(run(true))},maybeSingle(){return Promise.resolve(run(true))},
+      then(ok,bad){return Promise.resolve(run(false)).then(ok,bad)}
+    };
+    return q;
+  }
+  return {
+    auth:{
+      getUser(){return Promise.resolve({data:{user:location.pathname.endsWith("/apresentador.html")?
+        {id:"adm",is_anonymous:false}:{id:"visitor",is_anonymous:true}},error:null})},
+      signInAnonymously(){return Promise.resolve({data:{user:{id:"visitor",is_anonymous:true}},error:null})},
+      signOut(){return Promise.resolve({error:null})}
+    },
+    from:query,
+    rpc(){return Promise.resolve({data:true,error:null})},
+    storage:{from(bucket){return {getPublicUrl(path){return {data:{publicUrl:"https://example.com/"+bucket+"/"+path}}}}}}
+  };
+}};
+`;
+const browser=await chromium.launch({headless:true});
+try{
+  for(const viewport of [{width:390,height:844},{width:1365,height:900}]){
+    const context=await browser.newContext({viewport});
+    const page=await context.newPage(),errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.route("https://cdn.jsdelivr.net/npm/@supabase/**",r=>r.fulfill({status:200,contentType:"text/javascript",body:fake}));
+    await page.route("https://example.com/**",r=>r.fulfill({status:200,body:"",contentType:"audio/mpeg"}));
+    await page.route("https://fonts.googleapis.com/**",r=>r.abort());
+    await page.route("https://fonts.gstatic.com/**",r=>r.abort());
+    await page.goto(host+"oficina.html",{waitUntil:"domcontentloaded"});
+    await page.locator("#workshop-name").waitFor();
+    await page.locator("#workshop-name").fill("Pessoa teste");
+    await page.locator("#workshop-consent").check();
+    await page.locator("#workshop-start button[type=submit]").click();
+    for(let i=0;i<3;i++){
+      await page.locator("#workshop-player").waitFor();
+      assert.equal(await page.locator("#after-listen").isDisabled(),true);
+      await page.locator("#workshop-player").evaluate(el=>el.dispatchEvent(new Event("ended")));
+      await page.locator("#after-listen").click();
+      await page.locator("#workshop-survey").waitFor();
+      assert.equal(await page.locator(".workshop-art-option").count(),0);
+      await page.locator('input[name="q-q1"]').first().check();
+      await page.locator("#workshop-survey button[type=submit]").click();
+      await page.locator("#workshop-choice").waitFor();
+      assert.equal(await page.locator(".workshop-art-option").count(),2);
+      await page.locator('input[name="guessed-artwork"]').first().check();
+      await page.locator("#workshop-choice button[type=submit]").click();
+    }
+    await page.locator(".museum-hero h1").waitFor();
+    assert.match(await page.locator(".museum-hero h1").textContent(),/concluída/i);
+    const writes=await page.evaluate(()=>window.__writes);
+    assert.deepEqual(writes.filter(x=>x.table==="workshop_answers").map(x=>x.rows[0].stage),["colega","chatgpt","museologica"]);
+    assert.deepEqual(writes.filter(x=>x.table==="workshop_guesses").map(x=>x.rows[0].stage),["colega","chatgpt","museologica"]);
+    await page.goto(host+"apresentador.html",{waitUntil:"domcontentloaded"});
+    await page.locator(".presenter-setup").waitFor();
+    assert.equal(await page.locator(".presenter-media-item").count(),3);
+    assert.equal(await page.locator(".presenter-result").count(),3);
+    assert.equal(errors.length,0,errors.join(" | "));
+    console.log("Oficina e apresentador aprovados: "+viewport.width+"px");
+    await context.close();
+  }
+}finally{await browser.close();await new Promise(ok=>server.close(ok));}
