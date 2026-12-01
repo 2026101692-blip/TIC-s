@@ -16,6 +16,16 @@ A narração do modo de testes usa a síntese de voz do navegador (`speechSynthe
 - Vincent van Gogh, *A Noite Estrelada* — [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:VanGogh-starry_night.jpg), domínio público.
 - Katsushika Hokusai, *A Grande Onda de Kanagawa* — [Wikimedia Commons / Metropolitan Museum of Art](https://commons.wikimedia.org/wiki/File:%E3%80%8C%E5%AF%8C%E5%B6%BD%E4%B8%89%E5%8D%81%E5%85%AD%E6%99%AF_%E7%A5%9E%E5%A5%88%E5%B7%9D%E6%B2%96%E6%B5%AA%E8%A3%8F%E3%80%8D-Under_the_Wave_off_Kanagawa_(Kanagawa_oki_nami_ura),_or_The_Great_Wave,_from_the_series_Thirty-six_Views_of_Mount_Fuji_(Fugaku_sanj%C5%ABrokkei)_MET_DP141042.jpg), domínio público.
 
+## Publicação para testes com escolha livre de obras
+
+A página inicial `index.html` apresenta uma galeria museológica de **28 obras** da [pasta do Drive informada para o projeto](https://drive.google.com/drive/folders/1LuPIP5W_nYFozV0JGOLDbizyUImx1RIz). Cada visitante escolhe livremente uma obra, atravessa o corredor animado com cortinas vermelhas, visualiza a imagem preservando sua proporção e responde às perguntas abaixo. O botão lateral de áudio fica **desabilitado** enquanto não houver uma audiodescrição cadastrada.
+
+**Estado real do acervo:** as seis primeiras imagens estão versionadas em `assets/obras/`; as outras 22 são carregadas por referências ao Google Drive e podem depender das permissões de compartilhamento. Elas ainda não estão armazenadas no repositório nem podem ser consideradas cópias locais verificadas. É necessário testar os 22 carregamentos em uma navegação sem login no Google antes de uma coleta oficial. Confirmar também as autorizações de reprodução das obras.
+
+**Separação rigorosa:** `index.html` é uma visita de usabilidade sem gravação de respostas no Supabase. A aplicação da pesquisa com consentimento, anonimato técnico e armazenamento separado continua em `pesquisa.html` e requer autorização administrativa, materiais completos e testes.
+
+A publicação da versão de testes em Vercel é independente da publicação Github Pages, que segue bloqueada por permissão para criação do Pages. Para sincronização GitHub → Vercel, a integração GitHub da equipe precisa ter acesso ao repositório `2026101692-blip/TIC-s`. A simples implantação manual não configura sincronização automática.
+
 ## Experiência do participante
 
 1. Seleciona uma exposição publicada, informa seu nome opcionalmente e registra consentimento.
