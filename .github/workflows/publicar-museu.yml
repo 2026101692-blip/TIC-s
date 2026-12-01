@@ -1,0 +1,56 @@
+name: Publicar Museu de Percepções
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Baixar código revisado
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Preparar Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Validar JavaScript
+        run: |
+          node --check app.js
+          node --check admin.js
+          node --check backend.js
+          node --check demo.js
+          node --check research-analysis.js
+          node --test tests/*.test.cjs
+      - name: Preparar pasta pública
+        run: |
+          mkdir -p site/assets
+          cp index.html admin.html demo.html styles.css app.js admin.js demo.js backend.js public-config.js research-analysis.js config.js site/
+          cp assets/if-simbolo.svg site/assets/
+          printf '' > site/.nojekyll
+      - name: Habilitar e configurar GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Enviar site estático
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./site
+      - id: deployment
+        name: Publicar em GitHub Pages
+        uses: actions/deploy-pages@v4
