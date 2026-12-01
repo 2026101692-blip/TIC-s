@@ -69,7 +69,8 @@ try{
     await page.locator('button[data-choose="obra-07"]').click();
     await page.locator(".visitor-frame img").waitFor({timeout:15000});
     assert.match(await page.locator(".visitor-welcome").textContent(),/Pessoa de teste/);
-    assert.equal(await page.locator(".visitor-audio-side button").isDisabled(),true);
+    assert.equal(await page.locator("audio, .visitor-audio-side").count(),0);
+    assert.doesNotMatch(await page.locator(".visitor-gallery").textContent(),/áudio|transcrição/i);
     await page.locator('input[name^="perception-"]').first().check();
     await page.locator('#visitor-form button[type="submit"]').click();
     await page.locator(".museum-gallery-progress").waitFor({timeout:20000});
@@ -86,6 +87,7 @@ try{
     await page.goto(url+"admin.html",{waitUntil:"domcontentloaded"});
     await page.locator("#gallery-pick").waitFor({timeout:15000});
     assert.match(await page.locator("#gallery-editor").textContent(),/Perguntas desta imagem/);
+    assert.equal(await page.locator("audio, #gallery-replace-audio, #gallery-transcript").count(),0);
     assert.equal(await page.locator(".gallery-question-row .gallery-question-prompt").count(),1);
     assert.equal(await page.locator(".gallery-question-row .gallery-option-item").count(),2);
     assert.match(await page.locator(".gallery-option-item").first().textContent(),/A cena principal/);

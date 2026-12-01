@@ -4,6 +4,8 @@
   if(!root||!api)return;
   const db=api.client,esc=api.escape,order=["colega","chatgpt","museologica"];
   let data=null,logged=false,working=false;
+  const stageNames={colega:"Descrição do colega",chatgpt:"Descrição com ChatGPT",museologica:"Descrição museológica"};
+  const stageName=stage=>stageNames[stage]||"Descrição";
   const err=e=>api.errorMessage(e);
   const eText=t=>'<div class="museum-error" role="alert">'+esc(t)+'</div>';
   function showError(t){const box=root.querySelector("#presenter-notice");if(box){box.className="museum-error";box.textContent=t;box.hidden=false;}else root.insertAdjacentHTML("afterbegin",eText(t));}
@@ -33,7 +35,7 @@
   function login(message){
     logged=false;
     root.innerHTML='<section class="admin-login"><h1>Painel do apresentador</h1><div class="admin-card">'+
-      '<p>Entre com uma conta administrativa autorizada para configurar os áudios e consultar os resultados da oficina.</p>'+
+      '<p>Entre com uma conta administrativa autorizada para configurar a oficina e consultar os resultados da oficina.</p>'+
       '<form id="presenter-login" class="admin-form">'+
       '<div class="field"><label for="presenter-email">E-mail</label><input id="presenter-email" type="email" autocomplete="username" required></div>'+
       '<div class="field"><label for="presenter-password">Senha</label><input id="presenter-password" type="password" autocomplete="current-password" required></div>'+
@@ -98,8 +100,8 @@
           options.set(key,(options.get(key)||0)+1);
         });
       }));
-      return {stage:stage.stage,label:stage.label,answers:aa.length,guesses:gg.length,hits,
-        rate:gg.length&&correct?Math.round(hits/gg.length*100):null,votes,options,questionTotals,live:aa.filter(x=>x.media_mode==="live").length,audio:aa.filter(x=>x.media_mode==="audio").length,transcript:aa.filter(x=>x.media_mode==="transcript").length};
+      return {stage:stage.stage,label:stageName(stage.stage),answers:aa.length,guesses:gg.length,hits,
+        rate:gg.length&&correct?Math.round(hits/gg.length*100):null,votes,options,questionTotals};
     });
   }
   function statusText(){return data.stages.every(x=>x.active)?"Publicada":"Em preparação";}
@@ -111,21 +113,13 @@
       '<option value="'+esc(w.id)+'" '+(w.id===settings.correct_artwork_id?'selected':'')+'>'+esc(w.title)+' — '+esc(w.artist||"")+'</option>').join("");
     const activeQuestions=data.questions.filter(x=>x.active);
     return '<section class="admin-card presenter-setup"><h2>Preparação da oficina</h2>'+
-      '<p>As três rodadas usam o mesmo questionário e o mesmo conjunto de obras para que as respostas sejam comparáveis. Os áudios são opcionais: a descrição pode ser feita presencialmente. O gabarito só é visível nesta página e pode ser informado depois, se ainda não estiver definido.</p>'+
+      '<p>As três rodadas usam o mesmo questionário e o mesmo conjunto de obras para que as respostas sejam comparáveis. As descrições são realizadas presencialmente. O gabarito só é visível nesta página e pode ser informado depois, se ainda não estiver definido.</p>'+
       (locked?'<div class="museum-note">Já existem participantes registrados. O questionário e as descrições estão preservados. Se o gabarito ainda não foi definido, você pode cadastrá-lo uma única vez.</div>':'')+
       '<form id="workshop-target-form" class="admin-form"><div class="field"><label for="workshop-target">Qual é a obra correta nas três rodadas?</label>'+
       '<select id="workshop-target" required '+(targetLocked?'disabled':'')+'><option value="">Selecione a obra correta…</option>'+options+'</select></div>'+
       (!targetLocked?'<button type="submit" class="museum-btn small">Salvar obra correta</button>':'')+'</form>'+
-      '<h3>Audiodescrições: presenciais ou gravadas</h3><div class="presenter-media-grid">'+data.stages.map(x=>
-        '<form class="admin-form presenter-media-item" data-stage-form="'+esc(x.stage)+'"><h4>'+esc(x.label)+'</h4>'+
-        dataBadge(Boolean(x.audio_path), "Áudio cadastrado","Descrição presencial (sem áudio)")+
-        (x.audio_path?'<audio controls preload="none" src="'+esc(db.storage.from("workshop-audio").getPublicUrl(x.audio_path).data.publicUrl)+'"></audio>':'')+
-        (!locked?'<div class="field"><label for="audio-'+esc(x.stage)+'">Enviar áudio opcional (MP3/M4A/OGG/WAV/WebM, até 40 MB)</label>'+
-          '<input type="file" id="audio-'+esc(x.stage)+'" accept="audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/x-wav,audio/webm"></div>'+
-          '<div class="field"><label for="transcript-'+esc(x.stage)+'">Transcrição acessível (opcional)</label>'+
-          '<textarea id="transcript-'+esc(x.stage)+'" rows="4" maxlength="30000">'+esc(x.transcript||"")+'</textarea></div>'+
-          '<button class="museum-btn small" type="submit">Salvar esta audiodescrição</button>':
-          '<p class="field-help">Transcrição preservada após a primeira participação.</p>')+'</form>'
+      '<h3>Etapas da oficina</h3><div class="presenter-media-grid">'+data.stages.map((x,i)=>
+        '<article class="admin-card presenter-media-item"><h4>'+esc(stageName(x.stage))+'</h4><p>Escuta '+(i+1)+'</p></article>'
       ).join("")+'</div>'+
       '<h3>Questionário de percepção ('+activeQuestions.length+' questões)</h3>'+
       '<p class="field-help">As respostas anteriores são preservadas na versão que cada participante recebeu.</p>'+
@@ -137,7 +131,7 @@
       '<p>'+dataBadge(data.stages.every(x=>x.active),"Oficina publicada","Oficina não publicada")+'</p>'+
       (!locked?'<button type="button" id="workshop-publish" class="museum-btn" '+(!configured()?'disabled':'')+'>'+
         (data.stages.every(x=>x.active)?"Oficina já liberada":"Liberar três rodadas para participantes")+'</button>':'')+
-      '<p class="field-help">A oficina pode ser liberada sem arquivos de áudio ou gabarito. A primeira participação preserva as descrições e o questionário. A obra correta pode ser definida posteriormente, se ainda não cadastrada.</p></section>';
+      '<p class="field-help">A oficina pode ser liberada antes da definição do gabarito. A primeira participação preserva o questionário. A obra correta pode ser definida posteriormente, se ainda não cadastrada.</p></section>';
   }
   function anonymousLabel(sessionId){return "Participante "+(data.participantNumbers.get(sessionId)||"?");}
   function summaryHtml(){
@@ -152,7 +146,7 @@
       '<div class="presenter-report-grid">'+sums.map(item=>
         '<article class="presenter-result"><h3>'+esc(item.label)+'</h3>'+
         '<p><strong>'+item.answers+'</strong> questionários · <strong>'+item.guesses+'</strong> escolhas</p>'+
-        '<p class="field-help">Presencial: '+item.live+' · Áudio: '+item.audio+' · Transcrição: '+item.transcript+'</p>'+
+
         '<p class="presenter-hit">'+(item.rate===null?(correct?'Nenhuma escolha registrada':'Gabarito ainda não definido'):item.rate+'% de identificação correta ('+item.hits+'/'+item.guesses+')')+'</p>'+
         '<h4>Obras escolhidas</h4>'+
         (item.votes.size?Array.from(item.votes.entries()).sort((a,b)=>b[1]-a[1]).map(([id,n])=>
@@ -168,7 +162,7 @@
       ).join("")+'</div>'+
       '<div class="museum-actions"><button type="button" id="presenter-csv" class="museum-btn secondary">Exportar respostas em CSV</button></div>'+
       '<h3>Participações individuais</h3><div class="presenter-table-wrap"><table class="presenter-table"><thead><tr><th>Participante</th>'+
-      data.stages.map(st=>'<th>'+esc(st.label)+'</th>').join("")+'</tr></thead><tbody>'+
+      data.stages.map(st=>'<th>'+esc(stageName(st.stage))+'</th>').join("")+'</tr></thead><tbody>'+
       data.sessions.map(sess=>'<tr><th>'+esc(anonymousLabel(sess.id))+'</th>'+
         order.map(step=>{
           const guess=data.guesses.find(g=>g.session_id===sess.id&&g.stage===step);
@@ -191,7 +185,7 @@
     });
   }
   function csvExport(){
-    const lookup=new Map(data.artworks.map(w=>[w.id,w.title])),line=[["participante_anonimo","etapa","questionario","escolha","acertou","modo_escuta"]];
+    const lookup=new Map(data.artworks.map(w=>[w.id,w.title])),line=[["participante_anonimo","etapa","questionario","escolha","acertou"]];
     data.sessions.forEach(sess=>order.forEach(step=>{
       const a=data.answers.find(x=>x.session_id===sess.id&&x.stage===step);
       const g=data.guesses.find(x=>x.session_id===sess.id&&x.stage===step);
@@ -199,8 +193,7 @@
       line.push([anonymousLabel(sess.id),step,
         (a?.answers||[]).map(q=>q.prompt+": "+q.selections.join("|")).join(" / "),
         g?lookup.get(g.artwork_id)||g.artwork_id:"",
-        g&&data.settings.correct_artwork_id?(g.artwork_id===data.settings.correct_artwork_id?"sim":"não"):"",
-        a?.media_mode||""]);
+        g&&data.settings.correct_artwork_id?(g.artwork_id===data.settings.correct_artwork_id?"sim":"não"):""]);
     }));
     const content="\ufeff"+line.map(row=>row.map(x=>'"'+String(x||"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
     const url=URL.createObjectURL(new Blob([content],{type:"text/csv;charset=utf-8"}));
@@ -209,7 +202,7 @@
   }
   function render(){
     root.innerHTML='<div class="admin-heading"><div><h1>Oficina · Painel do apresentador</h1>'+
-      '<p>Configuração dos áudios e comparação das respostas do colega, ChatGPT e audiodescrição museológica.</p></div>'+
+      '<p>Configuração da oficina e comparação das respostas das três escutas.</p></div>'+
       '<div class="museum-actions"><button type="button" id="presenter-refresh" class="museum-btn secondary small">Atualizar estatísticas</button>'+
       '<button type="button" id="presenter-logout" class="museum-btn secondary small">Sair</button></div></div>'+
       '<p id="presenter-notice" role="status" hidden></p>'+
@@ -225,26 +218,6 @@
       });
     });
     if(data.sessions.length)return;
-    root.querySelectorAll("[data-stage-form]").forEach(form=>form.addEventListener("submit",async ev=>{
-      ev.preventDefault();await action(async()=>{
-        const stage=form.dataset.stage,file=form.querySelector('input[type="file"]').files[0];
-        const current=data.stages.find(x=>x.stage===stage),payload={transcript:form.querySelector("textarea").value.trim(),updated_at:new Date().toISOString()};
-        if(file){
-          const ext={"audio/mpeg":"mp3","audio/mp4":"m4a","audio/ogg":"ogg","audio/wav":"wav","audio/x-wav":"wav","audio/webm":"webm"}[file.type];
-          if(!ext||file.size>40*1024*1024)throw Error("Áudio inválido ou maior que 40 MB.");
-          const path="oficina/"+crypto.randomUUID()+"."+ext;
-          const uploaded=await db.storage.from("workshop-audio").upload(path,file,{contentType:file.type,upsert:false});
-          if(uploaded.error)throw uploaded.error;
-          payload.audio_path=path;
-        }
-        const saved=await db.from("workshop_stages").update(payload).eq("stage",stage);
-        if(saved.error){
-          if(payload.audio_path)await db.storage.from("workshop-audio").remove([payload.audio_path]);
-          throw saved.error;
-        }
-        if(payload.audio_path&&current.audio_path)await db.storage.from("workshop-audio").remove([current.audio_path]);
-      });
-    }));
     root.querySelectorAll("[data-question-form]").forEach(form=>form.addEventListener("submit",async ev=>{
       ev.preventDefault();await action(async()=>{
         const payload={prompt:form.querySelector('[name="prompt"]').value.trim(),

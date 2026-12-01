@@ -35,7 +35,7 @@ async function load(){
   if(!db){root.innerHTML='<section class="museum-hero"><div class="museum-hero-content"><h1>Galeria temporariamente indisponível</h1><p>O serviço de registro não foi carregado. Tente novamente mais tarde.</p><button id="retry-gallery" class="museum-btn">Tentar novamente</button></div></section>';root.querySelector("#retry-gallery").onclick=load;return;}
   root.innerHTML='<section class="museum-hero"><div class="museum-hero-content"><h1>Preparando a exposição…</h1></div></section>';
   const [a,q]=await Promise.all([
-    db.from("gallery_artworks").select("id,title,artist,year_label,image_url,image_path,audio_path,transcript,position").eq("active",true).order("position"),
+    db.from("gallery_artworks").select("id,title,artist,year_label,image_url,image_path,position").eq("active",true).order("position"),
     db.from("gallery_questions").select("id,artwork_id,prompt,options,multiple,position").eq("active",true).order("position")
   ]);
   if(a.error||q.error){root.innerHTML='<section class="museum-hero"><div class="museum-hero-content"><h1>Não foi possível abrir o acervo</h1><p>'+esc(api.errorMessage(a.error||q.error))+'</p><button id="retry-gallery" class="museum-btn">Tentar novamente</button></div></section>';root.querySelector("#retry-gallery").onclick=load;return;}
@@ -61,13 +61,13 @@ function welcome(){
   root.innerHTML='<section class="museum-hero museum-gallery-hero"><div class="museum-hero-content">'+
     '<span class="museum-kicker">TIC-s · Museu de Percepções</span><div class="hero-motif" aria-hidden="true">✧ ─── ✧ ─── ✧</div>'+
     '<h1>Escolha um quadro. <em>Descubra outro olhar.</em></h1>'+
-    '<p>Explore livremente o acervo. Escolha uma obra, caminhe até ela e veja as cortinas vermelhas se abrirem. As perguntas aparecem abaixo da pintura.</p>'+ '<div class="museum-actions"><a class="museum-btn" href="oficina.html">Participar da oficina de 3 audiodescrições →</a></div>'+
+    '<p>Explore livremente o acervo. Escolha uma obra, caminhe até ela e veja as cortinas vermelhas se abrirem. As perguntas aparecem abaixo da pintura.</p>'+ '<div class="museum-actions"><a class="museum-btn" href="oficina.html">Participar da oficina →</a></div>'+
     '<div class="museum-note"><strong>Registro de percepções.</strong> '+entries.length+' obras disponíveis. Com seu consentimento, o museu guarda seu nome informado, as obras visitadas, suas respostas e a data do registro para consulta restrita do pesquisador. O nome é opcional; suas respostas serão armazenadas no banco da plataforma.</div>'+
     (visitId?'<p class="museum-gallery-progress">Visita registrada · '+count+' obra(s) respondida(s) nesta visita.</p>':
       '<form class="visitor-name-form" id="visitor-intro-form"><label for="visitor-name">Seu nome nesta visita <small>(opcional)</small></label>'+
       '<div class="visitor-name-fields"><input id="visitor-name" name="visitorName" type="text" autocomplete="name" maxlength="80" value="'+esc(visitorName)+'" placeholder="Como deseja ser chamado?" /></div>'+
       '<label class="visitor-consent" for="visitor-consent"><input id="visitor-consent" type="checkbox" required> Concordo com o registro das minhas respostas para testes de usabilidade e avaliação do museu. Entendo que o pesquisador poderá consultar meu nome, se informado, e as respostas fornecidas.</label>'+
-      '<p>Esta coleta de usabilidade é diferente da pesquisa formal antes/depois da audiodescrição. Evite inserir informações sensíveis no nome.</p>'+
+      '<p>Esta coleta de usabilidade é independente da oficina. Evite inserir informações sensíveis no nome.</p>'+
       '<p id="visitor-error" class="museum-error" role="alert" hidden></p>'+
       '<button type="submit" class="museum-btn">Iniciar visita registrada</button></form>')+
     '<div class="museum-actions"><button class="museum-btn secondary" type="button" id="browse">Explorar as salas ↓</button></div></div></section>'+
@@ -108,15 +108,10 @@ function room(e){
     '<div class="gallery-top"><span class="room-label">Sala '+String(entries.indexOf(e)+1).padStart(2,"0")+' · '+esc(e.artist)+'</span>'+
     '<button type="button" id="back-gallery" class="museum-btn ghost">← Escolher outra obra</button></div>'+
     '<p class="visitor-welcome" aria-live="polite">'+(visitorName?'Visitante: '+esc(visitorName):'Visita sem nome informado')+'</p>'+
-    '<div class="visitor-art-zone"><div class="exhibit-display"><div class="spotlight"></div>'+
+    '<div class="visitor-art-zone" style="grid-template-columns:minmax(0,1fr)"><div class="exhibit-display"><div class="spotlight"></div>'+
     '<div class="art-frame visitor-frame"><img data-art="'+esc(e.id)+'" src="'+esc(artImage(e))+'" alt="Reprodução de '+esc(e.title)+'" /></div>'+
     '<p class="wall-plaque">'+esc(e.title)+(e.year_label?' · '+esc(e.year_label):'')+'</p></div>'+
-    '<aside class="visitor-audio-side"><span class="museum-kicker">Audiodescrição</span>'+
-    (e.audio_path?'<audio controls preload="none" aria-label="Audiodescrição da obra '+esc(e.title)+'" src="'+esc(db.storage.from("gallery-audio").getPublicUrl(e.audio_path).data.publicUrl)+'"></audio>':
-      '<button type="button" class="museum-btn secondary" disabled aria-label="Áudio ainda não cadastrado para esta obra">♫ Ouvir áudio</button>')+
-    (e.transcript?'<details><summary>Ler transcrição</summary><p>'+esc(e.transcript)+'</p></details>':
-       '<p>'+(e.audio_path?'Reprodução iniciada por você.':'Áudio ainda não disponível. O pesquisador poderá vinculá-lo à obra posteriormente.')+'</p>')+
-    '</aside></div><div class="visitor-questions"><span class="museum-kicker">Primeiro olhar · Avaliação visual</span>'+
+    '</div><div class="visitor-questions"><span class="museum-kicker">Primeiro olhar · Avaliação visual</span>'+
     '<h2>O que esta obra despertou em você?</h2><p>Observe com atenção e escolha as alternativas que representam sua percepção.</p>'+
     '<form id="visitor-form">'+questionHtml(e)+
     '<p class="museum-error" id="answer-error" role="alert" hidden></p>'+

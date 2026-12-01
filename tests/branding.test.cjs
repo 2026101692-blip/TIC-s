@@ -24,9 +24,9 @@ test("Interface do museu possui tipografia, cortinas, movimento reduzido e acess
   assert.match(html,/class="skip-link"/);
 });
 test("Integração só usa configurações públicas",()=>{
-  assert.match(fs.readFileSync("pesquisa.html","utf8"),/src="public-config\.js"/);
-  assert.match(fs.readFileSync("pesquisa.html","utf8"),/src="backend\.js"/);
-  assert.match(fs.readFileSync("pesquisa.html","utf8"),/src="app\.js"/);
+  assert.match(fs.readFileSync("oficina.html","utf8"),/src="public-config\.js"/);
+  assert.match(fs.readFileSync("oficina.html","utf8"),/src="backend\.js"/);
+  assert.match(fs.readFileSync("oficina.html","utf8"),/src="oficina\.js"/);
   assert.match(admin,/src="admin\.js"/);
   assert.match(admin,/src="config\.js"/);
   const config=fs.readFileSync("public-config.js","utf8");

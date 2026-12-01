@@ -142,6 +142,8 @@ try{
     await page.goto(host+"apresentador.html",{waitUntil:"domcontentloaded"});
     await page.locator(".presenter-setup").waitFor();
     assert.equal(await page.locator(".presenter-media-item").count(),3);
+    assert.equal(await page.locator("audio, input[accept*=audio]").count(),0);
+    assert.doesNotMatch(await page.locator(".presenter-setup").textContent(),/áudio|transcrição/i);
     assert.equal(await page.locator(".presenter-result").count(),3);
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Participante 1/);
     assert.doesNotMatch(await page.locator(".presenter-table-wrap").textContent(),/Pessoa teste/);
