@@ -144,7 +144,7 @@
     return '<section class="admin-card presenter-report"><h2>Estatísticas do apresentador</h2>'+
       '<div class="presenter-metrics"><article><strong>'+data.sessions.length+'</strong><span>Participantes registrados</span></article>'+
       '<article><strong>'+finished+'</strong><span>Participações concluídas</span></article>'+
-      '<article><strong>'+data.sessions.length&&false+'</strong></article></div>'+
+      '<article><strong>'+data.answers.length+'</strong><span>Questionários preenchidos</span></article></div>'+
       '<p class="field-help">Percentuais de acerto consideram apenas quem concluiu a escolha daquela rodada; seleções de percepção podem ser múltiplas.</p>'+
       '<div class="presenter-report-grid">'+sums.map(item=>
         '<article class="presenter-result"><h3>'+esc(item.label)+'</h3>'+
