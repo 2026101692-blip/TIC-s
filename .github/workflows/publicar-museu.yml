@@ -1,8 +1,6 @@
 name: Publicar Museu de Percepções
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -40,7 +38,7 @@ jobs:
       - name: Preparar pasta pública
         run: |
           mkdir -p site/assets
-          cp index.html admin.html demo.html styles.css app.js admin.js demo.js backend.js public-config.js research-analysis.js config.js site/
+          cp index.html pesquisa.html admin.html demo.html styles.css app.js admin.js demo.js backend.js public-config.js research-analysis.js config.js gallery.js artworks-catalog.js site/
           cp assets/if-simbolo.svg site/assets/
           printf '' > site/.nojekyll
       - name: Habilitar e configurar GitHub Pages
