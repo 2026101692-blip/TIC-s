@@ -97,11 +97,12 @@ insert into public.workshop_questions(prompt,options,multiple,position,active)
 select prompt,(select jsonb_agg(o.value-'exclusive' order by o.ordinality)
  from jsonb_array_elements(q.options) with ordinality o(value,ordinality)),true,1,true
 from public.workshop_questions q where q.active and q.position=1;
--- Desativa somente os IDs que constam no questionário anterior. Os dados permanecem.
+-- Desativa a versão exclusiva anterior, mantendo seu ID e conteúdo nos resultados.
 update public.workshop_questions q set active=false
-where q.active and exists(select 1 from public.workshop_sessions s
-  cross join lateral jsonb_array_elements(s.question_snapshot) snap
-  where snap->>'id'=q.id::text);
+where q.active and q.position=1 and exists(
+  select 1 from jsonb_array_elements(q.options) o
+  where coalesce((o->>'exclusive')::boolean,false)
+);
 insert into public.workshop_questions(prompt,options,multiple,position,active)
 select prompt,(select jsonb_agg(o.value-'exclusive' order by o.ordinality)
  from jsonb_array_elements(q.options) with ordinality o(value,ordinality)),true,2,true
