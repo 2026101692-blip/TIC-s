@@ -224,10 +224,22 @@ async function renderResults(ctx){
         '<td>'+S(new Date(a.created_at).toLocaleString("pt-BR"))+'</td></tr>';
     }).join("");
     const groups=new Map();list.forEach(a=>{const key=a.artwork_id;groups.set(key,(groups.get(key)||0)+1);});
+    const visitsHtml=visits.filter(v=>!filter.value||list.some(a=>a.visit_id===v.id)).map(v=>
+      '<tr><td>'+S(v.display_name||"Sem nome informado")+'</td><td>'+S(new Date(v.created_at).toLocaleString("pt-BR"))+'</td>'+
+      '<td>'+answers.filter(a=>a.visit_id===v.id).length+'</td><td><button class="museum-btn danger small" data-delete-gallery-visit="'+S(v.id)+'" type="button">Excluir participação</button></td></tr>').join("");
     ctx.root.querySelector("#gallery-results-output").innerHTML=
       '<h3>Resultados por obra</h3><p>'+Array.from(groups).map(([id,count])=>S(byArt.get(id)?.title||id)+": <strong>"+count+"</strong> resposta(s)").join(" · ")+'</p>'+
       '<h3>Quem respondeu e o que marcou</h3>'+
-      (table?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Imagem</th><th>Participante</th><th>Pergunta</th><th>Resposta</th><th>Data</th></tr></thead><tbody>'+table+'</tbody></table></div>':'<p class="admin-empty">Ainda não existem respostas para esta seleção.</p>');
+      (table?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Imagem</th><th>Participante</th><th>Pergunta</th><th>Resposta</th><th>Data</th></tr></thead><tbody>'+table+'</tbody></table></div>':'<p class="admin-empty">Ainda não existem respostas para esta seleção.</p>')+
+      '<h3>Participações registradas</h3>'+
+      (visitsHtml?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Participante</th><th>Data</th><th>Respostas</th><th>Exclusão</th></tr></thead><tbody>'+visitsHtml+'</tbody></table></div>':'<p>Não há participações.</p>');
+    ctx.root.querySelectorAll("[data-delete-gallery-visit]").forEach(button=>button.addEventListener("click",async()=>{
+      if(!window.confirm("Excluir definitivamente esta participação e TODAS as respostas vinculadas?"))return;
+      button.disabled=true;
+      const r=await ctx.db.from("gallery_visits").delete().eq("id",button.dataset.deleteGalleryVisit);
+      if(r.error){error(ctx,r.error);button.disabled=false;return;}
+      notify(ctx,"Participação e respostas apagadas.");renderResults(ctx);
+    }));
   }
   filter.addEventListener("change",draw);draw();
   ctx.root.querySelector("#gallery-results-export").addEventListener("click",()=>{
