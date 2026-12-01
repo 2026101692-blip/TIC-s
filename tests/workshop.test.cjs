@@ -80,4 +80,8 @@ test("Sessão técnica não permite listar respostas de terceiros ou divulgar ga
  assert.match(guestSql,/grant select on public.workshop_stages, public.workshop_questions to anon/);
  assert.doesNotMatch(guestSql,/grant select on public.workshop_settings to anon/);
  assert.doesNotMatch(guestSql,/grant select on public.workshop_answers to anon/);
+ const protectedSql=fs.readFileSync("supabase/migrations/20261201200500_oficina_rpc_seguras.sql","utf8");
+ assert.match(protectedSql,/alter function public.workshop_start_guest\(\) set schema workshop_internal/);
+ assert.match(protectedSql,/security invoker/);
+ assert.match(protectedSql,/grant usage on schema workshop_internal to anon/);
 });
