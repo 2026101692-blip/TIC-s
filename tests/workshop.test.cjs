@@ -109,3 +109,18 @@ test("Apresentação neutra e escolha somente pelas imagens",()=>{
  assert.ok(participant.includes("snapshot.data.questions"));
  assert.ok(presenter.includes("questionTotals"));
 });
+
+test("Questionário definitivo: cinco questões, oito alternativas cumulativas em cada rodada",()=>{
+ const sql=fs.readFileSync("supabase/migrations/20261201221000_oficina_cinco_questoes.sql","utf8");
+ const rows=JSON.parse(sql.split("$questionario$")[1]);
+ assert.equal(rows.length,5);
+ assert.deepEqual(rows.map(q=>q.position),[1,2,3,4,5]);
+ for(const q of rows){
+   assert.equal(q.multiple,true);
+   assert.equal(q.options.map(o=>o.code).join(""),"ABCDEFGH");
+   assert.ok(q.options.every(o=>typeof o.text==="string"&&o.text.length>0&&!o.exclusive));
+ }
+ assert.match(sql,/update public.workshop_questions set active=false/);
+ assert.doesNotMatch(sql,/delete from public.workshop_/i);
+ assert.match(participant,/workshop-new-version/);
+});
