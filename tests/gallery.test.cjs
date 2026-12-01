@@ -22,12 +22,15 @@ test("Áudio previsto ao lado das obras, sem tocar antes do upload",()=>{
   assert.match(gallery,/disabled aria-label="Áudio ainda não cadastrado/);
   assert.match(gallery,/visitor-questions/);
 });
-test("Página inicial é museu sem coletar dados pessoais",()=>{
+test("Página principal coleta apenas após consentimento e registra no backend",()=>{
   assert.match(home,/src="artworks-catalog\.js"/);
   assert.match(home,/src="gallery\.js"/);
-  assert.doesNotMatch(home,/src="backend\.js"/);
+  assert.match(home,/src="backend\.js"/);
   assert.match(research,/src="backend\.js"/);
-  assert.doesNotMatch(gallery,/\.from\("responses"\)|signInAnonymously|localStorage|sessionStorage/);
+  assert.match(gallery,/from\("gallery_visits"\)\.insert/);
+  assert.match(gallery,/from\("gallery_answers"\)\.insert/);
+  assert.match(gallery,/currentConsent\(\)/);
+  assert.doesNotMatch(gallery,/signInAnonymously|localStorage|sessionStorage/);
 });
 test("28 obras versionadas no GitHub têm URLs e arquivos válidos",()=>{
   for(let i=1;i<=28;i++){
@@ -43,9 +46,32 @@ test("28 obras versionadas no GitHub têm URLs e arquivos válidos",()=>{
 
 test("Identificação opcional de visitante antes da avaliação",()=>{
   assert.match(gallery,/id="visitor-intro-form"/);
-  assert.match(gallery,/id="visitor-name-room"/);
-  assert.match(gallery,/captureVisitorName\("#visitor-name-room"\)/);
+  assert.match(gallery,/id="visitor-consent"/);
+  assert.match(gallery,/captureVisitorName\("#visitor-name"\)/);
   assert.match(gallery,/maxlength="80"/);
   assert.match(gallery,/visitorName=input.value.trim/);
   assert.doesNotMatch(gallery,/localStorage|sessionStorage|signInAnonymously/);
+});
+
+test("Administração de 28 imagens e respostas vinculadas por usuário",()=>{
+  const adm=fs.readFileSync("gallery-admin.js","utf8");
+  const main=fs.readFileSync("admin.js","utf8");
+  const shell=fs.readFileSync("admin.html","utf8");
+  const migration=fs.readFileSync("supabase/migrations/20261201094000_galeria_respostas_admin.sql","utf8");
+  assert.match(main,/gallery-works/);assert.match(main,/gallery-results/);
+  assert.match(shell,/gallery-admin\.js/);
+  assert.match(adm,/gallery-replace-image/);
+  assert.match(adm,/gallery-replace-audio/);
+  assert.match(adm,/gallery-questions-list/);
+  assert.match(adm,/gallery-results-export/);
+  assert.match(adm,/gallery_answers/);
+  assert.match(adm,/gallery_visits/);
+  assert.match(adm,/related\.count>0/);
+  for(const table of ["gallery_artworks","gallery_questions","gallery_visits","gallery_answers"]){
+    assert.match(migration,new RegExp("alter table public\\."+table+" enable row level security"));
+  }
+  assert.match(migration,/gallery_visits_admin_read/);
+  assert.match(migration,/gallery_answers_admin_read/);
+  assert.match(migration,/gallery_answers_public_insert/);
+  assert.match(migration,/consented and consent_version='piloto-v1'/);
 });

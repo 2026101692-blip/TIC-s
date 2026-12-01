@@ -3,7 +3,7 @@
   var root=document.getElementById("admin-root"),api=window.MUSEUM_API;
   if(!root||!api)return;
   var db=api.client,esc=api.escape;
-  var st={user:null,exhibitions:[],selected:"",tab:"exhibitions",editingQuestion:null,busy:false};
+  var st={user:null,exhibitions:[],selected:"",tab:"gallery-works",editingQuestion:null,busy:false};
   function errorBox(text){return '<div class="museum-error" role="alert">'+esc(text)+'</div>';}
   function successBox(text){return '<div class="museum-success" role="status">'+esc(text)+'</div>';}
   function showNotice(text,bad){
@@ -76,7 +76,7 @@
     root.innerHTML='<div class="admin-heading"><div><h1>Curadoria da pesquisa</h1><p>Gerencie exposições, obras, audiodescrições, perguntas e respostas registradas.</p></div>'+
       '<button class="museum-btn secondary small" type="button" id="logout">Sair da conta</button></div>'+
       '<nav class="admin-nav" aria-label="Administração">'+
-      [["exhibitions","Exposições"],["artworks","Obras e áudios"],["questions","Perguntas"],["results","Resultados"]].map(function(pair){
+      [["gallery-works","Acervo do museu"],["gallery-results","Respostas do museu"],["exhibitions","Pesquisa formal"],["artworks","Obras formais"],["questions","Perguntas formais"],["results","Resultados formais"]].map(function(pair){
         return '<button type="button" class="admin-tab" data-tab="'+pair[0]+'" '+(pair[0]===st.tab?'aria-current="page"':'')+'>'+pair[1]+'</button>';
       }).join("")+'</nav><div id="admin-notice" hidden></div><section id="admin-content"></section>';
     root.querySelector("#logout").addEventListener("click",async function(){await db.auth.signOut();renderLogin();});
@@ -86,10 +86,12 @@
   function renderContent(){
     var content=root.querySelector("#admin-content");
     if(!content)return;
-    content.innerHTML=selectionBar()+'<div id="admin-tab-body" class="admin-card">Carregando…</div>';
+    content.innerHTML=(st.tab.startsWith("gallery-")?"":selectionBar())+'<div id="admin-tab-body" class="admin-card">Carregando…</div>';
     var picker=content.querySelector("#current-exhibition");
     if(picker)picker.addEventListener("change",function(){st.selected=this.value;st.editingQuestion=null;renderContent();});
-    var renderers={exhibitions:renderExhibitions,artworks:renderArtworks,questions:renderQuestions,results:renderResults};
+    var renderers={exhibitions:renderExhibitions,artworks:renderArtworks,questions:renderQuestions,results:renderResults,
+      "gallery-works":function(){return window.TICS_GALLERY_ADMIN.renderWorks({db:db,root:root,esc:esc,showNotice:showNotice,api:api});},
+      "gallery-results":function(){return window.TICS_GALLERY_ADMIN.renderResults({db:db,root:root,esc:esc,showNotice:showNotice,api:api});}};
     Promise.resolve(renderers[st.tab]()).catch(function(e){
       var container=root.querySelector("#admin-tab-body");
       if(container)container.innerHTML=errorBox("Não foi possível carregar os dados: "+msg(e));
