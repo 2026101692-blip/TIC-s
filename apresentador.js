@@ -4,6 +4,8 @@
   if(!root||!api)return;
   const db=api.client,esc=api.escape,order=["colega","chatgpt","museologica"];
   let data=null,logged=false,working=false;
+  const stageNames={colega:"Descrição do colega",chatgpt:"Descrição com ChatGPT",museologica:"Descrição museológica"};
+  const stageName=stage=>stageNames[stage]||"Descrição";
   const err=e=>api.errorMessage(e);
   const eText=t=>'<div class="museum-error" role="alert">'+esc(t)+'</div>';
   function showError(t){const box=root.querySelector("#presenter-notice");if(box){box.className="museum-error";box.textContent=t;box.hidden=false;}else root.insertAdjacentHTML("afterbegin",eText(t));}
@@ -98,7 +100,7 @@
           options.set(key,(options.get(key)||0)+1);
         });
       }));
-      return {stage:stage.stage,label:stage.label,answers:aa.length,guesses:gg.length,hits,
+      return {stage:stage.stage,label:stageName(stage.stage),answers:aa.length,guesses:gg.length,hits,
         rate:gg.length&&correct?Math.round(hits/gg.length*100):null,votes,options,questionTotals};
     });
   }
@@ -117,7 +119,7 @@
       '<select id="workshop-target" required '+(targetLocked?'disabled':'')+'><option value="">Selecione a obra correta…</option>'+options+'</select></div>'+
       (!targetLocked?'<button type="submit" class="museum-btn small">Salvar obra correta</button>':'')+'</form>'+
       '<h3>Etapas da oficina</h3><div class="presenter-media-grid">'+data.stages.map((x,i)=>
-        '<article class="admin-card presenter-media-item"><h4>'+esc(x.label)+'</h4><p>Escuta '+(i+1)+'</p></article>'
+        '<article class="admin-card presenter-media-item"><h4>'+esc(stageName(x.stage))+'</h4><p>Escuta '+(i+1)+'</p></article>'
       ).join("")+'</div>'+
       '<h3>Questionário de percepção ('+activeQuestions.length+' questões)</h3>'+
       '<p class="field-help">As respostas anteriores são preservadas na versão que cada participante recebeu.</p>'+
@@ -160,7 +162,7 @@
       ).join("")+'</div>'+
       '<div class="museum-actions"><button type="button" id="presenter-csv" class="museum-btn secondary">Exportar respostas em CSV</button></div>'+
       '<h3>Participações individuais</h3><div class="presenter-table-wrap"><table class="presenter-table"><thead><tr><th>Participante</th>'+
-      data.stages.map(st=>'<th>'+esc(st.label)+'</th>').join("")+'</tr></thead><tbody>'+
+      data.stages.map(st=>'<th>'+esc(stageName(st.stage))+'</th>').join("")+'</tr></thead><tbody>'+
       data.sessions.map(sess=>'<tr><th>'+esc(anonymousLabel(sess.id))+'</th>'+
         order.map(step=>{
           const guess=data.guesses.find(g=>g.session_id===sess.id&&g.stage===step);
