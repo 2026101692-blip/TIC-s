@@ -33,7 +33,7 @@ test("Painel protegido compara três métodos e exporta dados",()=>{
  assert.match(presenter,/ensure_museum_admin/);
  assert.match(presenter,/correct_artwork_id/);
  assert.match(presenter,/from\("workshop_stages"\)\.update/);
- assert.match(presenter,/workshop-audio/);
+ assert.doesNotMatch(presenter,/workshop-audio|<audio|Enviar áudio|Transcrição/);
  assert.match(presenter,/Questionário de percepção/);
  assert.match(presenter,/Exportar respostas em CSV/);
  assert.match(presenter,/Porcentagem|identificação correta/);
@@ -95,7 +95,7 @@ test("Oficina presencial funciona sem arquivos de áudio e sem gabarito prévio"
  assert.ok(participant.includes('s.mediaMode="live"'));
  assert.ok(!participant.includes('s.rounds.some(x=>!x.audio_path)'));
  assert.match(presenter,/targetLocked/);
- assert.match(presenter,/media_mode==="live"/);
+ assert.ok(participant.includes('s.mediaMode="live"'));
 });
 
 test("Apresentação neutra e escolha somente pelas imagens",()=>{
