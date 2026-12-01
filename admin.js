@@ -38,7 +38,7 @@
       '</form><div class="admin-divider"></div>'+
       '<h3>Primeiro acesso</h3><p>Se ainda não tem conta, cadastre seu e-mail e escolha uma senha forte. Confirme o e-mail, caso receba a mensagem de verificação. Depois entre e informe o código de ativação.</p>'+
       '<form id="admin-signup-form" class="admin-form"><div class="field"><label for="signup-email">E-mail</label><input id="signup-email" type="email" autocomplete="email" required></div>'+
-      '<div class="field"><label for="signup-password">Crie uma senha com 12 caracteres ou mais</label><input id="signup-password" type="password" autocomplete="new-password" minlength="12" required></div>'+
+      '<div class="field"><label for="signup-password">Crie uma senha com 6 caracteres ou mais</label><input id="signup-password" type="password" autocomplete="new-password" minlength="6" required></div>'+
       '<button class="museum-btn secondary" type="submit">Criar conta</button></form>'+
       '<div id="signup-feedback" role="status" aria-live="polite"></div></div></section>';
     root.querySelector("#login-form").addEventListener("submit",async function(e){
