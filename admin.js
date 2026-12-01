@@ -383,9 +383,18 @@
         (a.selections||[]).forEach(function(code){var item=grouped.get(key);item.counts[code]=(item.counts[code]||0)+1;});
       });
     });
-    var questions=await db.from("questions").select("id,prompt,phase").eq("exhibition_id",e.id);
+    var questions=await db.from("questions").select("id,prompt,phase,options,multiple").eq("exhibition_id",e.id);
     if(questions.error)throw questions.error;
     var labels=new Map((questions.data||[]).map(function(q){return[q.id,q.prompt];}));
+    var engine=window.TICS_RESEARCH_ANALYSIS;
+    if(!engine)throw new Error("O módulo de comparação pareada não foi carregado.");
+    var paired=engine.buildPairedAnalysis(sessions,responses,questions.data||[]);
+    var pairedRows=paired.summaries.map(function(item){
+      var pct=item.total?Math.round(100*item.changed/item.total):0;
+      return '<tr><td>'+esc(item.prompt)+'</td><td>'+item.total+'</td><td>'+item.changed+
+        '</td><td>'+item.maintained+'</td><td>'+pct+'%</td></tr>';
+    }).join("");
+
     var breakdown=Array.from(grouped.values()).map(function(item){
       return '<tr><td>'+esc(item.phase==="before"?"Antes":"Depois")+'</td><td>'+esc(labels.get(item.id)||item.id)+'</td>'+
         '<td>'+esc(Object.entries(item.counts).map(function(p){return p[0]+": "+p[1];}).join(" · "))+'</td></tr>';
