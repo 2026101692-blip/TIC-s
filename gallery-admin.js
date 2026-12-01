@@ -6,10 +6,9 @@ function safe(ctx,x){return ctx.esc(x);}
 function notify(ctx,text,bad){ctx.showNotice(text,Boolean(bad));}
 function error(ctx,e){notify(ctx,ctx.api.errorMessage(e),true);}
 function imageUrl(ctx,w){return w.image_path?ctx.db.storage.from("gallery-images").getPublicUrl(w.image_path).data.publicUrl:w.image_url;}
-function audioUrl(ctx,w){return w.audio_path?ctx.db.storage.from("gallery-audio").getPublicUrl(w.audio_path).data.publicUrl:"";}
 function pathFor(file,kind){
-  const map={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","audio/mpeg":"mp3","audio/mp4":"m4a","audio/ogg":"ogg","audio/wav":"wav","audio/x-wav":"wav","audio/webm":"webm"};
-  const max=kind==="image"?15*1024*1024:40*1024*1024;
+  const map={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"};
+  const max=15*1024*1024;
   if(!file||!map[file.type]||file.size>max)throw Error("Arquivo inválido ou maior que "+(max/1048576)+" MB.");
   return "gallery/"+crypto.randomUUID()+"."+map[file.type];
 }
@@ -85,7 +84,7 @@ async function renderWorks(ctx){
     const holder=ctx.root.querySelector("#gallery-editor");
     if(!chosen){holder.textContent="Nenhuma obra selecionada.";return;}
     const qs=allQuestions.filter(q=>q.artwork_id===chosen.id);
-    const img=imageUrl(ctx,chosen),audio=audioUrl(ctx,chosen);
+    const img=imageUrl(ctx,chosen);
     holder.innerHTML='<div class="gallery-manage-preview"><img src="'+S(img)+'" alt="Imagem de '+S(chosen.title)+'" loading="lazy">'+
       '<p>'+S(chosen.title)+' — '+S(chosen.artist)+'</p></div>'+
       '<form id="gallery-art-details" class="admin-form">'+
@@ -99,11 +98,7 @@ async function renderWorks(ctx){
       '<div class="admin-divider"></div><h3>Arquivos desta imagem</h3>'+
       '<form class="admin-form" id="gallery-media-form">'+
       '<div class="field"><label for="gallery-replace-image">Substituir imagem (opcional)</label><input type="file" id="gallery-replace-image" accept="image/jpeg,image/png,image/webp"></div>'+
-      '<div class="field"><label for="gallery-replace-audio">Enviar ou trocar áudio (opcional)</label><input type="file" id="gallery-replace-audio" accept="audio/mpeg,audio/mp4,audio/ogg,audio/wav,audio/x-wav,audio/webm"></div>'+
-      (audio?'<audio controls preload="none" src="'+S(audio)+'" aria-label="Áudio cadastrado"></audio>':'<p>Áudio ainda não cadastrado.</p>')+
-      '<div class="field"><label for="gallery-transcript">Transcrição do áudio</label><textarea id="gallery-transcript" rows="5">'+S(chosen.transcript)+'</textarea></div>'+
-      '<div class="museum-actions"><button class="museum-btn" type="submit">Salvar imagens, áudio e transcrição</button>'+
-      (chosen.audio_path?'<button class="museum-btn danger" id="gallery-remove-audio" type="button">Remover áudio</button>':'')+'</div></form>'+
+      '<div class="museum-actions"><button class="museum-btn" type="submit">Salvar imagem</button></div></form>'+
       '<div class="admin-divider"></div>'+formControls(ctx,chosen,qs);
     holder.querySelector("#gallery-art-details").addEventListener("submit",async event=>{
       event.preventDefault();const payload={title:holder.querySelector("#gallery-edit-title").value.trim(),artist:holder.querySelector("#gallery-edit-artist").value.trim(),year_label:holder.querySelector("#gallery-edit-year").value.trim(),position:Number(holder.querySelector("#gallery-edit-order").value)};
@@ -125,31 +120,24 @@ async function renderWorks(ctx){
       const r=await ctx.db.from("gallery_artworks").delete().eq("id",chosen.id);
       if(r.error){notify(ctx,"Não foi possível excluir: a obra pode ter respostas registradas. Use Ocultar.",true);return;}
       if(chosen.image_path)await ctx.db.storage.from("gallery-images").remove([chosen.image_path]);
-      if(chosen.audio_path)await ctx.db.storage.from("gallery-audio").remove([chosen.audio_path]);
       notify(ctx,"Obra removida da galeria.");renderWorks(ctx);
     });
     holder.querySelector("#gallery-media-form").addEventListener("submit",async event=>{
       event.preventDefault();const btn=event.target.querySelector('button[type="submit"]');btn.disabled=true;
-      const uploaded=[];const payload={transcript:holder.querySelector("#gallery-transcript").value.trim()};
+      let path="";
       try{
-        const image=holder.querySelector("#gallery-replace-image").files[0],audio=holder.querySelector("#gallery-replace-audio").files[0];
-        for(const [file,kind,bucket,key] of [[image,"image","gallery-images","image_path"],[audio,"audio","gallery-audio","audio_path"]]){
-          if(!file)continue;
-          const path=pathFor(file,kind),res=await ctx.db.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type});
-          if(res.error)throw res.error;uploaded.push({bucket,path});payload[key]=path;
-        }
-        const updated=await ctx.db.from("gallery_artworks").update(payload).eq("id",chosen.id);
+        const image=holder.querySelector("#gallery-replace-image").files[0];
+        if(!image)throw Error("Selecione uma imagem para substituir a atual.");
+        path=pathFor(image,"image");
+        const uploaded=await ctx.db.storage.from("gallery-images").upload(path,image,{upsert:false,contentType:image.type});
+        if(uploaded.error)throw uploaded.error;
+        const updated=await ctx.db.from("gallery_artworks").update({image_path:path,image_url:ctx.db.storage.from("gallery-images").getPublicUrl(path).data.publicUrl}).eq("id",chosen.id);
         if(updated.error)throw updated.error;
-        for(const item of uploaded){const previous=item.bucket==="gallery-images"?chosen.image_path:chosen.audio_path;if(previous)await ctx.db.storage.from(item.bucket).remove([previous]);}
-        notify(ctx,"Mídias e transcrição salvas.");renderWorks(ctx);
-      }catch(e){await Promise.all(uploaded.map(item=>ctx.db.storage.from(item.bucket).remove([item.path])));error(ctx,e);btn.disabled=false;}
-    });
-    const removeAudio=holder.querySelector("#gallery-remove-audio");
-    if(removeAudio)removeAudio.addEventListener("click",async()=>{
-      if(!window.confirm("Remover o áudio desta obra?"))return;
-      const r=await ctx.db.from("gallery_artworks").update({audio_path:null,transcript:""}).eq("id",chosen.id);
-      if(r.error){error(ctx,r.error);return;}
-      await ctx.db.storage.from("gallery-audio").remove([chosen.audio_path]);notify(ctx,"Áudio removido.");renderWorks(ctx);
+        const previous=chosen.image_path;
+        path="";
+        if(previous)await ctx.db.storage.from("gallery-images").remove([previous]);
+        notify(ctx,"Imagem atualizada.");renderWorks(ctx);
+      }catch(e){if(path)await ctx.db.storage.from("gallery-images").remove([path]);error(ctx,e);btn.disabled=false;}
     });
     holder.querySelectorAll("[data-edit-question]").forEach(b=>b.addEventListener("click",()=>{
       const q=qs.find(q=>q.id===b.dataset.editQuestion);
