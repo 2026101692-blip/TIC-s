@@ -30,4 +30,6 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.65.1
           npx playwright install --with-deps chromium
       - name: Testar navegação em Chromium (desktop e celular)
-        run: node tests/smoke.mjs
+        run: |
+          node tests/smoke.mjs
+          node tests/workshop-smoke.mjs
