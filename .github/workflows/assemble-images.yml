@@ -1,0 +1,33 @@
+name: Reconstruir imagens grandes do acervo
+on:
+  push:
+    branches: [feat/galeria-acervo-drive]
+    paths:
+      - "assets/obras/partes/**"
+      - "scripts/assemble-gallery.py"
+      - ".github/workflows/assemble-images.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  reconstruir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar branch com imagens
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: true
+          ref: feat/galeria-acervo-drive
+      - name: Validar e reconstruir JPEGs
+        run: python3 scripts/assemble-gallery.py
+      - name: Adicionar JPEGs à branch
+        run: |
+          if [ -z "$(git status --porcelain -- assets/obras/obra-07.jpg assets/obras/obra-23.jpg)" ]; then
+            echo "Arquivos já estavam reconstruídos."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/obras/obra-07.jpg assets/obras/obra-23.jpg
+          git commit -m "assets(galeria): reconstruir JPEGs 07 e 23 com integridade verificada"
+          git push origin HEAD:feat/galeria-acervo-drive
