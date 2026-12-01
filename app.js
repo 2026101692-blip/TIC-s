@@ -167,7 +167,17 @@
       var found = await db.from("participant_sessions").select("id,display_name,exhibition_id").eq("id",id).maybeSingle();
       if (found.error || !found.data) { window.sessionStorage.removeItem(savedSessionKey); return false; }
       var exhibition = state.exhibitions.find(function (e) {return e.id === found.data.exhibition_id;});
-      if (!exhibition) { window.sessionStorage.removeItem(savedSessionKey); return false; }
+      if (!exhibition) {
+        // Uma exposição encerrada não recebe novas visitas, mas o participante
+        // pode retomar sua sessão já iniciada e concluir suas respostas.
+        var previous = await db.from("exhibitions")
+          .select("id,title,intro,consent_text,consent_version,status")
+          .eq("id",found.data.exhibition_id).maybeSingle();
+        if (previous.error || !previous.data || previous.data.status !== "closed") {
+          window.sessionStorage.removeItem(savedSessionKey); return false;
+        }
+        exhibition = previous.data;
+      }
       state.exhibition = exhibition; state.sessionId=id; state.nickname=found.data.display_name || "";
       await loadExhibitionData(exhibition.id);
       var responses = await db.from("responses").select("artwork_id,phase").eq("session_id",id);
