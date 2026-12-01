@@ -20,14 +20,15 @@ test("Áudio privado somente depois do primeiro olhar, sem autoplay",()=>{
   assert.match(app,/transcriptRead/);
   assert.doesNotMatch(app,/<audio[^>]*autoplay/);
 });
-test("Admin tem autenticação, upload de mídia e exportação",()=>{
+test("Admin mantém autenticação, envio de imagens e exportação de respostas",()=>{
   assert.match(admin,/signInWithPassword/);
   assert.match(admin,/from\("admins"\)/);
-  assert.match(admin,/museum-images/);
-  assert.match(admin,/museum-audio/);
-  assert.match(admin,/upload\(/);
-  assert.match(admin,/tics-pesquisa-/);
-  assert.match(admin,/data-delete-session/);
+  const galleryAdmin=fs.readFileSync("gallery-admin.js","utf8");
+  assert.match(galleryAdmin,/gallery-images/);
+  assert.match(galleryAdmin,/upload\(/);
+  assert.match(galleryAdmin,/gallery-results-export/);
+  assert.match(galleryAdmin,/data-delete-gallery-visit/);
+  assert.doesNotMatch(galleryAdmin,/gallery-audio|<audio/);
 });
 test("Banco tem RLS, perfil seguro e barreira de audiodescrição",()=>{
   const tables=["admins","exhibitions","artworks","artwork_audio","questions","participant_sessions","responses"];
@@ -60,8 +61,8 @@ test("O administrador pode encerrar, mas não reabrir, a coleta",()=>{
   assert.match(migration,/new\.closed_at/);
   assert.match(migration,/old\.status='closed'/);
   assert.match(migration,/exhibitions_closed_session_read/);
-  assert.match(admin,/Encerrar coleta/);
-  assert.match(admin,/status==="closed"/);
+  assert.doesNotMatch(admin,/renderExhibitions|renderArtworks/);
+  assert.match(fs.readFileSync("pesquisa.html","utf8"),/url=oficina.html/);
 });
 test("Exposição inaugural permanece em rascunho, sem coleta automática",()=>{
   const seed=fs.readFileSync("supabase/migrations/20261130233000_seed_exposicao_inaugural.sql","utf8");
