@@ -106,6 +106,9 @@ async function renderWorks(ctx){
     });
     holder.querySelector("#gallery-delete").addEventListener("click",async()=>{
       if(!window.confirm("Excluir esta obra permanentemente? Se houver respostas vinculadas, a exclusão será bloqueada. Para preservar dados, use Ocultar."))return;
+      const related=await ctx.db.from("gallery_answers").select("id",{count:"exact",head:true}).eq("artwork_id",chosen.id);
+      if(related.error){error(ctx,related.error);return;}
+      if(related.count>0){notify(ctx,"Esta obra já possui respostas. Oculte-a para preservar os registros.",true);return;}
       const q=await ctx.db.from("gallery_questions").delete().eq("artwork_id",chosen.id);
       if(q.error){error(ctx,q.error);return;}
       const r=await ctx.db.from("gallery_artworks").delete().eq("id",chosen.id);
