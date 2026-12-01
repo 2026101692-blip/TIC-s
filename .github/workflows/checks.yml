@@ -23,7 +23,7 @@ jobs:
         run: node --test tests/*.test.cjs
       - name: Instalar navegador para testes de usabilidade
         run: |
-          npm install --no-save --no-package-lock playwright@1.57.0
+          npm install --no-save --no-package-lock playwright@1.65.1
           npx playwright install --with-deps chromium
       - name: Testar navegação em Chromium (desktop e celular)
         run: node tests/smoke.mjs
