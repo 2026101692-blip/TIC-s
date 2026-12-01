@@ -13,8 +13,8 @@ test("Oficina segue audio -> questionário -> escolha nas três rodadas",()=>{
  assert.match(participant,/renderFinished\(\)/);
  assert.match(participant,/addEventListener\("ended"/);
  assert.match(participant,/const answers=s\.questions\.map/);
- assert.match(participant,/from\("workshop_answers"\)\.insert/);
- assert.match(participant,/from\("workshop_guesses"\)\.insert/);
+ assert.match(participant,/rpc\("workshop_submit_answers_guest"/);
+ assert.match(participant,/rpc\("workshop_submit_guess_guest"/);
  assert.match(participant,/sessionStorage/);
  assert.match(participant,/workshop-consent/);
  assert.doesNotMatch(participant,/<audio[^>]*autoplay/);
@@ -60,9 +60,28 @@ test("Anonimato: não coleta nome e exporta respostas sem nome ou horário indiv
  assert.equal(participant.includes("workshop-name"),false);
  assert.equal(participant.includes("display_name"),false);
  assert.equal(participant.includes("s.name"),false);
- assert.ok(participant.includes('consent_version:"oficina-v2-anonima"'));
+ assert.doesNotMatch(participant,/signInAnonymously|ensureUser/);
+ assert.match(participant,/rpc\("workshop_start_guest"/);
+ assert.match(participant,/rpc\("workshop_resume_guest"/);
+ const guestSql=fs.readFileSync("supabase/migrations/20261201191500_oficina_sem_login.sql","utf8");
+ assert.match(guestSql,/consent_version\)/);
+ assert.match(guestSql,/grant execute on function public.workshop_start_guest\(\) to anon/);
+ assert.match(guestSql,/owner_id drop not null/);
  assert.equal(presenter.includes("sess.display_name"),false);
  assert.ok(presenter.includes("anonymousLabel(sess.id)"));
  assert.equal(presenter.includes('["participante","data_hora"'),false);
  assert.match(fs.readFileSync("supabase/migrations/20261201183000_oficina_respostas_anonimas.sql","utf8"),/drop column if exists display_name/i);
+});
+
+test("Sessão técnica não permite listar respostas de terceiros ou divulgar gabarito",()=>{
+ const guestSql=fs.readFileSync("supabase/migrations/20261201191500_oficina_sem_login.sql","utf8");
+ assert.match(guestSql,/revoke all on function public.workshop_resume_guest\(uuid\) from public,anon,authenticated/);
+ assert.match(guestSql,/where id=p_session_id and owner_id is null/);
+ assert.match(guestSql,/grant select on public.workshop_stages, public.workshop_questions to anon/);
+ assert.doesNotMatch(guestSql,/grant select on public.workshop_settings to anon/);
+ assert.doesNotMatch(guestSql,/grant select on public.workshop_answers to anon/);
+ const protectedSql=fs.readFileSync("supabase/migrations/20261201200500_oficina_rpc_seguras.sql","utf8");
+ assert.match(protectedSql,/alter function public.workshop_start_guest\(\) set schema workshop_internal/);
+ assert.match(protectedSql,/security invoker/);
+ assert.match(protectedSql,/grant usage on schema workshop_internal to anon/);
 });

@@ -30,7 +30,7 @@ window.supabase={createClient:function(){
       {id:"obra-1",title:"Primeira obra",artist:"Artista 1",position:1,active:true,image_url:"https://example.com/a.jpg",image_path:null},
       {id:"obra-2",title:"Segunda obra",artist:"Artista 2",position:2,active:true,image_url:"https://example.com/b.jpg",image_path:null}
     ],
-    workshop_sessions:[],workshop_answers:[],workshop_guesses:[]
+    workshop_sessions:location.pathname.endsWith("/apresentador.html")?[{id:"session-id",owner_id:null,created_at:"2026-12-01T10:00:00Z"}]:[],workshop_answers:[],workshop_guesses:[]
   };
   function query(table){
     let filters=[],newRows=null,patch=null;
@@ -57,11 +57,40 @@ window.supabase={createClient:function(){
     auth:{
       getUser(){return Promise.resolve({data:{user:location.pathname.endsWith("/apresentador.html")?
         {id:"adm",is_anonymous:false}:{id:"visitor",is_anonymous:true}},error:null})},
-      signInAnonymously(){return Promise.resolve({data:{user:{id:"visitor",is_anonymous:true}},error:null})},
+      signInAnonymously(){window.__unexpectedAnonymousAuth=true;return Promise.resolve({data:null,error:{message:"Anonymous sign-ins are disabled"}})},
       signOut(){return Promise.resolve({error:null})}
     },
     from:query,
-    rpc(){return Promise.resolve({data:true,error:null})},
+    rpc(name,args={}){
+      if(name==="workshop_start_guest"){
+        const id="session-id";
+        const row={id,owner_id:null,consent_version:"oficina-v3-sem-identificacao"};
+        data.workshop_sessions.push(row);
+        window.__writes.push({table:"workshop_sessions",rows:[row]});
+        return Promise.resolve({data:id,error:null});
+      }
+      if(name==="workshop_resume_guest"){
+        const match=data.workshop_sessions.find(s=>s.id===args.p_session_id);
+        return Promise.resolve({data:match?{
+          answers:data.workshop_answers.filter(a=>a.session_id===match.id).map(a=>a.stage),
+          guesses:data.workshop_guesses.filter(g=>g.session_id===match.id).map(g=>g.stage)
+        }:null,error:null});
+      }
+      if(name==="workshop_submit_answers_guest"){
+        const row={session_id:args.p_session_id,stage:args.p_stage,
+          answers:args.p_answers,media_mode:args.p_media_mode};
+        data.workshop_answers.push(row);
+        window.__writes.push({table:"workshop_answers",rows:[row]});
+        return Promise.resolve({data:true,error:null});
+      }
+      if(name==="workshop_submit_guess_guest"){
+        const row={session_id:args.p_session_id,stage:args.p_stage,artwork_id:args.p_artwork_id};
+        data.workshop_guesses.push(row);
+        window.__writes.push({table:"workshop_guesses",rows:[row]});
+        return Promise.resolve({data:true,error:null});
+      }
+      return Promise.resolve({data:true,error:null});
+    },
     storage:{from(bucket){return {getPublicUrl(path){return {data:{publicUrl:"https://example.com/"+bucket+"/"+path}}}}}}
   };
 }};
@@ -79,6 +108,7 @@ try{
     await page.goto(host+"oficina.html",{waitUntil:"domcontentloaded"});
     await page.locator("#workshop-consent").waitFor();
     assert.equal(await page.locator("#workshop-name").count(),0);
+    assert.equal(await page.evaluate(()=>Boolean(window.__unexpectedAnonymousAuth)),false);
     await page.locator("#workshop-consent").check();
     await page.locator("#workshop-start button[type=submit]").click();
     for(let i=0;i<3;i++){
@@ -97,6 +127,7 @@ try{
     }
     await page.locator(".museum-hero h1").waitFor();
     assert.match(await page.locator(".museum-hero h1").textContent(),/concluída/i);
+    assert.equal(await page.evaluate(()=>Boolean(window.__unexpectedAnonymousAuth)),false);
     const writes=await page.evaluate(()=>window.__writes);
     assert.equal(writes.find(x=>x.table==="workshop_sessions").rows[0].display_name,undefined);
     assert.deepEqual(writes.filter(x=>x.table==="workshop_answers").map(x=>x.rows[0].stage),["colega","chatgpt","museologica"]);

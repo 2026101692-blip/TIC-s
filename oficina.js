@@ -2,7 +2,7 @@
   "use strict";
   const root=document.getElementById("app"),api=window.MUSEUM_API;
   if(!root||!api)return;
-  const db=api.client,esc=api.escape,store="tics-workshop-session-v1";
+  const db=api.client,esc=api.escape,store="tics-workshop-guest-v1";
   const stageOrder=["colega","chatgpt","museologica"];
   const explanations={
     colega:"Audiodescrição elaborada por um colega.",
@@ -32,19 +32,10 @@
       '<h1>'+title+'</h1><p class="workshop-subtitle">'+subtitle+'</p>'+body+'</div></section>';
     window.scrollTo(0,0);
   }
-  async function ensureUser(){
-    const check=await db.auth.getUser();
-    if(check.data&&check.data.user)return check.data.user;
-    const created=await db.auth.signInAnonymously();
-    if(created.error)throw created.error;
-    if(!created.data.user)throw Error("Não foi possível identificar a sessão.");
-    return created.data.user;
-  }
   async function load(){
     if(!api.configured){busy("O serviço de registro está indisponível.");return;}
     busy("Preparando a oficina…");
     try{
-      await ensureUser();
       const results=await Promise.all([
         db.from("workshop_stages").select("stage,position,label,audio_path,transcript,active").eq("active",true).order("position"),
         db.from("workshop_questions").select("id,prompt,options,multiple,position").eq("active",true).order("position"),
@@ -85,12 +76,10 @@
     s.loading=true;
     const submit=root.querySelector("#workshop-start button[type=submit]");submit.disabled=true;
     try{
-      const user=await ensureUser();
-      const insert=await db.from("workshop_sessions").insert({
-        owner_id:user.id,consent_version:"oficina-v2-anonima"
-      }).select("id").single();
-      if(insert.error)throw insert.error;
-      s.sessionId=insert.data.id;s.index=0;s.step="audio";
+      const created=await db.rpc("workshop_start_guest");
+      if(created.error)throw created.error;
+      if(!created.data)throw Error("Não foi possível iniciar a participação anônima.");
+      s.sessionId=created.data;s.index=0;s.step="audio";
       s.answers=new Map();s.guesses=new Map();
       window.sessionStorage.setItem(store,s.sessionId);
       renderAudio();
@@ -98,16 +87,11 @@
   }
   async function resume(id){
     try{
-      const session=await db.from("workshop_sessions").select("id").eq("id",id).maybeSingle();
-      if(session.error||!session.data){window.sessionStorage.removeItem(store);return false;}
-      const [answers,guesses]=await Promise.all([
-        db.from("workshop_answers").select("stage,answers,media_mode").eq("session_id",id),
-        db.from("workshop_guesses").select("stage,artwork_id").eq("session_id",id)
-      ]);
-      if(answers.error||guesses.error)throw answers.error||guesses.error;
+      const result=await db.rpc("workshop_resume_guest",{p_session_id:id});
+      if(result.error||!result.data){window.sessionStorage.removeItem(store);return false;}
       s.sessionId=id;
-      s.answers=new Map((answers.data||[]).map(a=>[a.stage,a]));
-      s.guesses=new Map((guesses.data||[]).map(g=>[g.stage,g]));
+      s.answers=new Map((result.data.answers||[]).map(stage=>[stage,{stage}]));
+      s.guesses=new Map((result.data.guesses||[]).map(stage=>[stage,{stage}]));
       for(let i=0;i<3;i++){
         s.index=i;s.mediaMode=null;
         if(!s.answers.has(stage().stage)){s.step="audio";renderAudio();return true;}
@@ -172,7 +156,9 @@
     s.loading=true;const button=root.querySelector("#workshop-survey button[type=submit]");button.disabled=true;
     try{
       const payload={session_id:s.sessionId,stage:stage().stage,answers:answers,media_mode:s.mediaMode};
-      const saved=await db.from("workshop_answers").insert(payload);
+      const saved=await db.rpc("workshop_submit_answers_guest",{
+        p_session_id:s.sessionId,p_stage:stage().stage,p_answers:answers,p_media_mode:s.mediaMode
+      });
       if(saved.error)throw saved.error;
       s.answers.set(stage().stage,payload);
       s.step="choice";renderChoices();
@@ -198,7 +184,9 @@
     s.loading=true;const button=root.querySelector("#workshop-choice button[type=submit]");button.disabled=true;
     try{
       const guess={session_id:s.sessionId,stage:stage().stage,artwork_id:chosen.value};
-      const inserted=await db.from("workshop_guesses").insert(guess);
+      const inserted=await db.rpc("workshop_submit_guess_guest",{
+        p_session_id:s.sessionId,p_stage:stage().stage,p_artwork_id:chosen.value
+      });
       if(inserted.error)throw inserted.error;
       s.guesses.set(stage().stage,guess);
       if(s.index===2)renderFinished();
