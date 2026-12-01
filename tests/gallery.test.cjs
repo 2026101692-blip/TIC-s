@@ -5,8 +5,8 @@ const data=fs.readFileSync("artworks-catalog.js","utf8");
 const gallery=fs.readFileSync("gallery.js","utf8");
 const home=fs.readFileSync("index.html","utf8");
 const research=fs.readFileSync("pesquisa.html","utf8");
-test("Acervo de 28 obras selecionáveis livremente",()=>{
-  assert.equal((data.match(/"driveId":/g)||[]).length,28);
+test("Acervo de 40 obras selecionáveis livremente",()=>{
+  assert.equal((data.match(/"driveId":/g)||[]).length,40);
   assert.match(data,/window\.TICS_ARTWORKS/);
   assert.match(gallery,/data-choose/);
   assert.match(gallery,/entries\.find/);
@@ -32,8 +32,8 @@ test("Página principal coleta apenas após consentimento e registra no backend"
   assert.match(gallery,/currentConsent\(\)/);
   assert.doesNotMatch(gallery,/signInAnonymously|localStorage|sessionStorage/);
 });
-test("28 obras versionadas no GitHub têm URLs e arquivos válidos",()=>{
-  for(let i=1;i<=28;i++){
+test("40 obras versionadas no GitHub têm URLs e arquivos válidos",()=>{
+  for(let i=1;i<=40;i++){
     const p="assets/obras/obra-"+String(i).padStart(2,"0")+".jpg";
     assert.ok(fs.existsSync(p),"Imagem ausente: "+p);
     const bytes=fs.readFileSync(p);
@@ -67,7 +67,7 @@ test("Painel administrativo mostra cada alternativa separada do enunciado",()=>{
   assert.doesNotMatch(adm,/\.map\(o=>o\.code\+"\) "\+o\.text\)\.join\(" · "\)/);
 });
 
-test("Administração de 28 imagens e respostas vinculados por usuário",()=>{
+test("Administração de 40 imagens e respostas vinculados por usuário",()=>{
   const adm=fs.readFileSync("gallery-admin.js","utf8");
   const main=fs.readFileSync("admin.js","utf8");
   const shell=fs.readFileSync("admin.html","utf8");
