@@ -10,7 +10,7 @@
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,
-        storageKey: window.location.pathname.endsWith("/admin.html")
+        storageKey: /\/(?:admin|apresentador)\.html$/.test(window.location.pathname)
           ? "tics-museu-admin-session"
           : "tics-museu-visitor-session"
       }
