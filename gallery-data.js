@@ -6,7 +6,7 @@ window.TICS_ARTWORKS=[
     "title": "As Duas Fridas",
     "year": "1939",
     "driveId": "13SHaSzkFWMDD81VHnA5ivRGh913dHWQn",
-    "image": "assets/obras/obra-01.jpg",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-01.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=13SHaSzkFWMDD81VHnA5ivRGh913dHWQn&sz=w700",
     "audio": null
   },
@@ -16,7 +16,7 @@ window.TICS_ARTWORKS=[
     "title": "American Gothic",
     "year": "1930",
     "driveId": "1bogr-qV6GWvfQx-XL17eYJ_uJR9_dUNB",
-    "image": "assets/obras/obra-02.jpg",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-02.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=1bogr-qV6GWvfQx-XL17eYJ_uJR9_dUNB&sz=w700",
     "audio": null
   },
@@ -26,7 +26,7 @@ window.TICS_ARTWORKS=[
     "title": "Duas Amigas",
     "year": "c. 1925",
     "driveId": "1jw0wyWCHlne_EpKav53XQJjHJreeFyJJ",
-    "image": "assets/obras/obra-03.jpg",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-03.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=1jw0wyWCHlne_EpKav53XQJjHJreeFyJJ&sz=w700",
     "audio": null
   },
@@ -36,7 +36,7 @@ window.TICS_ARTWORKS=[
     "title": "As Duas Irmãs",
     "year": "1843",
     "driveId": "18dd1_FvrwsEGzAsvKw6gGtLGLVhxnsTg",
-    "image": "assets/obras/obra-04.jpg",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-04.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=18dd1_FvrwsEGzAsvKw6gGtLGLVhxnsTg&sz=w700",
     "audio": null
   },
@@ -46,7 +46,7 @@ window.TICS_ARTWORKS=[
     "title": "Duas Mulheres na Cidade",
     "year": "1930",
     "driveId": "1KSAvZqyx1B0Ew_GtN2cvgT-5epc19yFi",
-    "image": "assets/obras/obra-05.jpg",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-05.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=1KSAvZqyx1B0Ew_GtN2cvgT-5epc19yFi&sz=w700",
     "audio": null
   },
@@ -56,7 +56,7 @@ window.TICS_ARTWORKS=[
     "title": "Duas Figuras",
     "year": "",
     "driveId": "1W82hun2ql-IUwKe-MoUVR_AucoF_TLJJ",
-    "image": "assets/obras/obra-06.jpg",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-06.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=1W82hun2ql-IUwKe-MoUVR_AucoF_TLJJ&sz=w700",
     "audio": null
   },
