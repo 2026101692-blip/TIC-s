@@ -29,11 +29,11 @@ test("roteiro completo do questionário original e passagem de salas", () => {
   assert.match(demo,/window\.TICS_QUIZ_CONFIG/);
   assert.match(demo,/state\.phase="before"/);
   assert.match(demo,/transitionTo\(room\)/);
-  assert.match(home,/href="demo\.html"/);
+  assert.match(fs.readFileSync("pesquisa.html","utf8"),/href="demo\.html"/);
 });
 
 test("publicação de site estático exige testes e GitHub Pages", () => {
-  assert.match(workflow,/branches: \[main\]/);
+  assert.match(workflow,/workflow_dispatch/);
   assert.match(workflow,/node --test tests\/\*\.test\.cjs/);
   assert.match(workflow,/actions\/configure-pages@v5/);
   assert.match(workflow,/enablement: true/);
