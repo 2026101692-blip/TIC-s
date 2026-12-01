@@ -5,6 +5,7 @@ on:
     paths:
       - "assets/obras/partes/**"
       - "scripts/assemble-gallery.py"
+      - "scripts/make-thumbs.py"
       - ".github/workflows/assemble-images.yml"
   workflow_dispatch:
 permissions:
@@ -20,14 +21,18 @@ jobs:
           ref: feat/galeria-acervo-drive
       - name: Validar e reconstruir JPEGs
         run: python3 scripts/assemble-gallery.py
-      - name: Adicionar JPEGs à branch
+      - name: Gerar miniaturas otimizadas do acervo
         run: |
-          if [ -z "$(git status --porcelain -- assets/obras/obra-07.jpg assets/obras/obra-23.jpg)" ]; then
+          python3 -m pip install --break-system-packages Pillow==11.3.0
+          python3 scripts/make-thumbs.py
+      - name: Adicionar JPEGs e miniaturas à branch
+        run: |
+          if [ -z "$(git status --porcelain -- assets/obras/obra-07.jpg assets/obras/obra-23.jpg assets/obras/miniaturas)" ]; then
             echo "Arquivos já estavam reconstruídos."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/obras/obra-07.jpg assets/obras/obra-23.jpg
-          git commit -m "assets(galeria): reconstruir JPEGs 07 e 23 com integridade verificada"
+          git add assets/obras/obra-07.jpg assets/obras/obra-23.jpg assets/obras/miniaturas
+          git commit -m "assets(galeria): gerar miniaturas responsivas das 28 obras"
           git push origin HEAD:feat/galeria-acervo-drive
