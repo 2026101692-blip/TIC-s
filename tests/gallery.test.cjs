@@ -29,8 +29,8 @@ test("Página inicial é museu sem coletar dados pessoais",()=>{
   assert.match(research,/src="backend\.js"/);
   assert.doesNotMatch(gallery,/\.from\("responses"\)|signInAnonymously|localStorage|sessionStorage/);
 });
-test("Os seis primeiros arquivos têm URLs locais válidas",()=>{
-  for(let i=1;i<=6;i++){
+test("26 obras versionadas no GitHub têm URLs válidas",()=>{
+  for(let i=1;i<=28;i++){ if(i===7||i===23)continue;
     const p="assets/obras/obra-"+String(i).padStart(2,"0")+".jpg";
     assert.match(data,new RegExp(p.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")));
   }
