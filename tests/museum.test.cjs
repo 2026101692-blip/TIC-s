@@ -41,3 +41,12 @@ test("Banco tem RLS, perfil seguro e barreira de audiodescrição",()=>{
   assert.match(db,/sessions_owner_delete/);
   assert.match(db,/sessions_admin_delete/);
 });
+
+test("Ambientes administrativo e visitante não compartilham tokens no navegador",()=>{
+  const backend=fs.readFileSync("backend.js","utf8");
+  assert.match(backend,/tics-museu-admin-session/);
+  assert.match(backend,/tics-museu-visitor-session/);
+  const cfg=fs.readFileSync("public-config.js","utf8");
+  assert.match(cfg,/https:\/\/eprqvaywmkepsqjsymis\.supabase\.co/);
+  assert.match(cfg,/sb_publishable_/);
+});
