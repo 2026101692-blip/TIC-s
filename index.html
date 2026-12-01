@@ -4,13 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#19241e">
-  <meta name="description" content="Museu TIC-s: escolha livremente entre 28 obras e caminhe pelas salas para uma avaliação visual.">
+  <meta name="description" content="Museu TIC-s: escolha obras de arte e registre voluntariamente suas percepções.">
   <title>Museu de Percepções | TIC-s · IFRS</title>
   <link rel="icon" type="image/svg+xml" href="assets/if-simbolo.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.min.js"></script>
+  <script defer src="public-config.js"></script>
+  <script defer src="backend.js"></script>
   <script defer src="config.js"></script>
   <script defer src="artworks-catalog.js"></script>
   <script defer src="gallery.js"></script>
@@ -29,7 +32,7 @@
     <main id="app" class="museum-main" aria-live="polite"></main>
     <footer class="museum-footer">
       <span>TIC-s · Pesquisa acadêmica <span aria-hidden="true">·</span> IFRS</span>
-      <span>Galeria de usabilidade · áudio em preparação</span>
+      <span>Galeria participativa · respostas registradas com consentimento</span>
       <a href="pesquisa.html">Coleta acadêmica</a> <a href="admin.html">Área do pesquisador</a>
     </footer>
   </div>
