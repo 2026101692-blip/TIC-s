@@ -10,7 +10,7 @@ Plataforma de pesquisa acadêmica sobre percepção de obras de arte **antes e d
 4. O participante ouve a audiodescrição (sem reprodução automática); pode usar a transcrição como alternativa acessível.
 5. Responde novamente, observando a mesma imagem. A etapa é salva com indicação de escuta do áudio ou leitura da transcrição.
 6. O museu simula uma caminhada por um corredor e a abertura de cortinas para revelar a próxima obra. O percurso funciona em celular e possui alternativa sem animações quando o usuário pede movimento reduzido.
-7. A visita termina com um comprovante de identificação da participação.
+7. A visita termina com um comprovante de identificação da participação. A pessoa pode **retirar sua participação e excluir as respostas** durante a visita ou na tela de conclusão.
 
 ## Administração
 
@@ -22,7 +22,7 @@ Acesso em [admin.html](admin.html) por e-mail e senha com **perfil ADM autorizad
 - cadastrar, editar, excluir e ordenar perguntas para os momentos **antes** e **depois**;
 - importar as perguntas originais do protótipo para os dois momentos;
 - ver contagem de participantes, avaliações, modos de escuta e alternativas por etapa;
-- exportar dados identificáveis em CSV/JSON **somente com permissão ADM**.
+- exportar dados identificáveis em CSV/JSON **somente com permissão ADM**, além de excluir participações e respectivas respostas quando necessário.
 
 O questionário original permanece disponível no arquivo [config.js](config.js) para importação no painel. As telas do protótipo foram substituídas pela experiência do museu.
 

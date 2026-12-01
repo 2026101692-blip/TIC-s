@@ -55,7 +55,7 @@ O frontend inclui `@supabase/supabase-js` fixado na versão **2.119.2**, carrega
 - [ ] A resposta posterior é salva com `phase='after'`, `media_mode` e código da sessão.
 - [ ] Ao responder, a animação simula caminhada e cortinas se abrindo para a próxima obra; `prefers-reduced-motion` permite navegação sem movimento.
 - [ ] Recarregar a página no meio da visita retoma a sessão sem apagar respostas gravadas.
-- [ ] Participante não consegue ler respostas ou nomes de outros participantes.
+- [ ] Participante consegue retirar a própria participação e excluir as respostas em cascata, inclusive depois da conclusão.\n- [ ] Administrador consegue excluir uma sessão do painel, após confirmação explícita.\n- [ ] Participante não consegue ler respostas ou nomes de outros participantes.
 - [ ] Conta autenticada não autorizada não consegue acessar, gravar ou excluir dados administrativos.
 - [ ] Painel ADM exibe as duas etapas e exporta arquivos corretos; CSV escapa fórmulas.
 - [ ] Imagens e áudio funcionam em celular, teclado, leitor de tela e conexões mais lentas.
@@ -71,4 +71,4 @@ O código está no GitHub `2026101692-blip/TIC-s`. A publicação pode ser feita
 
 ## 7. Operação responsável
 
-Exporte os dados periodicamente para armazenamento institucional restrito; **não** comite CSV/JSON de participantes. Defina tempo de retenção, backups e mecanismo de exclusão mediante solicitação. Garanta que o consentimento identifica explicitamente a instituição responsável e o pesquisador, e evite presumir que a simples disponibilização pública do site equivale à aprovação ética da pesquisa.
+Exporte os dados periodicamente para armazenamento institucional restrito; **não** comite CSV/JSON de participantes. Defina tempo de retenção e backups. O participante possui exclusão da própria sessão; o ADM pode excluir o registro correspondente e suas respostas no painel. Registros técnicos no serviço de autenticação e logs podem exigir políticas adicionais de expurgo e retenção. Garanta que o consentimento identifica explicitamente a instituição responsável e o pesquisador, e evite presumir que a simples disponibilização pública do site equivale à aprovação ética da pesquisa.
