@@ -434,6 +434,15 @@
         await renderResults();showNotice("Participação excluída do banco de dados.");
       });
     });
+    root.querySelector("#export-paired-csv").addEventListener("click",function(){
+      var rows=[["codigo_participante","obra_id","pergunta","antes","depois","mudou","modo_audiodescricao"]];
+      paired.rows.forEach(function(item){
+        rows.push([item.participant_code,item.artwork_id,item.question,
+          item.before_codes,item.after_codes,item.changed,item.media_mode]);
+      });
+      var body="\uFEFF"+rows.map(function(row){return row.map(csvField).join(";");}).join("\r\n");
+      exportFile(body,"tics-comparacao-pareada-"+e.slug+".csv","text/csv;charset=utf-8");
+    });
     root.querySelector("#export-json").addEventListener("click",function(){
       exportFile(JSON.stringify({exhibition:e,sessions:sessions,responses:responses},null,2),
       "tics-pesquisa-"+e.slug+".json","application/json;charset=utf-8");
