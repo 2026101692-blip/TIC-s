@@ -1,12 +1,12 @@
 /* Acervo do Drive fornecido pelo pesquisador, mantido na ordem da pasta. */
-window.TICS_GALLERY_WORKS=[
+window.TICS_ARTWORKS=[
   {
     "id": "01",
     "artist": "Frida Kahlo",
     "title": "As Duas Fridas",
     "year": "1939",
-    "driveFileId": "13SHaSzkFWMDD81VHnA5ivRGh913dHWQn",
-    "image": "assets/obras/01.jpg",
+    "driveId": "13SHaSzkFWMDD81VHnA5ivRGh913dHWQn",
+    "image": "assets/obras/obra-01.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=13SHaSzkFWMDD81VHnA5ivRGh913dHWQn&sz=w700",
     "audio": null
   },
@@ -15,8 +15,8 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Grant Wood",
     "title": "American Gothic",
     "year": "1930",
-    "driveFileId": "1bogr-qV6GWvfQx-XL17eYJ_uJR9_dUNB",
-    "image": "assets/obras/02.jpg",
+    "driveId": "1bogr-qV6GWvfQx-XL17eYJ_uJR9_dUNB",
+    "image": "assets/obras/obra-02.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=1bogr-qV6GWvfQx-XL17eYJ_uJR9_dUNB&sz=w700",
     "audio": null
   },
@@ -25,8 +25,8 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Ismael Nery",
     "title": "Duas Amigas",
     "year": "c. 1925",
-    "driveFileId": "1jw0wyWCHlne_EpKav53XQJjHJreeFyJJ",
-    "image": "assets/obras/03.jpg",
+    "driveId": "1jw0wyWCHlne_EpKav53XQJjHJreeFyJJ",
+    "image": "assets/obras/obra-03.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=1jw0wyWCHlne_EpKav53XQJjHJreeFyJJ&sz=w700",
     "audio": null
   },
@@ -35,8 +35,8 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Théodore Chassériau",
     "title": "As Duas Irmãs",
     "year": "1843",
-    "driveFileId": "18dd1_FvrwsEGzAsvKw6gGtLGLVhxnsTg",
-    "image": "assets/obras/04.jpg",
+    "driveId": "18dd1_FvrwsEGzAsvKw6gGtLGLVhxnsTg",
+    "image": "assets/obras/obra-04.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=18dd1_FvrwsEGzAsvKw6gGtLGLVhxnsTg&sz=w700",
     "audio": null
   },
@@ -45,8 +45,8 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Di Cavalcanti",
     "title": "Duas Mulheres na Cidade",
     "year": "1930",
-    "driveFileId": "1KSAvZqyx1B0Ew_GtN2cvgT-5epc19yFi",
-    "image": "assets/obras/05.jpg",
+    "driveId": "1KSAvZqyx1B0Ew_GtN2cvgT-5epc19yFi",
+    "image": "assets/obras/obra-05.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=1KSAvZqyx1B0Ew_GtN2cvgT-5epc19yFi&sz=w700",
     "audio": null
   },
@@ -55,8 +55,8 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Ernesto de Fiori",
     "title": "Duas Figuras",
     "year": "",
-    "driveFileId": "1W82hun2ql-IUwKe-MoUVR_AucoF_TLJJ",
-    "image": "assets/obras/06.jpg",
+    "driveId": "1W82hun2ql-IUwKe-MoUVR_AucoF_TLJJ",
+    "image": "assets/obras/obra-06.jpg",
     "thumbnail": "https://drive.google.com/thumbnail?id=1W82hun2ql-IUwKe-MoUVR_AucoF_TLJJ&sz=w700",
     "audio": null
   },
@@ -65,7 +65,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Ernesto de Fiori",
     "title": "Duas Amigas",
     "year": "1943",
-    "driveFileId": "1xrlicGNt3xiIRrGQQeAFJc6FFMhBWK23",
+    "driveId": "1xrlicGNt3xiIRrGQQeAFJc6FFMhBWK23",
     "image": "https://drive.google.com/thumbnail?id=1xrlicGNt3xiIRrGQQeAFJc6FFMhBWK23&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1xrlicGNt3xiIRrGQQeAFJc6FFMhBWK23&sz=w700",
     "audio": null
@@ -75,7 +75,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Di Cavalcanti",
     "title": "Mulheres (Elegância)",
     "year": "década de 1920",
-    "driveFileId": "124w4zjZC0ZhZsvIVVWHtZ4f48RfTa4WG",
+    "driveId": "124w4zjZC0ZhZsvIVVWHtZ4f48RfTa4WG",
     "image": "https://drive.google.com/thumbnail?id=124w4zjZC0ZhZsvIVVWHtZ4f48RfTa4WG&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=124w4zjZC0ZhZsvIVVWHtZ4f48RfTa4WG&sz=w700",
     "audio": null
@@ -85,7 +85,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Di Cavalcanti",
     "title": "Duas Mulheres",
     "year": "",
-    "driveFileId": "1E_bxbZ4dgYl91w_3DoJRTt4YGNqwYaeV",
+    "driveId": "1E_bxbZ4dgYl91w_3DoJRTt4YGNqwYaeV",
     "image": "https://drive.google.com/thumbnail?id=1E_bxbZ4dgYl91w_3DoJRTt4YGNqwYaeV&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1E_bxbZ4dgYl91w_3DoJRTt4YGNqwYaeV&sz=w700",
     "audio": null
@@ -95,7 +95,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Pierre-Auguste Renoir",
     "title": "Les Deux Soeurs",
     "year": "c. 1890–1895",
-    "driveFileId": "1XCl5g89eyzgnfCcb4Gd7XDa2hqS0xrdj",
+    "driveId": "1XCl5g89eyzgnfCcb4Gd7XDa2hqS0xrdj",
     "image": "https://drive.google.com/thumbnail?id=1XCl5g89eyzgnfCcb4Gd7XDa2hqS0xrdj&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1XCl5g89eyzgnfCcb4Gd7XDa2hqS0xrdj&sz=w700",
     "audio": null
@@ -105,7 +105,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Frida Kahlo",
     "title": "Dos Mujeres (Salvadora y Herminia)",
     "year": "1928",
-    "driveFileId": "1D_yXijRoqYIFCRQLvQOEOqro3RLNwEUG",
+    "driveId": "1D_yXijRoqYIFCRQLvQOEOqro3RLNwEUG",
     "image": "https://drive.google.com/thumbnail?id=1D_yXijRoqYIFCRQLvQOEOqro3RLNwEUG&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1D_yXijRoqYIFCRQLvQOEOqro3RLNwEUG&sz=w700",
     "audio": null
@@ -115,7 +115,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Pierre-Auguste Renoir",
     "title": "Jeunes Filles Lisant",
     "year": "1889",
-    "driveFileId": "1feuzEyHIwX4TJ5iToPYFnEnQqOpNjK-k",
+    "driveId": "1feuzEyHIwX4TJ5iToPYFnEnQqOpNjK-k",
     "image": "https://drive.google.com/thumbnail?id=1feuzEyHIwX4TJ5iToPYFnEnQqOpNjK-k&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1feuzEyHIwX4TJ5iToPYFnEnQqOpNjK-k&sz=w700",
     "audio": null
@@ -125,7 +125,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Pierre-Auguste Renoir",
     "title": "La Lecture",
     "year": "",
-    "driveFileId": "1L269e_kx91Eg6jAxlbnoM5m1UXk76ZPl",
+    "driveId": "1L269e_kx91Eg6jAxlbnoM5m1UXk76ZPl",
     "image": "https://drive.google.com/thumbnail?id=1L269e_kx91Eg6jAxlbnoM5m1UXk76ZPl&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1L269e_kx91Eg6jAxlbnoM5m1UXk76ZPl&sz=w700",
     "audio": null
@@ -135,7 +135,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Ismael Nery",
     "title": "Duas Mulheres",
     "year": "1926",
-    "driveFileId": "1X3zn5IJwYfE7_p30AD1tnX5SjuylfVoI",
+    "driveId": "1X3zn5IJwYfE7_p30AD1tnX5SjuylfVoI",
     "image": "https://drive.google.com/thumbnail?id=1X3zn5IJwYfE7_p30AD1tnX5SjuylfVoI&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1X3zn5IJwYfE7_p30AD1tnX5SjuylfVoI&sz=w700",
     "audio": null
@@ -145,7 +145,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Ismael Nery",
     "title": "As Irmãs",
     "year": "1924",
-    "driveFileId": "15Mrplrc4GYzxfBXRZhSEK3qc3q-GHBKd",
+    "driveId": "15Mrplrc4GYzxfBXRZhSEK3qc3q-GHBKd",
     "image": "https://drive.google.com/thumbnail?id=15Mrplrc4GYzxfBXRZhSEK3qc3q-GHBKd&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=15Mrplrc4GYzxfBXRZhSEK3qc3q-GHBKd&sz=w700",
     "audio": null
@@ -155,7 +155,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Ismael Nery",
     "title": "Obra de Ismael Nery",
     "year": "",
-    "driveFileId": "1pgY14fKs2uhv-Gf51pOwbanxruxNWQ8p",
+    "driveId": "1pgY14fKs2uhv-Gf51pOwbanxruxNWQ8p",
     "image": "https://drive.google.com/thumbnail?id=1pgY14fKs2uhv-Gf51pOwbanxruxNWQ8p&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1pgY14fKs2uhv-Gf51pOwbanxruxNWQ8p&sz=w700",
     "audio": null
@@ -165,7 +165,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Georgina de Albuquerque",
     "title": "Meninas",
     "year": "",
-    "driveFileId": "1SJp8zGKwlf5vooWxyAG5FvPfnYqFHAST",
+    "driveId": "1SJp8zGKwlf5vooWxyAG5FvPfnYqFHAST",
     "image": "https://drive.google.com/thumbnail?id=1SJp8zGKwlf5vooWxyAG5FvPfnYqFHAST&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1SJp8zGKwlf5vooWxyAG5FvPfnYqFHAST&sz=w700",
     "audio": null
@@ -175,7 +175,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Jan van Eyck",
     "title": "O Casal Arnolfini",
     "year": "1434",
-    "driveFileId": "1u1oiM6fTxUw2MxEe3-GoaSNY0vlbb4T4",
+    "driveId": "1u1oiM6fTxUw2MxEe3-GoaSNY0vlbb4T4",
     "image": "https://drive.google.com/thumbnail?id=1u1oiM6fTxUw2MxEe3-GoaSNY0vlbb4T4&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1u1oiM6fTxUw2MxEe3-GoaSNY0vlbb4T4&sz=w700",
     "audio": null
@@ -185,7 +185,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Paul Gauguin",
     "title": "Quando Te Casarás?",
     "year": "1892",
-    "driveFileId": "1xGO-srQ-_uDXZi_21H2QV5RqTRz30hUc",
+    "driveId": "1xGO-srQ-_uDXZi_21H2QV5RqTRz30hUc",
     "image": "https://drive.google.com/thumbnail?id=1xGO-srQ-_uDXZi_21H2QV5RqTRz30hUc&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1xGO-srQ-_uDXZi_21H2QV5RqTRz30hUc&sz=w700",
     "audio": null
@@ -195,7 +195,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Hermann Eduard Hartmann",
     "title": "A Família Kieseritzky",
     "year": "1853",
-    "driveFileId": "1X71YUZoRV-aGBY1R7WHsPcAT0UbSMkMa",
+    "driveId": "1X71YUZoRV-aGBY1R7WHsPcAT0UbSMkMa",
     "image": "https://drive.google.com/thumbnail?id=1X71YUZoRV-aGBY1R7WHsPcAT0UbSMkMa&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1X71YUZoRV-aGBY1R7WHsPcAT0UbSMkMa&sz=w700",
     "audio": null
@@ -205,7 +205,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Miner Kilbourne Kellogg",
     "title": "Two Women in an Italian Landscape",
     "year": "1854",
-    "driveFileId": "1IW60SJ667YGzjz0ytcB0cxk5T49TxmUG",
+    "driveId": "1IW60SJ667YGzjz0ytcB0cxk5T49TxmUG",
     "image": "https://drive.google.com/thumbnail?id=1IW60SJ667YGzjz0ytcB0cxk5T49TxmUG&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1IW60SJ667YGzjz0ytcB0cxk5T49TxmUG&sz=w700",
     "audio": null
@@ -215,7 +215,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Edward Burne-Jones",
     "title": "The Wizard (O Mago)",
     "year": "1896–1898",
-    "driveFileId": "1vmqIhmVnbEbGa1-p70lctVrCzaO8rTrx",
+    "driveId": "1vmqIhmVnbEbGa1-p70lctVrCzaO8rTrx",
     "image": "https://drive.google.com/thumbnail?id=1vmqIhmVnbEbGa1-p70lctVrCzaO8rTrx&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1vmqIhmVnbEbGa1-p70lctVrCzaO8rTrx&sz=w700",
     "audio": null
@@ -225,7 +225,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Thomas Lawrence",
     "title": "Charlotte e Sarah Carteret-Hardy",
     "year": "1801",
-    "driveFileId": "1-Zu90ckBaJPw4X2A5Gw9YMh9PKguKUkS",
+    "driveId": "1-Zu90ckBaJPw4X2A5Gw9YMh9PKguKUkS",
     "image": "https://drive.google.com/thumbnail?id=1-Zu90ckBaJPw4X2A5Gw9YMh9PKguKUkS&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1-Zu90ckBaJPw4X2A5Gw9YMh9PKguKUkS&sz=w700",
     "audio": null
@@ -235,7 +235,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Di Cavalcanti",
     "title": "Duas Mulheres num Interior",
     "year": "1967",
-    "driveFileId": "163Pslk3zV-HHETLxr6ECl85Rb8CIqJ8w",
+    "driveId": "163Pslk3zV-HHETLxr6ECl85Rb8CIqJ8w",
     "image": "https://drive.google.com/thumbnail?id=163Pslk3zV-HHETLxr6ECl85Rb8CIqJ8w&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=163Pslk3zV-HHETLxr6ECl85Rb8CIqJ8w&sz=w700",
     "audio": null
@@ -245,7 +245,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Di Cavalcanti",
     "title": "Duas Mulheres",
     "year": "1962",
-    "driveFileId": "1joyPkOjZNKGh_bISZHBAs7mldr_WEcWh",
+    "driveId": "1joyPkOjZNKGh_bISZHBAs7mldr_WEcWh",
     "image": "https://drive.google.com/thumbnail?id=1joyPkOjZNKGh_bISZHBAs7mldr_WEcWh&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1joyPkOjZNKGh_bISZHBAs7mldr_WEcWh&sz=w700",
     "audio": null
@@ -255,7 +255,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Pierre-Auguste Renoir",
     "title": "Two Sisters (On the Terrace)",
     "year": "",
-    "driveFileId": "1sjW1i7zDSTyMN9c9JwxdqEjZAFPUkGX2",
+    "driveId": "1sjW1i7zDSTyMN9c9JwxdqEjZAFPUkGX2",
     "image": "https://drive.google.com/thumbnail?id=1sjW1i7zDSTyMN9c9JwxdqEjZAFPUkGX2&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1sjW1i7zDSTyMN9c9JwxdqEjZAFPUkGX2&sz=w700",
     "audio": null
@@ -265,7 +265,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Pierre-Auguste Renoir",
     "title": "Rosa e Azul",
     "year": "",
-    "driveFileId": "18fAOMKvEuNKFsgArXwlLhy4H_ShbZPwf",
+    "driveId": "18fAOMKvEuNKFsgArXwlLhy4H_ShbZPwf",
     "image": "https://drive.google.com/thumbnail?id=18fAOMKvEuNKFsgArXwlLhy4H_ShbZPwf&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=18fAOMKvEuNKFsgArXwlLhy4H_ShbZPwf&sz=w700",
     "audio": null
@@ -275,7 +275,7 @@ window.TICS_GALLERY_WORKS=[
     "artist": "Pierre-Auguste Renoir",
     "title": "The Daughters of Durand-Ruel",
     "year": "1882",
-    "driveFileId": "1g7HWAS_gZ16Gk5ZOuzsEBhEtb8cZzgOh",
+    "driveId": "1g7HWAS_gZ16Gk5ZOuzsEBhEtb8cZzgOh",
     "image": "https://drive.google.com/thumbnail?id=1g7HWAS_gZ16Gk5ZOuzsEBhEtb8cZzgOh&sz=w1600",
     "thumbnail": "https://drive.google.com/thumbnail?id=1g7HWAS_gZ16Gk5ZOuzsEBhEtb8cZzgOh&sz=w700",
     "audio": null
