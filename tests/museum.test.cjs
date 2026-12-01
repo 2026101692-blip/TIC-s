@@ -85,3 +85,10 @@ test("Ativação ADM exige login, e-mail confirmado e código único sem chave n
   assert.doesNotMatch(admin,/service_role|sb_secret_/);
   assert.doesNotMatch(sql,/Gxen9Aqi5WEPAUNT775KpGuqh9luKX4GDEcs/);
 });
+
+
+test("Cadastro do pesquisador permite senhas a partir de seis caracteres",()=>{
+  assert.match(admin,/Crie uma senha com 6 caracteres ou mais/);
+  assert.match(admin,/id="signup-password"[^>]*minlength="6"/);
+  assert.doesNotMatch(admin,/id="signup-password"[^>]*minlength="12"/);
+});
