@@ -7,6 +7,7 @@ const base=(window.TICS_QUIZ_CONFIG?.artworks?.[0]?.questions)||[];
 let selected=null, answers=new Map(), opening=false;
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 const imgFallback=(entry)=>"https://drive.google.com/thumbnail?id="+encodeURIComponent(entry.driveId)+"&sz=w1600";
+function imageUrl(entry){return "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/"+entry.image;}
 function bindImages(){
   root.querySelectorAll("img[data-art]").forEach(img=>{
     img.addEventListener("error",()=>{
@@ -51,7 +52,7 @@ function welcome(){
     '<div class="museum-actions"><button class="museum-btn" type="button" id="browse">Explorar as salas →</button></div></div></section>'+
     '<section class="museum-catalog" id="catalog" aria-label="Escolha uma obra"><div class="catalog-head"><span class="museum-kicker">Acervo da exposição</span><h2>Qual obra você deseja visitar?</h2><p>Não existe ordem obrigatória. Escolha qualquer moldura para entrar na sala.</p></div>'+
     '<div class="catalog-grid">'+entries.map((e,i)=>'<button type="button" class="museum-card" data-choose="'+esc(e.id)+'" aria-label="Visitar '+esc(e.title)+'">'+
-      '<span class="museum-card-art"><img loading="lazy" data-art="'+esc(e.id)+'" src="'+esc(e.image)+'" alt="" /></span>'+
+      '<span class="museum-card-art"><img loading="lazy" data-art="'+esc(e.id)+'" src="'+esc(imageUrl(e))+'" alt="" /></span>'+
       '<span class="museum-card-label"><small>Sala '+String(i+1).padStart(2,"0")+(answers.has(e.id)?' · Avaliada':'')+'</small><strong>'+esc(e.title)+'</strong><em>'+esc(e.artist)+'</em></span></button>').join("")+
     '</div></section>';
   root.querySelector("#browse")?.addEventListener("click",()=>root.querySelector("#catalog")?.scrollIntoView({behavior:"smooth"}));
@@ -69,11 +70,12 @@ function room(e){
     '<div class="gallery-top"><span class="room-label">Sala '+String(entries.indexOf(e)+1).padStart(2,"0")+' · '+esc(e.artist)+'</span>'+
     '<button type="button" id="back-gallery" class="museum-btn ghost">← Escolher outra obra</button></div>'+
     '<div class="visitor-art-zone"><div class="exhibit-display"><div class="spotlight"></div>'+
-    '<div class="art-frame visitor-frame"><img data-art="'+esc(e.id)+'" src="'+esc(e.image)+'" alt="Reprodução de '+esc(e.title)+'" /></div>'+
+    '<div class="art-frame visitor-frame"><img data-art="'+esc(e.id)+'" src="'+esc(imageUrl(e))+'" alt="Reprodução de '+esc(e.title)+'" /></div>'+
     '<p class="wall-plaque">'+esc(e.title)+(e.year?' · '+esc(e.year):'')+'</p></div>'+
     '<aside class="visitor-audio-side"><span class="museum-kicker">Audiodescrição</span>'+
-    '<button type="button" class="museum-btn secondary" disabled aria-label="Áudio ainda não cadastrado para esta obra">♫ Ouvir áudio</button>'+
-    '<p>Áudio ainda não disponível. O pesquisador poderá vinculá-lo a esta obra posteriormente.</p></aside></div>'+
+    (e.audioUrl
+      ? '<audio id="artwork-player" controls preload="none" src="'+esc(e.audioUrl)+'" aria-label="Audiodescrição da obra '+esc(e.title)+'"></audio><p>Escolha reproduzir quando desejar.</p>'
+      : '<button type="button" class="museum-btn secondary" disabled aria-label="Áudio ainda não cadastrado para esta obra">♫ Ouvir áudio</button><p>Áudio ainda não disponível. O pesquisador poderá vinculá-lo a esta obra posteriormente.</p>')+'</aside></div>'+
     '<div class="visitor-questions"><span class="museum-kicker">Primeiro olhar · Avaliação visual</span>'+
     '<h2>O que esta obra despertou em você?</h2><p>Observe a imagem com atenção e selecione as alternativas que melhor descrevem sua percepção.</p>'+
     '<form id="visitor-form">'+(question?'<fieldset class="form-question"><legend>'+esc(question.title)+'</legend>'+
