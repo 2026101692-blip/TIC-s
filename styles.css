@@ -265,3 +265,17 @@ input,textarea,select{max-width:100%}
  .museum-card-label strong{font-size:1.23rem}
  .museum-catalog{padding:32px 12px 60px}
 }
+
+/* Identificação local para testes de usabilidade, sem gravação no backend. */
+.visitor-name-form{max-width:660px;margin:24px auto 18px;padding:20px 22px;background:#101c17bd;border:1px solid #cbb27d66;border-radius:14px;text-align:left}
+.visitor-name-form label,.visitor-name-inline{display:block;color:#f5e9cc;font-size:.92rem;font-weight:700;margin-bottom:9px}
+.visitor-name-form label small,.visitor-name-inline small{font-size:.74rem;font-weight:400;color:#d2cabb}
+.visitor-name-fields{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.visitor-name-fields input,#visitor-name-room{flex:1;min-width:190px;padding:12px 14px;border:1px solid #bbab8c;border-radius:9px;background:#fffdf7;color:#18281d;min-height:46px}
+.visitor-name-fields .museum-btn{min-height:46px}
+.visitor-name-form p{color:#d3cfbf;font-size:.74rem;line-height:1.5;margin:11px 0 0}
+.visitor-welcome{color:#f4e4c5;font-size:.88rem;margin:0 0 20px}
+#visitor-name-room{display:block;width:min(430px,100%);margin-bottom:22px}
+.visitor-name-inline{color:var(--ink)}
+.visitor-name-inline small{color:var(--muted)}
+@media(max-width:560px){.visitor-name-form{padding:17px}.visitor-name-fields{flex-direction:column;align-items:stretch}.visitor-name-fields input{width:100%}.visitor-name-fields .museum-btn{width:100%}}
