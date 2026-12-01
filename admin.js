@@ -379,7 +379,8 @@
       return '<tr><td><code>'+esc(s.id.slice(0,8))+'</code></td><td>'+esc(s.display_name||"Sem nome")+'</td>'+
         '<td>'+esc(new Date(s.created_at).toLocaleString("pt-BR"))+'</td>'+
         '<td>'+mine.filter(function(r){return r.phase==="before";}).length+'</td>'+
-        '<td>'+mine.filter(function(r){return r.phase==="after";}).length+'</td></tr>';
+        '<td>'+mine.filter(function(r){return r.phase==="after";}).length+'</td>' +
+        '<td><button class="museum-btn danger small" type="button" data-delete-session="'+esc(s.id)+'">Excluir</button></td></tr>';
     }).join("");
     setBody('<div class="admin-grid"><div class="admin-card"><h2>Resumo da coleta</h2>'+
       '<p><strong>'+sessions.length+'</strong> participações iniciadas</p>'+
@@ -392,7 +393,17 @@
       '<div class="admin-card"><h2>Distribuição por alternativa</h2>'+
       (breakdown?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Etapa</th><th>Pergunta</th><th>Alternativas marcadas</th></tr></thead><tbody>'+breakdown+'</tbody></table></div>':'<p class="admin-empty">Nenhuma resposta para analisar.</p>')+'</div>'+
       '<div class="admin-card full-span"><h2>Participantes e etapas concluídas</h2>'+
-      (participantRows?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Código</th><th>Nome</th><th>Início</th><th>Antes</th><th>Depois</th></tr></thead><tbody>'+participantRows+'</tbody></table></div>':'<p class="admin-empty">Nenhum participante ainda.</p>')+'</div></div>');
+      (participantRows?'<div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Código</th><th>Nome</th><th>Início</th><th>Antes</th><th>Depois</th><th>Exclusão</th></tr></thead><tbody>'+participantRows+'</tbody></table></div>':'<p class="admin-empty">Nenhum participante ainda.</p>')+'</div></div>');
+    root.querySelectorAll("[data-delete-session]").forEach(function(button){
+      button.addEventListener("click",async function(){
+        var sessionId=button.dataset.deleteSession;
+        if(!window.confirm("Excluir definitivamente esta participação e todas as respostas vinculadas?"))return;
+        button.disabled=true;
+        var removed=await db.from("participant_sessions").delete().eq("id",sessionId);
+        if(removed.error){button.disabled=false;showNotice("Falha ao excluir: "+msg(removed.error),true);return;}
+        await renderResults();showNotice("Participação excluída do banco de dados.");
+      });
+    });
     root.querySelector("#export-json").addEventListener("click",function(){
       exportFile(JSON.stringify({exhibition:e,sessions:sessions,responses:responses},null,2),
       "tics-pesquisa-"+e.slug+".json","application/json;charset=utf-8");
