@@ -18,6 +18,8 @@ jobs:
           node --check admin.js
           node --check gallery.js
           node --check gallery-admin.js
+          node --check oficina.js
+          node --check apresentador.js
           node --check backend.js
           node --check config.js
           node --check public-config.js
@@ -28,4 +30,6 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.65.1
           npx playwright install --with-deps chromium
       - name: Testar navegação em Chromium (desktop e celular)
-        run: node tests/smoke.mjs
+        run: |
+          node tests/smoke.mjs
+          node tests/workshop-smoke.mjs

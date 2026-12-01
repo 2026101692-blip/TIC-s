@@ -1,0 +1,57 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const participant=fs.readFileSync("oficina.js","utf8");
+const presenter=fs.readFileSync("apresentador.js","utf8");
+const migration=fs.readFileSync("supabase/migrations/20261201160000_oficina_tres_escutas.sql","utf8");
+test("Oficina segue audio -> questionário -> escolha nas três rodadas",()=>{
+ assert.match(participant,/stageOrder=\["colega","chatgpt","museologica"\]/);
+ assert.match(participant,/renderAudio\(\)/);
+ assert.match(participant,/renderSurvey\(\)/);
+ assert.match(participant,/renderChoices\(\)/);
+ assert.match(participant,/s\.index\+\+;renderAudio\(\)/);
+ assert.match(participant,/renderFinished\(\)/);
+ assert.match(participant,/addEventListener\("ended"/);
+ assert.match(participant,/const answers=s\.questions\.map/);
+ assert.match(participant,/from\("workshop_answers"\)\.insert/);
+ assert.match(participant,/from\("workshop_guesses"\)\.insert/);
+ assert.match(participant,/sessionStorage/);
+ assert.match(participant,/workshop-consent/);
+ assert.doesNotMatch(participant,/<audio[^>]*autoplay/);
+});
+test("Escolha de imagem ocorre só depois de questionário salvo",()=>{
+ const save=participant.indexOf("async function saveSurvey(");
+ const choice=participant.indexOf("function renderChoices(");
+ assert.ok(save>0&&choice>save);
+ assert.match(participant,/s\.answers\.set\(stage\(\)\.stage,payload\)/);
+ assert.match(participant,/s\.step="choice";renderChoices\(\)/);
+ assert.match(participant,/imageUrl\(w\)/);
+});
+test("Painel protegido compara três métodos e exporta dados",()=>{
+ assert.match(presenter,/signInWithPassword/);
+ assert.match(presenter,/from\("admins"\)/);
+ assert.match(presenter,/ensure_museum_admin/);
+ assert.match(presenter,/correct_artwork_id/);
+ assert.match(presenter,/from\("workshop_stages"\)\.update/);
+ assert.match(presenter,/workshop-audio/);
+ assert.match(presenter,/Questionário de percepção/);
+ assert.match(presenter,/Exportar respostas em CSV/);
+ assert.match(presenter,/Porcentagem|identificação correta/);
+});
+test("Banco tem gabarito restrito, isolamento de respostas e bloqueio de reordenação",()=>{
+ ["workshop_settings","workshop_stages","workshop_questions","workshop_sessions","workshop_answers","workshop_guesses"].forEach(name=>
+   assert.match(migration,new RegExp("alter table public\\."+name+" enable row level security")));
+ assert.match(migration,/workshop_settings_admin/);
+ assert.match(migration,/workshop_answers_owner_read/);
+ assert.match(migration,/workshop_guesses_admin_read/);
+ assert.match(migration,/workshop_validate_answers/);
+ assert.match(migration,/guard_workshop_setup/);
+ assert.match(migration,/not active or audio_path is not null/);
+});
+test("Páginas integradas à navegação sem remover museu livre",()=>{
+ assert.match(fs.readFileSync("index.html","utf8"),/href="oficina\.html"/);
+ assert.match(fs.readFileSync("oficina.html","utf8"),/src="oficina\.js"/);
+ assert.match(fs.readFileSync("apresentador.html","utf8"),/src="apresentador\.js"/);
+ assert.match(fs.readFileSync("backend.js","utf8"),/admin\|apresentador/);
+ assert.match(fs.readFileSync("gallery.js","utf8"),/Participar da oficina/);
+});
