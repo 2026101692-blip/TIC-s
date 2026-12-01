@@ -31,6 +31,8 @@ jobs:
         run: |
           node --check app.js
           node --check admin.js
+          node --check gallery.js
+          node --check gallery-admin.js
           node --check backend.js
           node --check demo.js
           node --check research-analysis.js
@@ -38,7 +40,7 @@ jobs:
       - name: Preparar pasta pública
         run: |
           mkdir -p site/assets
-          cp index.html pesquisa.html admin.html demo.html styles.css app.js admin.js demo.js backend.js public-config.js research-analysis.js config.js gallery.js artworks-catalog.js site/
+          cp index.html pesquisa.html admin.html demo.html styles.css app.js admin.js demo.js backend.js public-config.js research-analysis.js config.js gallery.js gallery-admin.js artworks-catalog.js site/
           cp assets/if-simbolo.svg site/assets/
           cp -R assets/obras site/assets/
           printf '' > site/.nojekyll
