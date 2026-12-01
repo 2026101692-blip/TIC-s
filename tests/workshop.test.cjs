@@ -55,3 +55,14 @@ test("Páginas integradas à navegação sem remover museu livre",()=>{
  assert.match(fs.readFileSync("backend.js","utf8"),/admin\|apresentador/);
  assert.match(fs.readFileSync("gallery.js","utf8"),/Participar da oficina/);
 });
+
+test("Anonimato: não coleta nome e exporta respostas sem nome ou horário individual",()=>{
+ assert.equal(participant.includes("workshop-name"),false);
+ assert.equal(participant.includes("display_name"),false);
+ assert.equal(participant.includes("s.name"),false);
+ assert.ok(participant.includes('consent_version:"oficina-v2-anonima"'));
+ assert.equal(presenter.includes("sess.display_name"),false);
+ assert.ok(presenter.includes("anonymousLabel(sess.id)"));
+ assert.equal(presenter.includes('["participante","data_hora"'),false);
+ assert.match(fs.readFileSync("supabase/migrations/20261201183000_oficina_respostas_anonimas.sql","utf8"),/drop column if exists display_name/i);
+});

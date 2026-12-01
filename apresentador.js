@@ -76,6 +76,7 @@
         questions:questions.sort((a,b)=>a.position-b.position),artworks:artworks.sort((a,b)=>a.position-b.position),
         sessions:sessions.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))),
         answers,guesses};
+      data.participantNumbers=new Map(data.sessions.slice().sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id))).map((session,i)=>[session.id,i+1]));
       render();
     }catch(error){root.innerHTML='<div class="admin-card">'+eText("Não foi possível carregar: "+err(error))+
       '<button type="button" id="reload" class="museum-btn">Tentar novamente</button></div>';
@@ -137,6 +138,7 @@
         (data.stages.every(x=>x.active)?"Oficina já liberada":"Liberar três rodadas para participantes")+'</button>':'')+
       '<p class="field-help">Libere a oficina somente quando os três áudios, o questionário e a obra correta estiverem definidos. A primeira participação fixa essa configuração.</p></section>';
   }
+  function anonymousLabel(sessionId){return "Participante "+(data.participantNumbers.get(sessionId)||"?");}
   function summaryHtml(){
     const sums=counts(),correct=data.settings.correct_artwork_id;
     const lookup=new Map(data.artworks.map(w=>[w.id,w]));
@@ -165,7 +167,7 @@
       '<div class="museum-actions"><button type="button" id="presenter-csv" class="museum-btn secondary">Exportar respostas em CSV</button></div>'+
       '<h3>Participações individuais</h3><div class="presenter-table-wrap"><table class="presenter-table"><thead><tr><th>Participante</th>'+
       data.stages.map(st=>'<th>'+esc(st.label)+'</th>').join("")+'</tr></thead><tbody>'+
-      data.sessions.map(sess=>'<tr><th>'+esc(sess.display_name)+'</th>'+
+      data.sessions.map(sess=>'<tr><th>'+esc(anonymousLabel(sess.id))+'</th>'+
         order.map(step=>{
           const guess=data.guesses.find(g=>g.session_id===sess.id&&g.stage===step);
           const answer=data.answers.find(a=>a.session_id===sess.id&&a.stage===step);
@@ -187,12 +189,12 @@
     });
   }
   function csvExport(){
-    const lookup=new Map(data.artworks.map(w=>[w.id,w.title])),line=[["participante","data_hora","etapa","questionario","escolha","acertou","modo_escuta"]];
+    const lookup=new Map(data.artworks.map(w=>[w.id,w.title])),line=[["participante_anonimo","etapa","questionario","escolha","acertou","modo_escuta"]];
     data.sessions.forEach(sess=>order.forEach(step=>{
       const a=data.answers.find(x=>x.session_id===sess.id&&x.stage===step);
       const g=data.guesses.find(x=>x.session_id===sess.id&&x.stage===step);
       if(!a&&!g)return;
-      line.push([sess.display_name,sess.created_at,step,
+      line.push([anonymousLabel(sess.id),step,
         (a?.answers||[]).map(q=>q.prompt+": "+q.selections.join("|")).join(" / "),
         g?lookup.get(g.artwork_id)||g.artwork_id:"",
         g&&data.settings.correct_artwork_id?(g.artwork_id===data.settings.correct_artwork_id?"sim":"não"):"",
