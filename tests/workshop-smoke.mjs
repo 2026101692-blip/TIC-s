@@ -30,7 +30,7 @@ window.supabase={createClient:function(){
       {id:"obra-1",title:"Primeira obra",artist:"Artista 1",position:1,active:true,image_url:"https://example.com/a.jpg",image_path:null},
       {id:"obra-2",title:"Segunda obra",artist:"Artista 2",position:2,active:true,image_url:"https://example.com/b.jpg",image_path:null}
     ],
-    workshop_sessions:[],workshop_answers:[],workshop_guesses:[]
+    workshop_sessions:location.pathname.endsWith("/apresentador.html")?[{id:"session-id",owner_id:null,created_at:"2026-12-01T10:00:00Z"}]:[],workshop_answers:[],workshop_guesses:[]
   };
   function query(table){
     let filters=[],newRows=null,patch=null;
