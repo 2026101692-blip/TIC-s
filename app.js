@@ -212,7 +212,10 @@
       '" loading="eager">' : '<div class="art-placeholder" role="img" aria-label="Imagem indisponível">Obra indisponível</div>') +
       '</div><p class="wall-plaque">' + esc(art.title) + '</p></div>' +
       '<section class="gallery-info-card" aria-label="Atividade da sala"><div class="card-molding"></div>' +
-      '<div class="gallery-info-content">' + inner + '</div></section></div></section>';
+      '<div class="gallery-info-content">' + inner +
+      '<div class="museum-actions"><button class="museum-btn secondary small" type="button" id="withdraw">Retirar participação e excluir minhas respostas</button></div>' +
+      '</div></section></div></section>';
+    root.querySelector("#withdraw").addEventListener("click",withdrawSession);
   }
   function renderRoom() {
     if (state.phase === "audio") {renderAudio();return;}
@@ -335,6 +338,22 @@
       transitionTo(renderRoom);
     });
   }
+  async function withdrawSession() {
+    if (!state.sessionId || state.busy) return;
+    if (!window.confirm("Deseja retirar sua participação? Seu registro e todas as respostas desta visita serão excluídos do banco. Esta ação não pode ser desfeita.")) return;
+    state.busy = true;
+    try {
+      var deleted = await db.from("participant_sessions").delete().eq("id",state.sessionId);
+      if (deleted.error) throw deleted.error;
+      window.sessionStorage.removeItem(savedSessionKey);
+      state.sessionId = "";state.exhibition=null;state.artworks=[];state.questions=[];
+      state.audio=null;state.phase="before";state.index=0;
+      renderWelcome();
+    } catch(error) {
+      window.alert("Não foi possível excluir sua participação: "+formatError(error)+". Use o canal de contato informado no consentimento.");
+    } finally {state.busy=false;}
+  }
+
   function renderFinished() {
     root.innerHTML='<section class="completion-panel"><div class="completion-card">' +
       '<span class="museum-kicker">Fim da visita · Experiência concluída</span><div class="hero-motif" aria-hidden="true">✧ ─ ✧</div>' +
@@ -342,8 +361,10 @@
       '<p>Suas respostas antes e depois da audiodescrição foram registradas para a pesquisa. Cada percepção contribui para compreender novas formas de encontrar significado na arte.</p>' +
       '<p>Seu nome, se informado, está associado às respostas apenas para fins da pesquisa, conforme o aviso de participação.</p>' +
       '<span class="completion-code">Código da participação: '+esc(state.sessionId)+'</span>' +
-      '<div class="museum-actions"><button class="museum-btn secondary" type="button" id="exit-museum">Voltar à entrada do museu</button></div>' +
+      '<div class="museum-actions"><button class="museum-btn secondary" type="button" id="exit-museum">Voltar à entrada do museu</button>' +
+      '<button class="museum-btn danger" type="button" id="withdraw">Excluir minha participação</button></div>' +
       '</div></section>';
+    root.querySelector("#withdraw").addEventListener("click",withdrawSession);
     root.querySelector("#exit-museum").addEventListener("click",function(){
       state.sessionId="";state.exhibition=null;state.artworks=[];state.questions=[];state.phase="before";
       window.sessionStorage.removeItem(savedSessionKey);renderWelcome();
