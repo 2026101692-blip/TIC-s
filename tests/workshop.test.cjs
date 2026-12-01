@@ -57,10 +57,12 @@ test("Páginas integradas à navegação sem remover museu livre",()=>{
 });
 
 test("Anonimato: não coleta nome e exporta respostas sem nome ou horário individual",()=>{
- assert.doesNotMatch(participant,/workshop-name|display_name|s\\.name/);
- assert.match(participant,/consent_version:"oficina-v2-anonima"/);
- assert.doesNotMatch(presenter,/sess\\.display_name/);
- assert.match(presenter,/anonymousLabel\\(sess\\.id\\)/);
- assert.doesNotMatch(presenter,/\["participante","data_hora"/);
+ assert.equal(participant.includes("workshop-name"),false);
+ assert.equal(participant.includes("display_name"),false);
+ assert.equal(participant.includes("s.name"),false);
+ assert.ok(participant.includes('consent_version:"oficina-v2-anonima"'));
+ assert.equal(presenter.includes("sess.display_name"),false);
+ assert.ok(presenter.includes("anonymousLabel(sess.id)"));
+ assert.equal(presenter.includes('["participante","data_hora"'),false);
  assert.match(fs.readFileSync("supabase/migrations/20261201183000_oficina_respostas_anonimas.sql","utf8"),/drop column if exists display_name/i);
 });
