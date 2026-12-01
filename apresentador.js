@@ -88,16 +88,18 @@
       const aa=a.filter(x=>x.stage===stage.stage);
       const gg=g.filter(x=>x.stage===stage.stage);
       const hits=correct?gg.filter(x=>x.artwork_id===correct).length:0;
-      const votes=new Map(),options=new Map();
+      const votes=new Map(),options=new Map(),questionTotals=new Map();
       gg.forEach(x=>votes.set(x.artwork_id,(votes.get(x.artwork_id)||0)+1));
-      aa.forEach(x=>(Array.isArray(x.answers)?x.answers:[]).forEach(answer=>
+      aa.forEach(x=>(Array.isArray(x.answers)?x.answers:[]).forEach(answer=>{
+        const id=String(answer.question_id);
+        questionTotals.set(id,(questionTotals.get(id)||0)+1);
         (answer.selections||[]).forEach(code=>{
           const key=String(answer.question_id)+"::"+code;
           options.set(key,(options.get(key)||0)+1);
-        })
-      ));
+        });
+      }));
       return {stage:stage.stage,label:stage.label,answers:aa.length,guesses:gg.length,hits,
-        rate:gg.length&&correct?Math.round(hits/gg.length*100):null,votes,options,live:aa.filter(x=>x.media_mode==="live").length,audio:aa.filter(x=>x.media_mode==="audio").length,transcript:aa.filter(x=>x.media_mode==="transcript").length};
+        rate:gg.length&&correct?Math.round(hits/gg.length*100):null,votes,options,questionTotals,live:aa.filter(x=>x.media_mode==="live").length,audio:aa.filter(x=>x.media_mode==="audio").length,transcript:aa.filter(x=>x.media_mode==="transcript").length};
     });
   }
   function statusText(){return data.stages.every(x=>x.active)?"Publicada":"Em preparação";}
@@ -107,7 +109,7 @@
     const locked=data.sessions.length>0,settings=data.settings,targetLocked=locked&&Boolean(settings.correct_artwork_id);
     const options=data.artworks.filter(w=>w.active||w.id===settings.correct_artwork_id).map(w=>
       '<option value="'+esc(w.id)+'" '+(w.id===settings.correct_artwork_id?'selected':'')+'>'+esc(w.title)+' — '+esc(w.artist||"")+'</option>').join("");
-    const q=data.questions.find(x=>x.active),opts=q?(q.options||[]).map(o=>(o.exclusive?"!":"")+o.code+"|"+o.text).join("\n"):"";
+    const activeQuestions=data.questions.filter(x=>x.active);
     return '<section class="admin-card presenter-setup"><h2>Preparação da oficina</h2>'+
       '<p>As três rodadas usam o mesmo questionário e o mesmo conjunto de obras para que as respostas sejam comparáveis. Os áudios são opcionais: a descrição pode ser feita presencialmente. O gabarito só é visível nesta página e pode ser informado depois, se ainda não estiver definido.</p>'+
       (locked?'<div class="museum-note">Já existem participantes registrados. O questionário e as descrições estão preservados. Se o gabarito ainda não foi definido, você pode cadastrá-lo uma única vez.</div>':'')+
@@ -125,13 +127,12 @@
           '<button class="museum-btn small" type="submit">Salvar esta audiodescrição</button>':
           '<p class="field-help">Transcrição preservada após a primeira participação.</p>')+'</form>'
       ).join("")+'</div>'+
-      '<h3>Questionário de percepção</h3>'+
-      (q?'<form id="workshop-question-form" class="admin-form">'+
-        '<div class="field"><label for="question-prompt">Enunciado</label><textarea id="question-prompt" maxlength="1000" required '+(locked?'disabled':'')+'>'+esc(q.prompt)+'</textarea></div>'+
-        '<div class="field"><label for="question-options">Alternativas: uma por linha, código|texto. !H indica opção exclusiva</label>'+
-        '<textarea id="question-options" rows="9" '+(locked?'disabled':'')+' required>'+esc(opts)+'</textarea></div>'+
-        '<label class="workshop-consent"><input id="question-multiple" type="checkbox" '+(q.multiple?'checked':'')+' '+(locked?'disabled':'')+'> Permitir múltiplas respostas</label>'+
-        (!locked?'<button class="museum-btn small" type="submit">Salvar questionário</button>':'')+'</form>':'<p>Não há pergunta ativa. Cadastre-a no banco para publicar.</p>')+
+      '<h3>Questionário de percepção ('+activeQuestions.length+' questões)</h3>'+
+      '<p class="field-help">As respostas anteriores são preservadas na versão que cada participante recebeu.</p>'+
+      activeQuestions.map((q,i)=>'<form data-question-form="'+esc(q.id)+'" class="admin-form">'+
+        '<div class="field"><label>Questão '+(i+1)+'</label><textarea name="prompt" maxlength="1000" required '+(locked?'disabled':'')+'>'+esc(q.prompt)+'</textarea></div>'+
+        '<div class="field"><label>Alternativas: código|texto</label><textarea name="options" rows="6" required '+(locked?'disabled':'')+'>'+esc((q.options||[]).map(o=>(o.exclusive?"!":"")+o.code+"|"+o.text).join("\n"))+'</textarea></div>'+
+        (!locked?'<button class="museum-btn small" type="submit">Salvar questão</button>':'')+'</form>').join("")+
       '<div class="admin-divider"></div><h3>Liberação</h3>'+
       '<p>'+dataBadge(data.stages.every(x=>x.active),"Oficina publicada","Oficina não publicada")+'</p>'+
       (!locked?'<button type="button" id="workshop-publish" class="museum-btn" '+(!configured()?'disabled':'')+'>'+
@@ -158,11 +159,11 @@
           '<div class="presenter-bar-row"><span>'+esc(lookup.get(id)?.title||id)+'</span><strong>'+n+'</strong>'+
           '<div class="presenter-track"><i style="width:'+Math.round(n/item.guesses*100)+'%"></i></div></div>').join(""):'<p>Nenhuma escolha registrada.</p>')+
         '<h4>Alternativas de percepção</h4>'+
-        data.questions.filter(q=>q.active).map(q=>'<div class="presenter-question-stats"><p>'+esc(q.prompt)+'</p>'+
+        data.questions.filter(q=>q.active||item.questionTotals.has(String(q.id))).map(q=>'<div class="presenter-question-stats"><p>'+esc(q.prompt)+(q.active?'':' (versão anterior)')+' · '+(item.questionTotals.get(String(q.id))||0)+' respostas</p>'+
           (q.options||[]).map(o=>{
             const n=item.options.get(String(q.id)+"::"+o.code)||0;
             return '<div class="presenter-bar-row"><span>'+esc(o.code)+' — '+esc(o.text)+'</span><strong>'+n+'</strong>'+
-              '<div class="presenter-track"><i style="width:'+(item.answers?Math.round(n/item.answers*100):0)+'%"></i></div></div>';
+              '<div class="presenter-track"><i style="width:'+(item.questionTotals.get(String(q.id))?Math.round(n/item.questionTotals.get(String(q.id))*100):0)+'%"></i></div></div>';
           }).join("")+'</div>').join("")+'</article>'
       ).join("")+'</div>'+
       '<div class="museum-actions"><button type="button" id="presenter-csv" class="museum-btn secondary">Exportar respostas em CSV</button></div>'+
@@ -172,7 +173,7 @@
         order.map(step=>{
           const guess=data.guesses.find(g=>g.session_id===sess.id&&g.stage===step);
           const answer=data.answers.find(a=>a.session_id===sess.id&&a.stage===step);
-          const codes=answer?(answer.answers||[]).map(q=>(q.selections||[]).join(", ")).join(" | "):"";
+          const codes=answer?(answer.answers||[]).map((q,i)=>"Q"+(i+1)+": "+(q.selections||[]).join(", ")).join(" | "):"";
           return '<td>'+(guess?esc(lookup.get(guess.artwork_id)?.title||guess.artwork_id)+
             (correct?'<small class="presenter-choice-status">'+(guess.artwork_id===correct?"Acertou":"Não acertou")+'</small>':'')+
             '<small>Percepção: '+esc(codes)+'</small>':answer?'Percepção registrada · aguardando escolha':'Pendente')+'</td>';
@@ -244,16 +245,15 @@
         if(payload.audio_path&&current.audio_path)await db.storage.from("workshop-audio").remove([current.audio_path]);
       });
     }));
-    root.querySelector("#workshop-question-form")?.addEventListener("submit",async ev=>{
+    root.querySelectorAll("[data-question-form]").forEach(form=>form.addEventListener("submit",async ev=>{
       ev.preventDefault();await action(async()=>{
-        const q=data.questions.find(x=>x.active);
-        const payload={prompt:root.querySelector("#question-prompt").value.trim(),
-          options:parseOptions(root.querySelector("#question-options").value),
-          multiple:root.querySelector("#question-multiple").checked};
-        const r=await db.from("workshop_questions").update(payload).eq("id",q.id);
+        const payload={prompt:form.querySelector('[name="prompt"]').value.trim(),
+          options:parseOptions(form.querySelector('[name="options"]').value).map(o=>({code:o.code,text:o.text})),
+          multiple:true};
+        const r=await db.from("workshop_questions").update(payload).eq("id",form.dataset.questionForm);
         if(r.error)throw r.error;
       });
-    });
+    }));
     root.querySelector("#workshop-publish")?.addEventListener("click",async()=>{
       if(!configured())return;
       await action(async()=>{

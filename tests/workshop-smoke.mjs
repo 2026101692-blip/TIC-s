@@ -25,7 +25,7 @@ window.supabase={createClient:function(){
       {stage:"chatgpt",label:"Audiodescrição com ChatGPT",audio_path:location.search.includes("presencial")?null:"b.mp3",transcript:"Transcrição B",position:2,active:true},
       {stage:"museologica",label:"Audiodescrição museológica",audio_path:location.search.includes("presencial")?null:"c.mp3",transcript:"Transcrição C",position:3,active:true}
     ],
-    workshop_questions:[{id:"q1",prompt:"O que conseguiu imaginar?",position:1,multiple:true,active:true,options:[{code:"A",text:"Cena principal"},{code:"H",text:"Nada",exclusive:true}]}],
+    workshop_questions:[{id:"q1",prompt:"O que conseguiu imaginar?",position:1,multiple:true,active:true,options:[{code:"A",text:"Cena principal"},{code:"H",text:"Nada"}]},{id:"q2",prompt:"O que chamou atenção?",position:2,multiple:true,active:true,options:[{code:"A",text:"Detalhe"},{code:"B",text:"Cores"}]}],
     gallery_artworks:[
       {id:"obra-1",title:"Primeira obra",artist:"Artista 1",position:1,active:true,image_url:"https://example.com/a.jpg",image_path:null},
       {id:"obra-2",title:"Segunda obra",artist:"Artista 2",position:2,active:true,image_url:"https://example.com/b.jpg",image_path:null}
@@ -72,6 +72,7 @@ window.supabase={createClient:function(){
       if(name==="workshop_resume_guest"){
         const match=data.workshop_sessions.find(s=>s.id===args.p_session_id);
         return Promise.resolve({data:match?{
+          questions:data.workshop_questions,
           answers:data.workshop_answers.filter(a=>a.session_id===match.id).map(a=>a.stage),
           guesses:data.workshop_guesses.filter(g=>g.session_id===match.id).map(g=>g.stage)
         }:null,error:null});
@@ -114,21 +115,19 @@ try{
     await page.locator("#workshop-start button[type=submit]").click();
     for(let i=0;i<3;i++){
       await page.locator("#workshop-live").waitFor();
-      assert.equal(await page.locator("#after-listen").isDisabled(),true);
-      if(live){
-        assert.equal(await page.locator("#workshop-player").count(),0);
-        await page.locator("#workshop-live").click();
-      }else{
-        await page.locator("#workshop-player").waitFor();
-        await page.locator("#workshop-player").evaluate(el=>el.dispatchEvent(new Event("ended")));
-      }
-      await page.locator("#after-listen").click();
+      assert.equal(await page.locator("#workshop-player").count(),0);
+      assert.ok((await page.locator("#app").textContent()).includes(["Primeira escuta","Segunda escuta","Terceira escuta"][i]));
+      assert.doesNotMatch(await page.locator("#app").textContent(),/ChatGPT|museológica|Áudio gravado/i);
+      await page.locator("#workshop-live").click();
       await page.locator("#workshop-survey").waitFor();
       assert.equal(await page.locator(".workshop-art-option").count(),0);
       await page.locator('input[name="q-q1"]').first().check();
+      await page.locator('input[name="q-q1"]').last().check();
+      await page.locator('input[name="q-q2"]').first().check();
       await page.locator("#workshop-survey button[type=submit]").click();
       await page.locator("#workshop-choice").waitFor();
       assert.equal(await page.locator(".workshop-art-option").count(),2);
+      assert.doesNotMatch(await page.locator(".workshop-choice-grid").textContent(),/Primeira obra|Segunda obra|Artista/);
       await page.locator('input[name="guessed-artwork"]').first().check();
       await page.locator("#workshop-choice button[type=submit]").click();
     }
@@ -139,7 +138,7 @@ try{
     assert.equal(writes.find(x=>x.table==="workshop_sessions").rows[0].display_name,undefined);
     assert.deepEqual(writes.filter(x=>x.table==="workshop_answers").map(x=>x.rows[0].stage),["colega","chatgpt","museologica"]);
     assert.deepEqual(writes.filter(x=>x.table==="workshop_guesses").map(x=>x.rows[0].stage),["colega","chatgpt","museologica"]);
-    assert.deepEqual(writes.filter(x=>x.table==="workshop_answers").map(x=>x.rows[0].media_mode),Array(3).fill(live?"live":"audio"));
+    assert.deepEqual(writes.filter(x=>x.table==="workshop_answers").map(x=>x.rows[0].media_mode),Array(3).fill("live"));
     await page.goto(host+"apresentador.html",{waitUntil:"domcontentloaded"});
     await page.locator(".presenter-setup").waitFor();
     assert.equal(await page.locator(".presenter-media-item").count(),3);

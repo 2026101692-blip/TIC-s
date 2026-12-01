@@ -4,11 +4,7 @@
   if(!root||!api)return;
   const db=api.client,esc=api.escape,store="tics-workshop-guest-v1";
   const stageOrder=["colega","chatgpt","museologica"];
-  const explanations={
-    colega:"Audiodescrição elaborada por um colega.",
-    chatgpt:"Audiodescrição produzida com ChatGPT a partir da proposta de um colega.",
-    museologica:"Audiodescrição museológica elaborada por um colega."
-  };
+  const roundLabels=["Primeira escuta","Segunda escuta","Terceira escuta"];
   const s={rounds:[],questions:[],artworks:[],sessionId:null,answers:new Map(),guesses:new Map(),
     index:0,step:"audio",mediaMode:null,loading:false};
   const btn=(id,text)=>'<button class="museum-btn" type="button" id="'+id+'">'+text+'</button>';
@@ -22,8 +18,7 @@
   function stage(){return s.rounds[s.index];}
   function imageUrl(w){return w.image_path?db.storage.from("gallery-images").getPublicUrl(w.image_path).data.publicUrl:w.image_url;}
   function stageHeader(){
-    const current=stage();
-    return '<div class="workshop-progress"><span>Etapa '+(s.index+1)+' de 3</span><span>'+esc(current.label)+'</span></div>'+
+    return '<div class="workshop-progress"><span>Etapa '+(s.index+1)+' de 3</span><span>'+roundLabels[s.index]+'</span></div>'+
       '<div class="workshop-progress-bar" role="progressbar" aria-label="Rodadas da oficina" aria-valuenow="'+s.index+'" aria-valuemin="0" aria-valuemax="3"><i style="width:'+(s.index/3*100)+'%"></i></div>';
   }
   function layout(title,subtitle,body){
@@ -37,9 +32,9 @@
     busy("Preparando a oficina…");
     try{
       const results=await Promise.all([
-        db.from("workshop_stages").select("stage,position,label,audio_path,transcript,active").eq("active",true).order("position"),
+        db.from("workshop_stages").select("stage,position,active").eq("active",true).order("position"),
         db.from("workshop_questions").select("id,prompt,options,multiple,position").eq("active",true).order("position"),
-        db.from("gallery_artworks").select("id,title,artist,year_label,image_url,image_path,position").eq("active",true).order("position")
+        db.from("gallery_artworks").select("id,image_url,image_path,position").eq("active",true).order("position")
       ]);
       const bad=results.find(x=>x.error);if(bad)throw bad.error;
       s.rounds=results[0].data||[];s.questions=results[1].data||[];s.artworks=results[2].data||[];
@@ -59,10 +54,10 @@
   }
   function renderIntake(){
     s.sessionId=null;
-    layout("Escute. Imagine. Escolha.","Três modos de descrever uma obra — três oportunidades de registrar sua percepção.",
-      '<ol class="workshop-roadmap"><li>Escute a audiodescrição do colega.</li><li>Responda à percepção e escolha a obra imaginada.</li>'+
-      '<li>Repita com a versão do ChatGPT e depois com a versão museológica.</li></ol>'+
-      '<p class="workshop-info">Você pode ouvir a descrição presencialmente ou usar o áudio disponível no site. As imagens só serão mostradas depois de cada questionário. Você não saberá se acertou até o encerramento conduzido pelo apresentador.</p>'+
+    layout("Escute. Imagine. Escolha.","",
+      '<ol class="workshop-roadmap"><li>Ouça a descrição que será feita.</li>'+
+      '<li>Responda às '+s.questions.length+' questões. Não há certo nem errado; pode marcar qualquer número de alternativas.</li>'+
+      '<li>Assim que responder, escolha aquela imagem que condiz melhor com o que você imaginou.</li></ol>'+
       '<form id="workshop-start" class="workshop-form">'+
       '<p class="workshop-info">Participação sem nome ou e-mail. Um identificador técnico anônimo é usado somente para reunir suas três respostas nesta oficina.</p>'+
       '<label class="workshop-consent"><input type="checkbox" id="workshop-consent" required> Concordo com o registro das minhas respostas de percepção e escolhas de obras, sem identificação nominal, para análise da oficina.</label>'+
@@ -80,6 +75,9 @@
       if(created.error)throw created.error;
       if(!created.data)throw Error("Não foi possível iniciar a participação anônima.");
       s.sessionId=created.data;s.index=0;s.step="audio";
+      const snapshot=await db.rpc("workshop_resume_guest",{p_session_id:s.sessionId});
+      if(snapshot.error)throw snapshot.error;
+      if(Array.isArray(snapshot.data?.questions)&&snapshot.data.questions.length)s.questions=snapshot.data.questions;
       s.answers=new Map();s.guesses=new Map();
       window.sessionStorage.setItem(store,s.sessionId);
       renderAudio();
@@ -90,6 +88,7 @@
       const result=await db.rpc("workshop_resume_guest",{p_session_id:id});
       if(result.error||!result.data){window.sessionStorage.removeItem(store);return false;}
       s.sessionId=id;
+      if(Array.isArray(result.data.questions)&&result.data.questions.length)s.questions=result.data.questions;
       s.answers=new Map((result.data.answers||[]).map(stage=>[stage,{stage}]));
       s.guesses=new Map((result.data.guesses||[]).map(stage=>[stage,{stage}]));
       for(let i=0;i<3;i++){
@@ -102,25 +101,11 @@
   }
   function renderAudio(){
     s.step="audio";s.mediaMode=null;
-    const now=stage();
-    const url=now.audio_path?db.storage.from("workshop-audio").getPublicUrl(now.audio_path).data.publicUrl:null;
-    layout("Primeiro, escute a descrição.","Neste momento, a imagem permanece oculta. Concentre-se naquilo que consegue imaginar.",
-      '<div class="workshop-media"><span class="museum-kicker">'+esc(now.label)+'</span>'+
-      '<p>'+esc(explanations[now.stage])+'</p>'+
-      (url?'<audio id="workshop-player" controls preload="none" aria-label="'+esc(now.label)+'" src="'+esc(url)+'">Seu navegador não suporta áudio.</audio>':'<p class="workshop-info">Esta etapa pode ser realizada ao vivo. Aguarde o colega ou apresentador concluir a audiodescrição.</p>')+
-      (now.transcript?'<details id="workshop-transcript"><summary>Alternativa acessível: ler a transcrição</summary><p>'+esc(now.transcript)+'</p></details>':'')+
-      '<p class="field-help" id="workshop-media-help">Após ouvir a descrição presencialmente, confirme abaixo. Se houver áudio gravado, você também pode ouvi-lo até o fim.</p>'+
-      '<div class="museum-actions"><button type="button" id="workshop-live" class="museum-btn secondary">Já ouvi a audiodescrição presencialmente</button></div></div>'+
-      '<div class="museum-actions"><button type="button" id="after-listen" class="museum-btn" disabled>Responder ao questionário →</button></div>');
-    const next=root.querySelector("#after-listen");
-    const unlock=mode=>{s.mediaMode=mode;next.disabled=false;root.querySelector("#workshop-media-help").textContent="Escuta concluída. Pode registrar sua percepção.";};
-    root.querySelector("#workshop-live").addEventListener("click",()=>unlock("live"));
-    root.querySelector("#workshop-player")?.addEventListener("ended",()=>unlock("audio"));
-    root.querySelector("#workshop-player")?.addEventListener("error",()=>{
-      root.querySelector("#workshop-media-help").textContent="Áudio indisponível. Você pode confirmar a escuta presencial ou usar a transcrição, se disponível.";
+    layout(roundLabels[s.index],"Ouça a descrição que será feita. Quando a escuta terminar, responda ao questionário.",
+      '<div class="museum-actions"><button type="button" id="workshop-live" class="museum-btn">Já ouvi a descrição. Responder às questões →</button></div>');
+    root.querySelector("#workshop-live").addEventListener("click",()=>{
+      s.mediaMode="live";s.step="survey";renderSurvey();
     });
-    root.querySelector("#workshop-transcript")?.addEventListener("toggle",e=>{if(e.target.open)unlock("transcript");});
-    next.addEventListener("click",()=>{if(!s.mediaMode)return;s.step="survey";renderSurvey();});
   }
   function renderSurvey(){
     const markup=s.questions.map((q,i)=>{
@@ -130,9 +115,9 @@
       ).join("");
       return '<fieldset class="form-question" data-question="'+esc(q.id)+'" data-multiple="'+(q.multiple?"1":"0")+'">'+
         '<legend>'+(i+1)+'. '+esc(q.prompt)+'</legend><p class="form-question-hint">'+
-        (q.multiple?"Você pode marcar mais de uma opção.":"Marque somente uma opção.")+'</p>'+options+'</fieldset>';
+        (q.multiple?"Não há certo nem errado. Marque as alternativas que correspondem à sua percepção.":"Marque somente uma opção.")+'</p>'+options+'</fieldset>';
     }).join("");
-    layout("O que você conseguiu imaginar?","Registre sua percepção antes de descobrir quais são as obras disponíveis.",
+    layout("Questionário de percepção","Não há certo nem errado. Responda às questões antes de escolher a imagem.",
       '<form id="workshop-survey" class="workshop-form">'+markup+
       '<p id="workshop-error" class="museum-error" role="alert" hidden></p>'+
       '<div class="museum-actions"><button type="submit" class="museum-btn">Registrar percepção e escolher obra →</button></div></form>');
@@ -167,12 +152,11 @@
     }catch(error){fail(error);button.disabled=false;}finally{s.loading=false;}
   }
   function renderChoices(){
-    const cards=s.artworks.map(w=>
-      '<label class="workshop-art-option"><input type="radio" name="guessed-artwork" value="'+esc(w.id)+'">'+
-      '<span class="workshop-art-frame"><img src="'+esc(imageUrl(w)||"")+'" loading="lazy" alt="" onerror="this.hidden=true"></span>'+
-      '<span class="workshop-art-title"><strong>'+esc(w.title)+'</strong><small>'+esc(w.artist||"")+'</small></span></label>'
+    const cards=s.artworks.map((w,i)=>
+      '<label class="workshop-art-option"><input type="radio" name="guessed-artwork" aria-label="Imagem '+(i+1)+'" value="'+esc(w.id)+'">'+
+      '<span class="workshop-art-frame"><img src="'+esc(imageUrl(w)||"")+'" loading="lazy" alt="Imagem '+(i+1)+'" onerror="this.hidden=true"></span></label>'
     ).join("");
-    layout("Qual obra você acha que é?","Sua percepção já foi registrada. Agora compare as imagens e escolha apenas uma obra.",
+    layout("Escolha a imagem.","Escolha aquela imagem que condiz melhor com o que você imaginou.",
       '<form id="workshop-choice" class="workshop-form">'+
       '<div class="workshop-choice-grid" role="group" aria-label="Escolha uma das obras">'+cards+'</div>'+
       '<p id="workshop-error" class="museum-error" role="alert" hidden></p>'+
