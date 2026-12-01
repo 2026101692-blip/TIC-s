@@ -8,7 +8,7 @@ Acesse **`demo.html`** a partir da página inicial (`index.html`). O percurso mo
 
 A narração do modo de testes usa a síntese de voz do navegador (`speechSynthesis`): o participante clica em **Reproduzir audiodescrição**, pode parar a voz e também abrir a transcrição. A qualidade e a disponibilidade de vozes em português dependem do dispositivo. É uma **narração demonstrativa**, não a gravação final da pesquisa.
 
-**Sem coleta de dados:** a demonstração não inicializa Supabase, não requer login, não envia nomes ou respostas e mantém escolhas somente na memória da aba enquanto a página estiver aberta. Recarregar descarta tudo. Não use as respostas de demonstração para pesquisa acadêmica.
+**Sem coleta de dados no modo `demo.html`: a demonstração não inicializa Supabase, não requer login, não envia nomes ou respostas e mantém escolhas somente na memória da aba enquanto a página estiver aberta. Recarregar descarta tudo. Não use as respostas de demonstração para pesquisa acadêmica.
 
 **Publicação:** o workflow `.github/workflows/publicar-museu.yml` foi preparado para instalar o site no GitHub Pages a partir da branch `main`, executando testes antes da publicação. Só informe o endereço como ativo depois de confirmar uma execução bem-sucedida do workflow e a página carregada.
 
@@ -18,13 +18,25 @@ A narração do modo de testes usa a síntese de voz do navegador (`speechSynthe
 
 ## Publicação para testes com escolha livre de obras
 
-A página inicial `index.html` apresenta uma galeria museológica de **28 obras** da [pasta do Drive informada para o projeto](https://drive.google.com/drive/folders/1LuPIP5W_nYFozV0JGOLDbizyUImx1RIz). Cada visitante pode informar seu nome opcionalmente antes de entrar na exposição (ou diretamente no formulário da obra), escolhe livremente uma pintura, atravessa o corredor animado com cortinas vermelhas, visualiza a imagem preservando sua proporção e responde às perguntas abaixo. O nome é mantido apenas na memória desta aba durante a visita de usabilidade, sem persistência ou transmissão ao banco. O botão lateral de áudio fica **desabilitado** enquanto não houver uma audiodescrição cadastrada.
+A página inicial `index.html` apresenta uma galeria museológica de **28 obras** da [pasta do Drive informada para o projeto](https://drive.google.com/drive/folders/1LuPIP5W_nYFozV0JGOLDbizyUImx1RIz). Cada visitante pode informar seu nome opcionalmente antes de entrar na exposição (ou diretamente no formulário da obra), escolhe livremente uma pintura, atravessa o corredor animado com cortinas vermelhas, visualiza a imagem preservando sua proporção e responde às perguntas abaixo. O nome opcional e as respostas passam a ser gravados no Supabase após consentimento explícito; o painel restrito permite consultar quem respondeu. O botão lateral de áudio fica **desabilitado** enquanto não houver uma audiodescrição cadastrada; caso haja arquivo, o visitante pode ouvi-lo ao lado da obra.
 
 **Estado real do acervo:** as **28 imagens** agora são servidas a partir de arquivos locais versionados em `assets/obras/`, sem depender de login no Google Drive. As obras **07** e **23** foram acrescentadas em versões JPEG adequadas à web (lado maior de 1800 px); os respectivos originais de alta resolução permanecem na pasta original do Drive. Validar a reprodução das 28 obras e as autorizações de uso antes da coleta oficial.
 
-**Separação rigorosa:** `index.html` é uma visita de usabilidade sem gravação de respostas no Supabase. A aplicação da pesquisa com consentimento, anonimato técnico e armazenamento separado continua em `pesquisa.html` e requer autorização administrativa, materiais completos e testes.
+**Separação rigorosa:** `index.html` é uma galeria de usabilidade com gravação consentida das respostas no Supabase. A aplicação da pesquisa com consentimento, anonimato técnico e armazenamento separado continua em `pesquisa.html` e requer autorização administrativa, materiais completos e testes.
 
 A publicação da versão de testes em Vercel é independente da publicação Github Pages, que segue bloqueada por permissão para criação do Pages. Para sincronização GitHub → Vercel, a integração GitHub da equipe precisa ter acesso ao repositório `2026101692-blip/TIC-s`. A simples implantação manual não configura sincronização automática.
+
+## Galeria pública com registro de respostas (nova implementação)
+
+A página `index.html` passa a utilizar as tabelas `gallery_artworks`, `gallery_questions`, `gallery_visits` e `gallery_answers`. As **28 obras e perguntas originais** foram cadastradas na base com migração versionada em `supabase/migrations/20261201094000_galeria_respostas_admin.sql`. A galeria pública permite escolher livremente a obra e gravar respostas por pergunta, com nome opcional e consentimento explícito (`piloto-v1`). O registro só é criado depois de aceitar o aviso; se a conexão falhar, não há falso sucesso. As respostas persistem no banco, mesmo após atualizar a página, mas uma nova visita é iniciada após recarregar.
+
+O painel em `admin.html` possui duas novas abas, **Acervo do museu** e **Respostas do museu**. O pesquisador autorizado pode consultar perguntas de cada obra, editar alternativas, cadastrar novas pinturas, substituir imagens, subir/trocar/remover áudio e transcrições, alterar a ordem, ocultar/reativar pinturas e consultar quem respondeu e quais alternativas marcou. O relatório CSV completo com nomes só é acessível a administradores autenticados. Respostas históricas retêm o enunciado e alternativas originais; a exclusão física de imagens com respostas registradas é bloqueada. Para retirar uma imagem do percurso sem perder resultados, use **Ocultar do museu**.
+
+Os áudios da galeria ficam no bucket `gallery-audio` e são disponibilizados publicamente **somente quando o administrador associar um arquivo à pintura**. Isso é intencional para a avaliação livre da galeria e **não** representa o protocolo científico antes/depois da audiodescrição, que permanece separado em `pesquisa.html`, usando áudio privado.
+
+### Administração e privacidade
+
+**Atenção:** a infraestrutura ainda precisa de uma conta real em Supabase Authentication, vinculada à tabela protegida `public.admins`, para que o painel possa ser acessado. Não há conta administrativa pública, senha padrão ou bypass. Consulte `docs/implantacao.md` e nunca coloque credenciais no GitHub. A instituição deve definir finalidade, base legal, retenção e divulgação do aviso de privacidade antes de usar respostas com pessoas reais; o texto de consentimento da galeria é específico do piloto de usabilidade e não substitui autorização ética da coleta acadêmica formal.
 
 ## Experiência do participante
 
