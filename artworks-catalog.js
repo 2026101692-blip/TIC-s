@@ -61,7 +61,7 @@ window.TICS_ARTWORKS = [
     "title": "Mulheres (Elegância)",
     "artist": "Emiliano Di Cavalcanti",
     "year": "década de 1920",
-    "image": "https://drive.google.com/thumbnail?id=124w4zjZC0ZhZsvIVVWHtZ4f48RfTa4WG&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-08.jpg",
     "driveId": "124w4zjZC0ZhZsvIVVWHtZ4f48RfTa4WG"
   },
   {
@@ -69,7 +69,7 @@ window.TICS_ARTWORKS = [
     "title": "Duas Mulheres (óleo sobre tela)",
     "artist": "Emiliano Di Cavalcanti",
     "year": "",
-    "image": "https://drive.google.com/thumbnail?id=1E_bxbZ4dgYl91w_3DoJRTt4YGNqwYaeV&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-09.jpg",
     "driveId": "1E_bxbZ4dgYl91w_3DoJRTt4YGNqwYaeV"
   },
   {
@@ -77,7 +77,7 @@ window.TICS_ARTWORKS = [
     "title": "Les deux soeurs",
     "artist": "Pierre-Auguste Renoir",
     "year": "c. 1890–1895",
-    "image": "https://drive.google.com/thumbnail?id=1XCl5g89eyzgnfCcb4Gd7XDa2hqS0xrdj&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-10.jpg",
     "driveId": "1XCl5g89eyzgnfCcb4Gd7XDa2hqS0xrdj"
   },
   {
@@ -85,7 +85,7 @@ window.TICS_ARTWORKS = [
     "title": "Dos Mujeres (Salvadora y Herminia)",
     "artist": "Frida Kahlo",
     "year": "1928",
-    "image": "https://drive.google.com/thumbnail?id=1D_yXijRoqYIFCRQLvQOEOqro3RLNwEUG&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-11.jpg",
     "driveId": "1D_yXijRoqYIFCRQLvQOEOqro3RLNwEUG"
   },
   {
@@ -93,7 +93,7 @@ window.TICS_ARTWORKS = [
     "title": "Jeunes filles lisant",
     "artist": "Pierre-Auguste Renoir",
     "year": "1889",
-    "image": "https://drive.google.com/thumbnail?id=1feuzEyHIwX4TJ5iToPYFnEnQqOpNjK-k&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-12.jpg",
     "driveId": "1feuzEyHIwX4TJ5iToPYFnEnQqOpNjK-k"
   },
   {
@@ -101,7 +101,7 @@ window.TICS_ARTWORKS = [
     "title": "La Lecture",
     "artist": "Pierre-Auguste Renoir",
     "year": "",
-    "image": "https://drive.google.com/thumbnail?id=1L269e_kx91Eg6jAxlbnoM5m1UXk76ZPl&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-13.jpg",
     "driveId": "1L269e_kx91Eg6jAxlbnoM5m1UXk76ZPl"
   },
   {
@@ -109,7 +109,7 @@ window.TICS_ARTWORKS = [
     "title": "Duas Mulheres",
     "artist": "Ismael Nery",
     "year": "1926",
-    "image": "https://drive.google.com/thumbnail?id=1X3zn5IJwYfE7_p30AD1tnX5SjuylfVoI&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-14.jpg",
     "driveId": "1X3zn5IJwYfE7_p30AD1tnX5SjuylfVoI"
   },
   {
@@ -117,7 +117,7 @@ window.TICS_ARTWORKS = [
     "title": "As Irmãs",
     "artist": "Ismael Nery",
     "year": "1924",
-    "image": "https://drive.google.com/thumbnail?id=15Mrplrc4GYzxfBXRZhSEK3qc3q-GHBKd&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-15.jpg",
     "driveId": "15Mrplrc4GYzxfBXRZhSEK3qc3q-GHBKd"
   },
   {
@@ -125,7 +125,7 @@ window.TICS_ARTWORKS = [
     "title": "Sem título (arquivo Ismael Nery)",
     "artist": "Ismael Nery",
     "year": "",
-    "image": "https://drive.google.com/thumbnail?id=1pgY14fKs2uhv-Gf51pOwbanxruxNWQ8p&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-16.jpg",
     "driveId": "1pgY14fKs2uhv-Gf51pOwbanxruxNWQ8p"
   },
   {
@@ -133,7 +133,7 @@ window.TICS_ARTWORKS = [
     "title": "Meninas",
     "artist": "Georgina de Albuquerque",
     "year": "",
-    "image": "https://drive.google.com/thumbnail?id=1SJp8zGKwlf5vooWxyAG5FvPfnYqFHAST&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-17.jpg",
     "driveId": "1SJp8zGKwlf5vooWxyAG5FvPfnYqFHAST"
   },
   {
@@ -141,7 +141,7 @@ window.TICS_ARTWORKS = [
     "title": "O Casal Arnolfini",
     "artist": "Jan van Eyck",
     "year": "1434",
-    "image": "https://drive.google.com/thumbnail?id=1u1oiM6fTxUw2MxEe3-GoaSNY0vlbb4T4&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-18.jpg",
     "driveId": "1u1oiM6fTxUw2MxEe3-GoaSNY0vlbb4T4"
   },
   {
@@ -149,7 +149,7 @@ window.TICS_ARTWORKS = [
     "title": "Quando te casarás?",
     "artist": "Paul Gauguin",
     "year": "1892",
-    "image": "https://drive.google.com/thumbnail?id=1xGO-srQ-_uDXZi_21H2QV5RqTRz30hUc&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-19.jpg",
     "driveId": "1xGO-srQ-_uDXZi_21H2QV5RqTRz30hUc"
   },
   {
@@ -157,7 +157,7 @@ window.TICS_ARTWORKS = [
     "title": "A Família Kieseritzky",
     "artist": "Hermann Eduard Hartmann",
     "year": "1853",
-    "image": "https://drive.google.com/thumbnail?id=1X71YUZoRV-aGBY1R7WHsPcAT0UbSMkMa&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-20.jpg",
     "driveId": "1X71YUZoRV-aGBY1R7WHsPcAT0UbSMkMa"
   },
   {
@@ -165,7 +165,7 @@ window.TICS_ARTWORKS = [
     "title": "Two Women in an Italian Landscape",
     "artist": "Miner Kilbourne Kellogg",
     "year": "1854",
-    "image": "https://drive.google.com/thumbnail?id=1IW60SJ667YGzjz0ytcB0cxk5T49TxmUG&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-21.jpg",
     "driveId": "1IW60SJ667YGzjz0ytcB0cxk5T49TxmUG"
   },
   {
@@ -173,7 +173,7 @@ window.TICS_ARTWORKS = [
     "title": "The Wizard (O Mago)",
     "artist": "Edward Burne-Jones",
     "year": "1896–1898",
-    "image": "https://drive.google.com/thumbnail?id=1vmqIhmVnbEbGa1-p70lctVrCzaO8rTrx&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-22.jpg",
     "driveId": "1vmqIhmVnbEbGa1-p70lctVrCzaO8rTrx"
   },
   {
@@ -189,7 +189,7 @@ window.TICS_ARTWORKS = [
     "title": "Duas Mulheres num Interior",
     "artist": "Emiliano Di Cavalcanti",
     "year": "1967",
-    "image": "https://drive.google.com/thumbnail?id=163Pslk3zV-HHETLxr6ECl85Rb8CIqJ8w&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-24.jpg",
     "driveId": "163Pslk3zV-HHETLxr6ECl85Rb8CIqJ8w"
   },
   {
@@ -197,7 +197,7 @@ window.TICS_ARTWORKS = [
     "title": "Duas Mulheres",
     "artist": "Emiliano Di Cavalcanti",
     "year": "1962",
-    "image": "https://drive.google.com/thumbnail?id=1joyPkOjZNKGh_bISZHBAs7mldr_WEcWh&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-25.jpg",
     "driveId": "1joyPkOjZNKGh_bISZHBAs7mldr_WEcWh"
   },
   {
@@ -205,7 +205,7 @@ window.TICS_ARTWORKS = [
     "title": "Two Sisters (On the Terrace)",
     "artist": "Pierre-Auguste Renoir",
     "year": "",
-    "image": "https://drive.google.com/thumbnail?id=1sjW1i7zDSTyMN9c9JwxdqEjZAFPUkGX2&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-26.jpg",
     "driveId": "1sjW1i7zDSTyMN9c9JwxdqEjZAFPUkGX2"
   },
   {
@@ -213,7 +213,7 @@ window.TICS_ARTWORKS = [
     "title": "Rosa e Azul",
     "artist": "Pierre-Auguste Renoir",
     "year": "",
-    "image": "https://drive.google.com/thumbnail?id=18fAOMKvEuNKFsgArXwlLhy4H_ShbZPwf&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-27.jpg",
     "driveId": "18fAOMKvEuNKFsgArXwlLhy4H_ShbZPwf"
   },
   {
@@ -221,7 +221,7 @@ window.TICS_ARTWORKS = [
     "title": "The Daughters of Durand-Ruel",
     "artist": "Pierre-Auguste Renoir",
     "year": "1882",
-    "image": "https://drive.google.com/thumbnail?id=1g7HWAS_gZ16Gk5ZOuzsEBhEtb8cZzgOh&sz=w1600",
+    "image": "https://raw.githubusercontent.com/2026101692-blip/TIC-s/main/assets/obras/obra-28.jpg",
     "driveId": "1g7HWAS_gZ16Gk5ZOuzsEBhEtb8cZzgOh"
   }
 ];
