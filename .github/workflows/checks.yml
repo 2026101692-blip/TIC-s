@@ -1,0 +1,23 @@
+name: Verificações TIC-s
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verificar sintaxe JavaScript
+        run: |
+          node --check app.js
+          node --check admin.js
+          node --check backend.js
+          node --check config.js
+          node --check public-config.js
+      - name: Executar testes
+        run: node --test tests/*.test.cjs

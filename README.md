@@ -1,68 +1,67 @@
-# TIC-s — Questionário de percepção de obras de arte
+# Museu de Percepções — TIC-s
 
-Protótipo de site responsivo, independente do Scriptorium, destinado à pesquisa acadêmica sobre percepção e interpretação de obras de arte.
+Plataforma de pesquisa acadêmica sobre percepção de obras de arte **antes e depois da audiodescrição**, em uma experiência de **museu virtual**. Projeto independente do Scriptorium.
 
-## Funcionalidades da V1
+## Experiência do participante
 
-- Identificação por nome **antes** do questionário ou participação sem informar o nome;
-- código único e aleatório para cada participação;
-- duas perguntas fornecidas pelo pesquisador, com seleção de múltiplas alternativas;
-- alternativa H da primeira pergunta mutuamente exclusiva com as demais;
-- exigência de ao menos uma alternativa por pergunta, navegação e revisão;
-- exportação local das respostas em **CSV** (UTF-8, separador ponto e vírgula) ou **JSON**, com nome, identificador, datas, obra e respostas;
-- estrutura de configuração separada para futuramente adicionar obras, descrições, imagens e perguntas;
-- funcionamento estático em computadores e celulares, sem login e sem dependências.
+1. Seleciona uma exposição publicada, informa seu nome opcionalmente e registra consentimento.
+2. Entra em uma sala com a imagem em moldura e responde às perguntas **sem acesso prévio ao áudio**.
+3. A primeira resposta é registrada no banco de dados, sem opção de alteração posterior.
+4. O participante ouve a audiodescrição (sem reprodução automática); pode usar a transcrição como alternativa acessível.
+5. Responde novamente, observando a mesma imagem. A etapa é salva com indicação de escuta do áudio ou leitura da transcrição.
+6. O museu simula uma caminhada por um corredor e a abertura de cortinas para revelar a próxima obra. O percurso funciona em celular e possui alternativa sem animações quando o usuário pede movimento reduzido.
+7. A visita termina com um comprovante de identificação da participação. A pessoa pode **retirar sua participação e excluir as respostas** durante a visita ou na tela de conclusão.
 
-## Identidade visual do Instituto Federal
+## Administração
 
-A interface usa a identidade visual do IF, seguindo como referência o [Manual de Aplicação da Marca dos Institutos Federais (2015)](https://portal.ifto.edu.br/ifto/reitoria/diretoria-sistemica/comunicacao/manuais-e-guias/manual-de-aplicacao-if.pdf):
+Acesso em [admin.html](admin.html) por e-mail e senha com **perfil ADM autorizado no banco** — não há senha padrão, painel secreto, cadastro de ADM pela interface ou privilégio atribuído pelo navegador.
 
-- **Verde institucional:** `#2F9E41`; **vermelho institucional:** `#CD191E`.
-- **Tipografia:** Open Sans, com fontes alternativas do sistema se não houver conexão.
-- **Símbolo:** `assets/if-simbolo.svg`, vetorizado a partir da imagem de referência do pesquisador, preservando a composição modular e as cores da marca.
-- Contraste aprimorado com variações mais escuras de verde para textos e botões, sem alterar as cores do símbolo.
-- A identificação do projeto TIC-s fica separada da assinatura do Instituto Federal no cabeçalho.
+- Criar exposições em rascunho e publicar quando completas;
+- subir imagens JPG/PNG/WebP e audiodescrições MP3/M4A/OGG/WAV/WebM;
+- associar transcrição textual a cada áudio e testar a reprodução no painel;
+- cadastrar, editar, excluir e ordenar perguntas para os momentos **antes** e **depois**;
+- importar as perguntas originais do protótipo para os dois momentos;
+- ver contagem de participantes, avaliações, modos de escuta e alternativas por etapa;
+- exportar dados identificáveis em CSV/JSON **somente com permissão ADM**, além de excluir participações e respectivas respostas quando necessário.
 
-Todas as mudanças são versionadas **exclusivamente via GitHub**. Não é necessário editar no Lovable nem consumir seus tokens. A importação/publicação automática por qualquer plataforma depende da configuração de sincronização dessa plataforma.
+O questionário original permanece disponível no arquivo [config.js](config.js) para importação no painel. As telas do protótipo foram substituídas pela experiência do museu.
 
-## Como testar
+## Arquitetura e proteção dos dados
 
-Abra [index.html](index.html) em um navegador. Alternativamente, execute no diretório do projeto:
+- **Frontend** estático em HTML/CSS/JavaScript, hospedável por GitHub Pages, Lovable sincronizado com GitHub ou outro host HTTPS.
+- **Backend previsto:** Supabase Auth (login administrativo e identidades anônimas dos participantes), PostgreSQL (respostas persistentes) e Storage (imagens públicas e áudios privados).
+- **Segurança:** políticas RLS para todas as tabelas, lista explícita de administradores, respostas sem edição, mídia privada liberada somente após a primeira avaliação, bloqueio de alterações após início da coleta.
+- **Privacidade:** nome opcional; consentimento obrigatório; exportações disponíveis somente ao administrador. O pesquisador deve completar os avisos de privacidade, definir retenção e avaliar os procedimentos éticos institucionais antes da coleta.
 
-~~~bash
+**A aplicação não tem modo falso de coleta.** Se o backend não estiver configurado, o site informa que a pesquisa ainda não está habilitada e não simula o armazenamento de respostas.
+
+## Estado de ativação
+
+A interface, o painel e a migração de banco estão versionados, mas **o repositório não provisiona automaticamente um projeto Supabase, não cria uma conta ADM e não habilita coleta real enquanto essas etapas não forem concluídas e testadas**.
+
+Siga o [guia de implantação](docs/implantacao.md) para configurar o backend, criar o administrador, testar o fluxo e publicar a coleta. Nenhuma senha ou chave secreta deve ser gravada no GitHub.
+
+## Execução e testes
+
+Abra `index.html` e `admin.html` via um servidor local (requer HTTPS ou localhost e conexão com o backend):
+
+```bash
 python -m http.server 8000
-~~~
+```
 
-Acesse http://localhost:8000. Para validar a configuração, com Node.js:
+Execute as verificações estáticas com Node.js 22+:
 
-~~~bash
+```bash
 node --check app.js
+node --check admin.js
+node --check backend.js
+node --check config.js
+node --check public-config.js
 node --test tests/*.test.cjs
-~~~
+```
 
-## Hospedagem com GitHub Pages
+O fluxo real de gravação, autenticação e upload precisa de **testes de integração contra um projeto Supabase configurado**. As verificações estáticas não substituem isso.
 
-No repositório, após incorporar a V1 à branch main, escolha **Settings → Pages → Build and deployment → Deploy from a branch → main → /(root)**.
+## Política de atualização
 
-O endereço **esperado, após habilitar o Pages** é https://2026101692-blip.github.io/TIC-s/. A publicação não é automática enquanto o Pages não for configurado.
-
-## Como adicionar obras e imagens
-
-Edite apenas [config.js](config.js) para adicionar conteúdo. Cada item de artworks tem id, title, description, image, imageAlt e questions. As imagens devem ficar na pasta assets/ e ser apontadas pelo caminho relativo, por exemplo assets/obra-01.jpg. Mantenha IDs de obras e perguntas únicos.
-
-## Privacidade e limites
-
-**A V1 não tem banco de dados nem envia respostas para um servidor.** Os dados permanecem somente na aba do navegador até serem exportados; atualizações e fechamento da página podem apagar respostas não baixadas. Assim, para reunir respostas de várias pessoas, o pesquisador precisará solicitar seus arquivos, ou implementar posteriormente um mecanismo seguro de coleta centralizada.
-
-Não comite arquivos CSV/JSON de participantes, nomes, respostas identificáveis ou dados pessoais em repositório público. Antes de realizar coleta real para pesquisa, definir o aviso e os documentos de participação, a base legal, a retenção e o acesso aos dados, bem como as exigências éticas institucionais pertinentes.
-
-## Estrutura
-
-- index.html — interface da aplicação
-- styles.css — apresentação responsiva
-- config.js — obras e perguntas
-- app.js — identificação, questionário, revisão e exportação
-- assets/ — símbolo do IF e imagens futuras
-- tests/ — validação da configuração
-
-**Estado:** V1 de demonstração, sem obras cadastradas visualmente e sem armazenamento central de respostas.
+**Todas as mudanças no código são realizadas exclusivamente via GitHub.** Não use tokens, créditos ou ferramentas de edição do Lovable. Eventual sincronização GitHub → Lovable depende de configuração externa que deve ser validada separadamente. As credenciais de infraestrutura pertencem ao serviço de backend e nunca ao repositório.

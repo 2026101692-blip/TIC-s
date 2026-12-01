@@ -1,283 +1,374 @@
 (function () {
   "use strict";
-  var config = window.TICS_QUIZ_CONFIG;
   var root = document.getElementById("app");
-  if (!root || !config || !Array.isArray(config.artworks) || !config.artworks.length) {
-    if (root) root.textContent = "O questionário ainda não foi configurado.";
-    return;
+  var api = window.MUSEUM_API;
+  if (!root || !api) return;
+  var db = api.client, esc = api.escape;
+  var state = {
+    exhibitions: [], exhibition: null, artworks: [], questions: [],
+    sessionId: "", nickname: "", index: 0, phase: "before",
+    audio: null, played: false, transcriptRead: false, mediaMode: null,
+    busy: false
+  };
+  var transitionElement = document.getElementById("museum-transition");
+  var savedSessionKey = "tics-museum-session-v1";
+  function message(text) { return '<div class="museum-error" role="alert">' + esc(text) + '</div>'; }
+  function busy(text) {
+    root.innerHTML = '<section class="interlude"><div><span class="museum-kicker">Museu de Percepções</span>' +
+      '<h1 class="interlude-title">' + esc(text || "Preparando a galeria…") + '</h1></div></section>';
   }
-
-  var questions = [];
-  config.artworks.forEach(function (artwork) {
-    (artwork.questions || []).forEach(function (question) {
-      questions.push({ artwork: artwork, question: question, key: artwork.id + "::" + question.id });
-    });
-  });
-  if (!questions.length) {
-    root.textContent = "Ainda não existem perguntas cadastradas.";
-    return;
+  function formatError(error) {
+    return api.errorMessage(error).replace(/\b(?:password|token|jwt|key)\b/ig,"acesso");
   }
-
-  var stage = "intro", index = 0, participant = null, answers = {}, validation = "";
-  function esc(value) {
-    return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
-      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char];
-    });
-  }
-  function newId() {
-    return window.crypto && window.crypto.randomUUID
-      ? window.crypto.randomUUID()
-      : "tic-" + Date.now() + "-" + Math.random().toString(36).slice(2);
-  }
-  function getSelected(item) { return answers[item.key] || []; }
-  function answerText(question, code) {
-    var option = question.options.find(function (o) { return o.code === code; });
-    return option ? option.text : code;
-  }
-  function header(step, label) {
-    return '<div class="panel-heading"><span class="step-pill">' + step +
-      '</span><span class="step-caption">' + esc(label) + '</span></div>';
-  }
-  function focusStage() {
-    var title = root.querySelector("#stage-title");
-    if (title) { title.tabIndex = -1; title.focus({preventScroll: true}); }
-    window.scrollTo({top:0, behavior:"instant"});
-  }
-  function render() {
-    if (stage === "intro") renderIntro();
-    else if (stage === "question") renderQuestion();
-    else if (stage === "review") renderReview();
-    else if (stage === "finished") renderFinished();
-  }
-
-  function renderIntro() {
-    root.innerHTML = [
-      '<div class="panel-inner">', header("01", "Identificação do participante"),
-      '<h2 class="panel-title" id="stage-title">Antes de começar...</h2>',
-      '<p class="description">Informe seu nome para identificar suas respostas. Se preferir, você também pode participar sem informar o nome.</p>',
-      '<form id="identity-form" novalidate>',
-      '<label class="field-label" for="participant-name">Seu nome</label>',
-      '<input class="name-input" id="participant-name" name="name" maxlength="100" autocomplete="name" placeholder="Como você gostaria de ser identificado?">',
-      '<label class="toggle-line" for="anonymous"><input id="anonymous" name="anonymous" type="checkbox">Prefiro responder sem informar meu nome.</label>',
-      '<div class="note"><strong>Informação importante:</strong> esta é uma versão de teste. As respostas não são enviadas a um servidor; ao final, você poderá baixar seus próprios dados. Não há pontuação nem respostas certas ou erradas.</div>',
-      '<label class="toggle-line" for="understood"><input id="understood" name="understood" type="checkbox">Entendi que esta versão não envia minhas respostas pela internet.</label>',
-      '<p id="identity-error" class="validation" role="alert" hidden></p>',
-      '<div class="actions"><button class="btn" type="submit">Começar questionário →</button></div>',
-      '</form></div>'
-    ].join("");
-    var input = root.querySelector("#participant-name");
-    var anonymous = root.querySelector("#anonymous");
-    var understood = root.querySelector("#understood");
-    var error = root.querySelector("#identity-error");
-    anonymous.addEventListener("change", function () {
-      input.disabled = anonymous.checked;
-      if (anonymous.checked) input.value = "";
-    });
-    root.querySelector("#identity-form").addEventListener("submit", function (event) {
-      event.preventDefault();
-      var name = input.value.trim().replace(/\s+/g, " ");
-      if (!anonymous.checked && !name) {
-        error.textContent = "Digite seu nome ou escolha responder sem informar o nome.";
-        error.hidden = false; input.focus(); return;
-      }
-      if (!understood.checked) {
-        error.textContent = "Confirme que compreendeu como os dados são tratados nesta demonstração.";
-        error.hidden = false; understood.focus(); return;
-      }
-      participant = {
-        id: newId(),
-        name: anonymous.checked ? "" : name,
-        anonymous: anonymous.checked,
-        startedAt: new Date().toISOString()
-      };
-      answers = {}; index = 0; validation = ""; stage = "question";
-      render(); focusStage();
-    });
-  }
-
-  function artworkHtml(artwork) {
-    var hasImage = Boolean(artwork.image), hasText = Boolean(artwork.description);
-    var html = '<div class="artwork"><h3>' + esc(artwork.title) + '</h3>';
-    if (hasImage) {
-      html += '<figure><img src="' + esc(artwork.image) + '" alt="' +
-        esc(artwork.imageAlt || artwork.title) +
-        '" loading="lazy"><figcaption>' + esc(artwork.title) + '</figcaption></figure>';
+  function transitionTo(callback) {
+    if (!transitionElement || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+      callback(); window.scrollTo(0, 0); return;
     }
-    if (hasText) html += '<p>' + esc(artwork.description) + '</p>';
-    if (!hasImage && !hasText)
-      html += '<p>Espaço reservado para a imagem e a descrição da obra. As perguntas abaixo estão disponíveis apenas para testar o questionário.</p>';
-    return html + '</div>';
+    transitionElement.classList.remove("active");
+    void transitionElement.offsetWidth;
+    transitionElement.classList.add("active");
+    window.setTimeout(function () {
+      callback();
+      window.scrollTo(0, 0);
+      window.setTimeout(function () { transitionElement.classList.remove("active"); }, 260);
+    }, 1810);
   }
-
-  function renderQuestion() {
-    var item = questions[index], question = item.question, marked = getSelected(item);
-    var percentage = Math.round(100 * (index + 1) / questions.length);
-    var choicesHtml = question.options.map(function (option) {
-      return '<label class="option"><input type="checkbox" name="choice" value="' +
-        esc(option.code) + '"' + (marked.includes(option.code) ? " checked" : "") + '>' +
-        '<span class="option-code" aria-hidden="true">' + esc(option.code) + ')</span><span>' +
-        esc(option.text) + '</span></label>';
-    }).join("");
-    root.innerHTML = [
-      '<div class="panel-inner">', header("02", "Questão " + (index + 1) + " de " + questions.length),
-      '<div class="progress" role="progressbar" aria-label="Progresso do questionário" aria-valuemin="0" aria-valuemax="100" aria-valuenow="',
-      String(percentage), '"><div class="progress-bar" style="width:', String(percentage), '%"></div></div>',
-      '<p class="overline">', esc(item.artwork.title), '</p>',
-      artworkHtml(item.artwork),
-      '<h2 class="question-title" id="stage-title">', esc(question.title), '</h2>',
-      '<p class="question-hint">', esc(question.instruction || "Marque uma ou mais opções"), '</p>',
-      '<fieldset class="options" aria-label="Alternativas">', choicesHtml, '</fieldset>',
-      '<p class="validation" role="alert" id="choice-error" hidden></p>',
-      '<div class="actions"><button class="btn ghost" id="back" type="button">← Voltar</button>',
-      '<button class="btn" id="next" type="button">',
-      index === questions.length - 1 ? "Revisar respostas →" : "Próxima pergunta →",
-      '</button></div></div>'
-    ].join("");
-
-    var checkboxes = Array.from(root.querySelectorAll('input[name="choice"]'));
-    checkboxes.forEach(function (checkbox) {
-      checkbox.addEventListener("change", function () {
-        var option = question.options.find(function (o) { return o.code === checkbox.value; });
-        var next = new Set(getSelected(item));
-        if (checkbox.checked) {
-          if (option.exclusive) next = new Set([checkbox.value]);
-          else {
-            question.options.filter(function (o) { return o.exclusive; })
-              .forEach(function (o) { next.delete(o.code); });
-            next.add(checkbox.value);
-          }
-        } else next.delete(checkbox.value);
-        answers[item.key] = Array.from(next);
-        validation = "";
-        checkboxes.forEach(function (box) { box.checked = next.has(box.value); });
-        root.querySelector("#choice-error").hidden = true;
-      });
-    });
-    root.querySelector("#back").addEventListener("click", function () {
-      validation = "";
-      if (index === 0) stage = "intro";
-      else index -= 1;
-      render(); focusStage();
-    });
-    root.querySelector("#next").addEventListener("click", function () {
-      if (!getSelected(item).length) {
-        validation = "Selecione pelo menos uma alternativa antes de continuar.";
-        var error = root.querySelector("#choice-error");
-        error.textContent = validation; error.hidden = false; return;
-      }
-      validation = "";
-      if (index === questions.length - 1) stage = "review";
-      else index += 1;
-      render(); focusStage();
-    });
+  function failAt(id, error) {
+    var target = root.querySelector("#" + id);
+    if (target) {
+      target.textContent = formatError(error);
+      target.hidden = false;
+      target.scrollIntoView({block:"nearest"});
+    }
   }
-
-  function renderReview() {
-    var label = participant.anonymous ? "Participante sem nome" : participant.name;
-    var list = questions.map(function (item, itemIndex) {
-      var selected = getSelected(item).map(function (code) {
-        return esc(code + ") " + answerText(item.question, code));
-      }).join("<br>");
-      return '<li><strong>' + esc(item.artwork.title) + ' · ' + esc(item.question.title) +
-        '</strong><span>' + selected + '</span><button class="btn ghost" type="button" data-edit="' +
-        itemIndex + '">Alterar resposta</button></li>';
+  async function start() {
+    if (!api.configured) {
+      root.innerHTML = '<section class="museum-hero"><div class="museum-hero-content">' +
+        '<span class="museum-kicker">Museu de Percepções · TIC-s</span>' +
+        '<div class="hero-motif" aria-hidden="true">✧ ───── ✧</div>' +
+        '<h1>Uma galeria de <em>novos olhares.</em></h1>' +
+        '<p>O espaço expositivo está em preparação. A visita com registro de respostas será aberta após a configuração e a validação do banco de dados de pesquisa.</p>' +
+        '<div class="museum-note">A coleta ainda não está habilitada. Nenhuma resposta é armazenada nesta página.</div>' +
+        '</div></section>';
+      return;
+    }
+    busy("Abrindo o museu…");
+    try {
+      var result = await db.from("exhibitions").select("id,title,intro,consent_text,consent_version").eq("status","published").order("created_at",{ascending:false});
+      if (result.error) throw result.error;
+      state.exhibitions = result.data || [];
+      var resumed = await resume();
+      if (!resumed) renderWelcome();
+    } catch (error) {
+      root.innerHTML = '<section class="museum-hero"><div class="museum-hero-content">' +
+        '<h1>Galeria temporariamente indisponível</h1>' +
+        message("Não foi possível carregar a pesquisa: " + formatError(error)) +
+        '<button class="museum-btn" type="button" id="try-again">Tentar novamente</button></div></section>';
+      root.querySelector("#try-again").addEventListener("click", start);
+    }
+  }
+  function renderWelcome() {
+    var choices = state.exhibitions.map(function (item, i) {
+      return '<button class="exhibition-choice" type="button" data-exhibition="' + i +
+        '"><strong>' + esc(item.title) + '</strong><span>' + esc(item.intro || "Percorra a exposição, observe e escute cada obra.") + '</span></button>';
     }).join("");
-    root.innerHTML = [
-      '<div class="panel-inner">', header("03", "Revisão das respostas"),
-      '<h2 class="panel-title" id="stage-title">Confira antes de finalizar</h2>',
-      '<p class="description">Identificação: <strong>', esc(label),
-      '</strong>. Você pode voltar para alterar qualquer resposta.</p>',
-      '<ul class="summary-list">', list, '</ul>',
-      '<div class="actions"><button class="btn secondary" id="review-back" type="button">← Voltar</button>',
-      '<button class="btn" id="finish" type="button">Finalizar →</button></div></div>'
-    ].join("");
-    root.querySelectorAll("[data-edit]").forEach(function (button) {
+    root.innerHTML = '<section class="museum-hero"><div class="museum-hero-content">' +
+      '<span class="museum-kicker">Bem-vindo ao Museu de Percepções</span>' +
+      '<div class="hero-motif" aria-hidden="true">✧ ─── ✧ ─── ✧</div>' +
+      '<h1>Há mais de uma forma <em>de ver.</em></h1>' +
+      '<p>Entre em uma galeria de arte, observe cada imagem e registre o que percebeu. Em seguida, ouça sua audiodescrição e descubra se algo mudou em seu olhar.</p>' +
+      '<div class="museum-note">Sua primeira resposta será registrada <strong>antes</strong> de a audiodescrição ficar disponível. Depois de ouvir, você poderá responder novamente.</div>' +
+      (choices ? '<div class="exhibition-list"><span class="museum-kicker">Escolha uma exposição</span>' + choices + '</div>' :
+      '<div class="museum-note">Ainda não há exposições abertas ao público. Volte quando o pesquisador publicar uma.</div>') +
+      '</div></section>';
+    root.querySelectorAll("[data-exhibition]").forEach(function (button) {
       button.addEventListener("click", function () {
-        index = Number(button.dataset.edit); stage = "question"; render(); focusStage();
+        state.exhibition = state.exhibitions[Number(button.dataset.exhibition)];
+        renderIntake();
       });
     });
-    root.querySelector("#review-back").addEventListener("click", function () {
-      index = questions.length - 1; stage = "question"; render(); focusStage();
+  }
+  function renderIntake() {
+    var e = state.exhibition;
+    root.innerHTML = '<section class="museum-hero"><div class="museum-hero-content">' +
+      '<span class="museum-kicker">Antes de começar sua visita</span>' +
+      '<h1>' + esc(e.title) + '</h1>' +
+      '<div class="intake-card"><h2>Registro de participação</h2><p>' + esc(e.intro || "Você percorrerá a galeria e registrará suas percepções em dois momentos.") + '</p>' +
+      '<form id="participant-form">' +
+      '<div class="field"><label for="participant-name">Seu nome (opcional)</label>' +
+      '<input id="participant-name" name="displayName" maxlength="100" autocomplete="name" placeholder="Como prefere ser identificado?">' +
+      '<span class="field-help">Deixe em branco para participar sem informar o nome.</span></div>' +
+      '<div class="museum-note"><strong>Informações sobre a participação</strong><p>' +
+      esc(e.consent_text || "As respostas serão armazenadas para análise acadêmica. A identificação por nome é opcional.") +
+      '</p></div>' +
+      '<div class="field check"><input id="consent" type="checkbox" required><label for="consent">Li as informações acima e concordo com o registro das minhas respostas para esta pesquisa.</label></div>' +
+      '<div id="start-error" class="museum-error" role="alert" hidden></div>' +
+      '<div class="museum-actions"><button type="button" class="museum-btn secondary" id="choose-another">Voltar</button><button class="museum-btn" id="begin" type="submit">Entrar na exposição ↗</button></div>' +
+      '</form></div></div></section>';
+    root.querySelector("#choose-another").addEventListener("click", renderWelcome);
+    root.querySelector("#participant-form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!root.querySelector("#consent").checked) { failAt("start-error","É necessário concordar com o registro das respostas para participar."); return; }
+      var name = root.querySelector("#participant-name").value.trim().replace(/\s+/g," ");
+      beginVisit(name);
     });
-    root.querySelector("#finish").addEventListener("click", function () {
-      participant.finishedAt = new Date().toISOString();
-      stage = "finished"; render(); focusStage();
-    });
   }
-
-  function responseData() {
-    return {
-      schemaVersion: "1.0",
-      study: config.title,
-      questionnaireVersion: config.version,
-      participant: participant,
-      responses: questions.map(function (item) {
-        return {
-          artworkId: item.artwork.id,
-          artworkTitle: item.artwork.title,
-          questionId: item.question.id,
-          questionTitle: item.question.title,
-          selections: getSelected(item).map(function (code) {
-            return {code:code, text:answerText(item.question, code)};
-          })
-        };
-      })
-    };
+  async function ensureUser() {
+    var auth = await db.auth.getUser();
+    if (auth.error && auth.error.name !== "AuthSessionMissingError") throw auth.error;
+    if (auth.data && auth.data.user) return auth.data.user;
+    var created = await db.auth.signInAnonymously();
+    if (created.error) throw created.error;
+    return created.data.user;
   }
-
-  function csvSafe(value) {
-    var text = String(value == null ? "" : value);
-    if (/^[\s]*[=+\-@]/.test(text)) text = "'" + text;
-    return '"' + text.replace(/"/g, '""') + '"';
+  async function loadExhibitionData(exhibitionId) {
+    var result = await Promise.all([
+      db.from("artworks").select("id,title,image_path,position").eq("exhibition_id",exhibitionId).order("position"),
+      db.from("questions").select("id,phase,prompt,options,multiple,position").eq("exhibition_id",exhibitionId).order("position")
+    ]);
+    if (result[0].error) throw result[0].error;
+    if (result[1].error) throw result[1].error;
+    state.artworks = result[0].data || [];
+    state.questions = result[1].data || [];
+    if (!state.artworks.length || !state.questions.some(function(q){return q.phase==="before";}) ||
+      !state.questions.some(function(q){return q.phase==="after";})) throw new Error("Esta exposição ainda não está pronta para receber respostas.");
   }
-  function download(content, filename, type) {
-    var blob = new Blob([content], {type:type});
-    var url = URL.createObjectURL(blob);
-    var link = document.createElement("a");
-    link.href = url; link.download = filename; document.body.appendChild(link);
-    link.click(); link.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  async function beginVisit(name) {
+    if (state.busy) return;
+    state.busy = true;
+    busy("Preparando a primeira sala…");
+    try {
+      var user = await ensureUser();
+      await loadExhibitionData(state.exhibition.id);
+      var created = await db.from("participant_sessions").insert({
+        exhibition_id:state.exhibition.id,
+        owner_id:user.id,
+        display_name:name || null,
+        consent_version:state.exhibition.consent_version,
+        consented_at:new Date().toISOString()
+      }).select("id").single();
+      if (created.error) throw created.error;
+      state.sessionId = created.data.id;
+      state.nickname = name;
+      state.index = 0; state.phase = "before";
+      window.sessionStorage.setItem(savedSessionKey,state.sessionId);
+      transitionTo(renderRoom);
+    } catch (err) {
+      renderIntake();
+      failAt("start-error","A participação não foi iniciada: " + formatError(err));
+    } finally { state.busy = false; }
   }
-  function exportCSV() {
-    var header = ["participante_id","participante_nome","anonimo","iniciado_em","finalizado_em",
-      "obra_id","obra_titulo","pergunta_id","pergunta","alternativa","resposta"];
-    var rows = [header];
-    responseData().responses.forEach(function (item) {
-      item.selections.forEach(function (selection) {
-        rows.push([participant.id, participant.name, participant.anonymous ? "sim" : "nao",
-          participant.startedAt, participant.finishedAt, item.artworkId, item.artworkTitle,
-          item.questionId, item.questionTitle, selection.code, selection.text]);
+  async function resume() {
+    var id = window.sessionStorage.getItem(savedSessionKey);
+    if (!id) return false;
+    try {
+      var auth = await db.auth.getUser();
+      if (!auth.data || !auth.data.user) return false;
+      var found = await db.from("participant_sessions").select("id,display_name,exhibition_id").eq("id",id).maybeSingle();
+      if (found.error || !found.data) { window.sessionStorage.removeItem(savedSessionKey); return false; }
+      var exhibition = state.exhibitions.find(function (e) {return e.id === found.data.exhibition_id;});
+      if (!exhibition) { window.sessionStorage.removeItem(savedSessionKey); return false; }
+      state.exhibition = exhibition; state.sessionId=id; state.nickname=found.data.display_name || "";
+      await loadExhibitionData(exhibition.id);
+      var responses = await db.from("responses").select("artwork_id,phase").eq("session_id",id);
+      if (responses.error) throw responses.error;
+      var set = new Set((responses.data||[]).map(function(r){return r.artwork_id+"::"+r.phase;}));
+      for (var i=0;i<state.artworks.length;i++) {
+        var artId=state.artworks[i].id;
+        if (!set.has(artId+"::before")) {state.index=i;state.phase="before";renderRoom();return true;}
+        if (!set.has(artId+"::after")) {state.index=i;state.phase="audio";await prepareAudio();renderRoom();return true;}
+      }
+      renderFinished(); return true;
+    } catch (error) {
+      window.sessionStorage.removeItem(savedSessionKey); return false;
+    }
+  }
+  function roomHeader() {
+    var total = state.artworks.length, current = state.index + 1;
+    return '<div class="gallery-top"><span class="room-label">Sala ' + String(current).padStart(2,"0") +
+      ' · ' + esc(state.exhibition.title) + '</span><span class="room-progress"><span class="room-progress-track"><span style="width:' +
+      Math.round((current-1) / total * 100) + '%"></span></span>' + current + ' / ' + total + ' obras</span></div>';
+  }
+  function questionHtml(phase) {
+    return state.questions.filter(function(q){return q.phase===phase;}).map(function(q,i) {
+      var opts=(Array.isArray(q.options)?q.options:[]).map(function(o) {
+        return '<label class="quiz-option"><input type="' + (q.multiple ? "checkbox":"radio") +
+        '" name="q-' + esc(q.id) + '" value="' + esc(o.code) + '" data-exclusive="' + (o.exclusive ? "1":"0") +
+        '"><span><strong>' + esc(o.code) + ')</strong> ' + esc(o.text) + '</span></label>';
+      }).join("");
+      return '<fieldset class="form-question" data-question="' + esc(q.id) + '" data-multiple="' + (q.multiple ? "1":"0") +
+        '"><legend>' + (i+1) + '. ' + esc(q.prompt) + '</legend>' +
+        '<p class="form-question-hint">' + (q.multiple ? "Marque uma ou mais alternativas.":"Marque uma alternativa.") +
+        '</p>' + opts + '</fieldset>';
+    }).join("");
+  }
+  function galleryShell(inner) {
+    var art = state.artworks[state.index];
+    if (!art) {renderFinished();return;}
+    var img = api.imageUrl(art.image_path);
+    root.innerHTML = '<section class="gallery-stage">' + roomHeader() +
+      '<div class="gallery-layout"><div class="exhibit-display"><div class="spotlight"></div>' +
+      '<div class="art-frame">' + (img ? '<img src="' + esc(img) + '" alt="Obra em exibição: ' + esc(art.title) +
+      '" loading="eager">' : '<div class="art-placeholder" role="img" aria-label="Imagem indisponível">Obra indisponível</div>') +
+      '</div><p class="wall-plaque">' + esc(art.title) + '</p></div>' +
+      '<section class="gallery-info-card" aria-label="Atividade da sala"><div class="card-molding"></div>' +
+      '<div class="gallery-info-content">' + inner +
+      '<div class="museum-actions"><button class="museum-btn secondary small" type="button" id="withdraw">Retirar participação e excluir minhas respostas</button></div>' +
+      '</div></section></div></section>';
+    root.querySelector("#withdraw").addEventListener("click",withdrawSession);
+  }
+  function renderRoom() {
+    if (state.phase === "audio") {renderAudio();return;}
+    var first = state.phase === "before";
+    galleryShell('<p class="overline">' + (first ? "Primeiro olhar · Sem audiodescrição":"Segundo olhar · Após a audiodescrição") + '</p>' +
+      '<h1 class="gallery-title">' + (first ? "O que você percebe?":"O que mudou no seu olhar?") + '</h1>' +
+      '<p class="gallery-description">' + (first ?
+        "Observe a obra com atenção. Registre sua própria percepção antes de ouvir qualquer audiodescrição.":
+        "Agora que você ouviu ou leu a audiodescrição, observe a mesma imagem novamente. Registre sua percepção neste segundo momento.") +
+      '</p><form id="answer-form">' + questionHtml(state.phase) +
+      '<div class="museum-error" id="answer-error" role="alert" hidden></div>' +
+      '<div class="museum-actions"><button class="museum-btn" id="submit-answer" type="submit">' +
+      (first ? "Registrar primeiro olhar →":"Concluir esta sala →") + '</button></div></form>');
+    root.querySelectorAll("fieldset[data-multiple='1']").forEach(function(fieldset) {
+      fieldset.addEventListener("change",function(e) {
+        var input=e.target;
+        if (!input || input.type !== "checkbox" || !input.checked) return;
+        var boxes=Array.from(fieldset.querySelectorAll('input[type="checkbox"]'));
+        if (input.dataset.exclusive==="1") boxes.forEach(function(b){if(b!==input)b.checked=false;});
+        else boxes.forEach(function(b){if(b.dataset.exclusive==="1")b.checked=false;});
       });
     });
-    var csv = "\uFEFF" + rows.map(function (row) {
-      return row.map(csvSafe).join(";");
-    }).join("\r\n");
-    download(csv, "tics-respostas-" + participant.id.slice(0,8) + ".csv", "text/csv;charset=utf-8");
+    root.querySelector("#answer-form").addEventListener("submit",submitAnswer);
+  }
+  function collectAnswers(phase) {
+    var qs = state.questions.filter(function(q){return q.phase===phase;});
+    return qs.map(function(q){
+      var fieldset = root.querySelector('[data-question="' + q.id + '"]');
+      var selected = Array.from(fieldset.querySelectorAll("input:checked")).map(function(input){return input.value;});
+      return {question_id:q.id,selections:selected};
+    });
+  }
+  async function submitAnswer(event) {
+    event.preventDefault();
+    if (state.busy) return;
+    var phase=state.phase, answer=collectAnswers(phase);
+    if (answer.some(function(a){return !a.selections.length;})) {
+      failAt("answer-error","Responda a todas as perguntas antes de continuar."); return;
+    }
+    state.busy=true;
+    var button=root.querySelector("#submit-answer");
+    button.disabled=true; button.textContent="Salvando respostas…";
+    try {
+      var auth=await db.auth.getUser();
+      if (auth.error || !auth.data.user) throw auth.error || new Error("Sessão encerrada. Atualize a página para retomar.");
+      var saved=await db.from("responses").insert({
+        owner_id:auth.data.user.id,session_id:state.sessionId,
+        artwork_id:state.artworks[state.index].id,phase:phase,
+        answers:answer,media_mode:phase==="after" ? state.mediaMode : null
+      });
+      if (saved.error) throw saved.error;
+      if (phase==="before") {
+        state.phase="audio";state.played=false;state.transcriptRead=false;
+        transitionTo(function () {prepareAudio().then(renderRoom).catch(function(error){
+          galleryShell(message("Não foi possível carregar a audiodescrição: "+formatError(error)) +
+            '<div class="museum-actions"><button class="museum-btn" id="retry-audio">Tentar novamente</button></div>');
+          var retry=root.querySelector("#retry-audio");
+          if(retry)retry.addEventListener("click",function(){prepareAudio().then(renderRoom);});
+        });});
+      } else {
+        if (state.index+1 >= state.artworks.length) {
+          window.sessionStorage.removeItem(savedSessionKey);
+          transitionTo(renderFinished);
+        } else {
+          state.index++;state.phase="before";state.audio=null;state.mediaMode=null;
+          transitionTo(renderRoom);
+        }
+      }
+    } catch (error) {
+      failAt("answer-error","A resposta não foi salva: "+formatError(error));
+      button.disabled=false;
+      button.textContent=phase==="before" ? "Tentar salvar primeiro olhar":"Tentar concluir esta sala";
+    } finally {state.busy=false;}
+  }
+  async function prepareAudio() {
+    var artwork=state.artworks[state.index];
+    var result=await db.from("artwork_audio").select("audio_path,transcript").eq("artwork_id",artwork.id).single();
+    if (result.error) throw result.error;
+    var url="";
+    if (result.data.audio_path) {
+      var signed=await db.storage.from("museum-audio").createSignedUrl(result.data.audio_path,3600);
+      if (signed.error) throw signed.error;
+      url=signed.data.signedUrl;
+    }
+    state.audio={url:url,transcript:result.data.transcript||""};
+    state.played=false;state.transcriptRead=false;
+  }
+  function renderAudio() {
+    if (!state.audio) {
+      galleryShell('<h1 class="gallery-title">Preparando audiodescrição…</h1>');
+      prepareAudio().then(renderRoom).catch(function(err) {
+        galleryShell(message(formatError(err))+'<button class="museum-btn" id="retry-audio">Tentar novamente</button>');
+        root.querySelector("#retry-audio").addEventListener("click",function(){prepareAudio().then(renderRoom);});
+      });
+      return;
+    }
+    galleryShell('<p class="overline">Pausa para escuta · Uma nova percepção</p>' +
+      '<h1 class="gallery-title">A obra ganha voz.</h1>' +
+      '<p class="gallery-description">Seu primeiro olhar já foi salvo. Agora ouça a audiodescrição antes de responder novamente. O áudio não começa sozinho.</p>' +
+      '<div class="media-player"><p><strong>Audiodescrição de ' + esc(state.artworks[state.index].title) + '</strong></p>' +
+      (state.audio.url ? '<audio id="audio-player" controls preload="none" src="' + esc(state.audio.url) +
+      '">Seu navegador não oferece reprodução de áudio.</audio>' : '<p>Não há arquivo de áudio disponível.</p>') +
+      (state.audio.transcript ? '<details id="transcript"><summary>Alternativa acessível: ler a transcrição</summary><p>' +
+      esc(state.audio.transcript) + '</p></details>' : "") +
+      '<small class="media-hint">Para avançar, escute o áudio até o fim ou abra a transcrição como alternativa de acesso.</small>' +
+      '<div class="audio-complete" id="listening-done" hidden>Etapa de escuta concluída. Você pode seguir para a segunda avaliação.</div></div>' +
+      '<div class="museum-actions"><button class="museum-btn" type="button" id="continue-after" disabled>Responder após a audiodescrição →</button></div>');
+    var button=root.querySelector("#continue-after"), done=root.querySelector("#listening-done");
+    function unlock(mode) {state.mediaMode=mode;done.hidden=false;button.disabled=false;}
+    var player=root.querySelector("#audio-player");
+    if(player) {
+      player.addEventListener("ended",function(){state.played=true;unlock("audio");});
+      player.addEventListener("error",function(){if(state.audio.transcript)done.textContent="Não foi possível reproduzir. A transcrição está disponível como alternativa.";});
+    }
+    var transcript=root.querySelector("#transcript");
+    if(transcript)transcript.addEventListener("toggle",function(){if(transcript.open){state.transcriptRead=true;unlock("transcript");}});
+    button.addEventListener("click",function(){
+      if(!state.played&&!state.transcriptRead)return;
+      state.phase="after";
+      transitionTo(renderRoom);
+    });
+  }
+  async function withdrawSession() {
+    if (!state.sessionId || state.busy) return;
+    if (!window.confirm("Deseja retirar sua participação? Seu registro e todas as respostas desta visita serão excluídos do banco. Esta ação não pode ser desfeita.")) return;
+    state.busy = true;
+    try {
+      var deleted = await db.from("participant_sessions").delete().eq("id",state.sessionId);
+      if (deleted.error) throw deleted.error;
+      window.sessionStorage.removeItem(savedSessionKey);
+      state.sessionId = "";state.exhibition=null;state.artworks=[];state.questions=[];
+      state.audio=null;state.phase="before";state.index=0;
+      renderWelcome();
+    } catch(error) {
+      window.alert("Não foi possível excluir sua participação: "+formatError(error)+". Use o canal de contato informado no consentimento.");
+    } finally {state.busy=false;}
   }
 
   function renderFinished() {
-    root.innerHTML = [
-      '<div class="panel-inner">', header("04", "Atividade concluída"),
-      '<div class="completion-icon" aria-hidden="true">✓</div>',
-      '<h2 class="panel-title" id="stage-title">Obrigado por participar!</h2>',
-      '<p class="description">Suas respostas foram preenchidas. Nesta versão de teste, você precisa <strong>baixar o arquivo</strong> para conservar os dados: nada foi enviado automaticamente ao pesquisador.</p>',
-      '<p class="description">Código desta participação: <code class="code-ref">',
-      esc(participant.id), '</code></p>',
-      '<div class="download-actions"><button class="btn" id="csv" type="button">Baixar respostas (CSV) ↓</button>',
-      '<button class="btn secondary" id="json" type="button">Baixar JSON ↓</button></div>',
-      '<div class="note">O arquivo pode conter seu nome. <strong>Não envie respostas com nomes para um repositório GitHub público.</strong> Guarde o arquivo em local apropriado para a pesquisa.</div>',
-      '<div class="actions"><button class="btn ghost" id="restart" type="button">Nova participação</button></div></div>'
-    ].join("");
-    root.querySelector("#csv").addEventListener("click", exportCSV);
-    root.querySelector("#json").addEventListener("click", function () {
-      download(JSON.stringify(responseData(), null, 2),
-        "tics-respostas-" + participant.id.slice(0,8) + ".json", "application/json;charset=utf-8");
-    });
-    root.querySelector("#restart").addEventListener("click", function () {
-      stage = "intro"; index = 0; participant = null; answers = {}; validation = "";
-      render(); focusStage();
+    root.innerHTML='<section class="completion-panel"><div class="completion-card">' +
+      '<span class="museum-kicker">Fim da visita · Experiência concluída</span><div class="hero-motif" aria-hidden="true">✧ ─ ✧</div>' +
+      '<h1 class="finished-title">Obrigado por olhar de novo.</h1>' +
+      '<p>Suas respostas antes e depois da audiodescrição foram registradas para a pesquisa. Cada percepção contribui para compreender novas formas de encontrar significado na arte.</p>' +
+      '<p>Seu nome, se informado, está associado às respostas apenas para fins da pesquisa, conforme o aviso de participação.</p>' +
+      '<span class="completion-code">Código da participação: '+esc(state.sessionId)+'</span>' +
+      '<div class="museum-actions"><button class="museum-btn secondary" type="button" id="exit-museum">Voltar à entrada do museu</button>' +
+      '<button class="museum-btn danger" type="button" id="withdraw">Excluir minha participação</button></div>' +
+      '</div></section>';
+    root.querySelector("#withdraw").addEventListener("click",withdrawSession);
+    root.querySelector("#exit-museum").addEventListener("click",function(){
+      state.sessionId="";state.exhibition=null;state.artworks=[];state.questions=[];state.phase="before";
+      window.sessionStorage.removeItem(savedSessionKey);renderWelcome();
     });
   }
-
-  render();
+  start();
 }());
