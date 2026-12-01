@@ -83,3 +83,11 @@ Exporte os dados periodicamente para armazenamento institucional restrito; **nã
 Foi criada no Supabase a exposição `exposicao-inaugural-percepcao-audiodescricao`, em estado **draft**, sem dados pessoais e sem obras cadastradas. O roteiro tem a pergunta sobre o que o participante conseguiu imaginar *antes* e *depois*, e a pergunta sobre a descrição somente *depois* do áudio. Isso preserva o sentido dos enunciados originais e evita perguntas sobre uma descrição que ainda não foi apresentada. Antes de publicar: preencher termo institucional, adicionar imagens, arquivos de áudio e transcrições, revisar o desenho da pesquisa e validar participantes de teste.
 
 O encerramento de coleta é definitivo e preserva os dados históricos. O usuário que já começou pode retomar a visita; novas inscrições ficam bloqueadas pelo banco e pelo site.
+
+## 10. Auditoria de segurança e análise pareada
+
+Foi consolidada a RLS no banco pelo script `20261130235500_consolidar_politicas_rls.sql`, preservando as permissões anteriores. A checagem Supabase de segurança, desempenho e saúde retornou sem alertas após essa migração; testes com identidades reais continuam necessários.
+
+No painel ADM, a análise pareada compara apenas perguntas equivalentes (enunciado, alternativas e modo de seleção), **na mesma obra e para o mesmo participante**. A exportação `tics-comparacao-pareada` não inclui nomes e usa códigos P0001..., mas é pseudonimizada; não deve ser considerada anonimização irreversível. Mudança de alternativa é diferença de percepção, **não demonstra melhora causal**. Para estudos quantitativos, valide o roteiro e metodologia antes da publicação.
+
+A importação de perguntas originais não duplica itens já existentes e mantém a pergunta que cita a descrição apenas depois da audiodescrição.
