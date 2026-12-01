@@ -28,11 +28,11 @@ A publicação da versão de testes em Vercel é independente da publicação Gi
 
 ## Primeiro acesso à administração
 
-O primeiro administrador é ativado em `admin.html` sem inserir manualmente senhas ou tokens no código. O responsável cria sua conta usando e-mail e senha próprios, confirma o endereço se o provedor solicitar, faz login e informa um **código de uso único** entregue por canal privado. A ativação é permitida somente para o endereço previamente autorizado; o banco armazena exclusivamente hashes SHA-256 do código e do e-mail com sal independente. O código em texto simples nunca é publicado no GitHub.
+O acesso administrativo usa Supabase Authentication e a tabela protegida `public.admins`. Os seguintes e-mails estão pré-autorizados no esquema privado do banco: `marceloloiro100cm@gmail.com` e `nikolastnd@gmail.com`. A primeira conta já foi confirmada e liberada; o segundo endereço poderá se cadastrar na própria página `admin.html`, escolher senha com **6 caracteres ou mais**, confirmar o endereço e entrar.
 
-A função `public.activate_museum_admin` chama uma rotina protegida em `private_museum`, verifica a identidade autenticada, a confirmação do e-mail e a condição de utilização única do código, e insere o identificador da conta em `public.admins`. Visitantes anônimos não podem chamá-la. O código não serve para entrar na conta: a senha é escolhida e controlada pela própria pessoa.
+A função protegida `public.ensure_museum_admin()` concede o perfil administrativo **somente ao próprio usuário autenticado** quando seu e-mail está confirmado e corresponde à lista privada. Não existe mais código de ativação nem senha compartilhada. Endereços não autorizados não conseguem acessar as respostas. Contas novas precisam ser verificadas por quem controla a caixa de e-mail, e nunca são inseridas diretamente nas tabelas internas do Supabase Auth.
 
-**Pendente do proprietário:** a verificação por e-mail e a criação de senha exigem ação da pessoa titular do endereço, e a integração GitHub → Vercel continua dependente da autorização da conta GitHub `2026101692-blip` à instalação Vercel. O projeto existente permanece preservado; não criar outra instância na Vercel.
+A sincronização GitHub → Vercel continua dependente da autorização da conta GitHub `2026101692-blip` à instalação Vercel. O projeto Vercel existente deve ser preservado.
 
 ## Galeria pública com registro de respostas (nova implementação)
 
@@ -44,7 +44,7 @@ Os áudios da galeria ficam no bucket `gallery-audio` e são disponibilizados pu
 
 ### Administração e privacidade
 
-**Atenção:** a infraestrutura ainda precisa de uma conta real em Supabase Authentication, vinculada à tabela protegida `public.admins`, para que o painel possa ser acessado. Não há conta administrativa pública, senha padrão ou bypass. Consulte `docs/implantacao.md` e nunca coloque credenciais no GitHub. A instituição deve definir finalidade, base legal, retenção e divulgação do aviso de privacidade antes de usar respostas com pessoas reais; o texto de consentimento da galeria é específico do piloto de usabilidade e não substitui autorização ética da coleta acadêmica formal.
+**Atenção:** o acesso depende de uma conta autenticada, com e-mail confirmado e incluído na lista autorizada. Não há senha padrão nem bypass. Consulte `docs/implantacao.md` e nunca coloque credenciais no GitHub. A instituição deve definir finalidade, base legal, retenção e divulgação do aviso de privacidade antes de usar respostas com pessoas reais; o texto de consentimento da galeria é específico do piloto de usabilidade e não substitui autorização ética da coleta acadêmica formal.
 
 ## Experiência do participante
 
