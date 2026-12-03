@@ -38,6 +38,7 @@ window.supabase={createClient:function(){
   const target=data.gallery_artworks[1];
   data.description_codes=[{code:"A7",artwork_id:target.id,artwork_snapshot:target,created_at:"2026-12-02T12:00:00Z"}];
   data.description_responses=[{id:"response-1",code:"A7",guessed_artwork_id:"obra-1",answers:data.workshop_questions.map(q=>({question_id:q.id,prompt:q.prompt,options:q.options,selections:["A"]}))}];
+  if(location.search.includes("vazio")){data.description_codes=[];data.description_responses=[];}
   function query(table){
     let filters=[],newRows=null,patch=null;
     function run(single){
@@ -221,6 +222,12 @@ try{
     await page.locator(".dashboard-legend summary").first().click();
     assert.equal(await page.locator(".dashboard-legend[open]").count(),1);
     assert.equal(await page.locator(".dashboard-individual[open]").count(),0);
+    await page.goto(host+"estatisticas.html?vazio",{waitUntil:"domcontentloaded"});
+    await page.locator(".dashboard-empty").waitFor();
+    assert.equal(await page.locator(".dashboard-question").count(),5);
+    assert.equal(await page.locator(".dashboard-bar > strong").filter({hasText:"—"}).count(),40);
+    assert.equal(await page.locator(".dashboard-image").count(),0);
+    assert.deepEqual(await page.locator(".dashboard-metrics article > strong").allTextContents(),["0","0","0","—"]);
     assert.equal(errors.length,0,errors.join(" | "));
     console.log("Oficina e apresentador aprovados: "+viewport.width+"px");
     await context.close();
