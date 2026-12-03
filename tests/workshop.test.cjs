@@ -169,4 +169,6 @@ test("Administração unificada: navegação local e edição do acervo/question
 
 test("Exclusão definitiva de perguntas com confirmação",()=>{assert.match(presenter,/data-delete-question/);assert.match(presenter,/window\.confirm\("Excluir definitivamente/);assert.match(presenter,/from\("workshop_questions"\)\.delete\(\)/);});
 
-test("Modalidade e obra escolhida pelo descritor, filtros e exportação",()=>{const js=fs.readFileSync("atividade.js","utf8");assert.match(js,/description_type:modality.value,artwork_id:art.value/);assert.match(presenter,/modalityFilter==="all"\|\|c.description_type===modalityFilter/);assert.match(presenter,/tipo_descricao/);});
+test("Modalidade e obra escolhida pelo descritor, filtros e exportação",()=>{const js=fs.readFileSync("atividade.js","utf8");assert.match(js,/description_type:modality,artwork_id:b.dataset.descriptorArt/);assert.match(presenter,/modalityFilter==="all"\|\|c.description_type===modalityFilter/);assert.match(presenter,/tipo_descricao/);});
+
+test("Percurso do descritor com corredor clássico e revelação",()=>{const js=fs.readFileSync("atividade.js","utf8");assert.match(js,/walkMuseum\(\)/);assert.match(js,/chooseModality\(/);assert.match(js,/prefers-reduced-motion/);assert.match(js,/reveal\("A obra escolhida se revela"\)/);assert.ok(fs.existsSync("assets/museum-corridor.svg"));});
