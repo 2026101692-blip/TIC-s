@@ -209,7 +209,7 @@ try{
     await page.locator('[name="description-type"]').first().waitFor();
     assert.equal(await page.locator('[name="description-type"]').count(),3);
     assert.equal(await page.locator("#descriptor-form").count(),0);
-    await page.locator('[name="description-type"][value="human"]').check();
+    await page.locator('[name="description-type"][value="human"]').click();
     await page.locator("#descriptor-form").waitFor();
     await page.locator("#museum-transition.museum-walking").waitFor();
     assert.equal(await page.locator("[data-descriptor-art]").count(),2);

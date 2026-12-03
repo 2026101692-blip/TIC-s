@@ -20,6 +20,7 @@
 <g transform="translate(600 355) scale(.53)"><use href="#arch"/><use href="#column" x="-330" y="-55"/><use href="#column" x="330" y="-55"/><use href="#statue" x="-255" y="85"/><use href="#statue" x="255" y="85"/></g>
 <g transform="translate(600 300) scale(.88)"><use href="#arch"/><use href="#column" x="-330" y="-55"/><use href="#column" x="330" y="-55"/><use href="#painting" x="-385" y="100"/><use href="#painting" x="385" y="100"/><use href="#statue" x="-250" y="120"/><use href="#statue" x="250" y="120"/></g>
 <g transform="translate(600 220) scale(1.47)"><use href="#arch"/><use href="#column" x="-330" y="-55"/><use href="#column" x="330" y="-55"/></g>
+<g transform="translate(458 350) scale(.45)"><use href="#statue"/></g><g transform="translate(742 350) scale(.45)"><use href="#statue"/></g>
 <g transform="translate(82 413) scale(1.55)"><use href="#statue"/></g><g transform="translate(1118 413) scale(1.55)"><use href="#statue"/></g>
 <g fill="#f4dba0"><ellipse cx="600" cy="105" rx="135" ry="100" fill="url(#glow)"/><path d="M600 0V80" stroke="#b4a27a" stroke-width="4"/><path d="M548 85Q600 63 652 85L641 99H559Z" fill="#c09a53" stroke="#6c502d" stroke-width="3"/><ellipse cx="600" cy="99" rx="42" ry="5" fill="#fff0ba"/><ellipse cx="600" cy="234" rx="85" ry="68" fill="url(#glow)"/><path d="M573 222H627L621 230H579Z" fill="#c6a76a"/><ellipse cx="600" cy="230" rx="21" ry="3"/></g>
 <rect width="1200" height="800" fill="url(#vignette)"/>
