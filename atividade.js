@@ -2,7 +2,7 @@
 "use strict";
 const root=document.getElementById("app"),api=window.MUSEUM_API;
 if(!root||!api)return;
-const db=api.client,esc=api.escape,store="tics-description-response-v2",descStore="tics-description-card-v2";
+const db=api.client,esc=api.escape,store="tics-description-response-v3",descStore="tics-description-card-v3";
 let busy=false,session=null;
 const curtain=document.getElementById("museum-transition");
 let entranceTimer;

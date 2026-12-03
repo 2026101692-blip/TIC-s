@@ -1,10 +1,11 @@
 (function(){
   "use strict";
-  const root=document.getElementById("admin-root"),api=window.MUSEUM_API;
+  const host=document.getElementById("admin-root"),api=window.MUSEUM_API;
+  let root=host, activeTab=location.hash==="#estatisticas"?"stats":location.hash==="#configuracoes"||/\/apresentador\.html$/.test(location.pathname)?"config":"stats", configData=null;
   if(!root||!api)return;
   const db=api.client,esc=api.escape,order=["colega","chatgpt","museologica"];
   let data=null,logged=false,working=false;
-  const statisticsPage=/\/estatisticas\.html$/.test(window.location.pathname);
+  const statisticsPage=true;
   // Temporariamente, apenas a primeira descrição é publicada nos relatórios.
   const visibleStages=["colega"];
   const visibleStage=stage=>visibleStages.includes(stage);
@@ -25,7 +26,7 @@
       check=await db.from("admins").select("user_id").eq("user_id",user.id).maybeSingle();
       if(check.error||!check.data)throw Error("Não foi possível confirmar o acesso.");
     }
-    logged=true;await refresh();
+    logged=true;mountPanel();await refresh();
   }
   async function init(){
     if(!api.configured){root.innerHTML=eText("Banco de dados não configurado.");return;}
@@ -37,7 +38,7 @@
     login();
   }
   function login(message){
-    logged=false;
+    logged=false;root=host;configData=null;reportData=null;
     root.innerHTML='<section class="admin-login"><h1>Painel do apresentador</h1><div class="admin-card">'+
       '<p>Entre com uma conta administrativa autorizada para configurar a oficina e consultar os resultados da oficina.</p>'+
       '<form id="presenter-login" class="admin-form">'+
@@ -68,26 +69,58 @@
     }
     return result;
   }
+  function mountPanel(){
+    host.innerHTML='<div class="admin-heading unified-heading"><div><span class="dashboard-kicker">Museu das Percepções · Administração</span><h1>Painel da oficina</h1></div><div class="museum-actions"><a href="./" class="museum-btn secondary small">Visitar museu</a><button id="panel-logout" class="museum-btn secondary small">Sair</button></div></div><nav class="unified-tabs" aria-label="Administração da oficina"><button type="button" data-panel-tab="stats">Estatísticas</button><button type="button" data-panel-tab="config">Configurações da Oficina</button></nav><div id="panel-notice" role="status" hidden></div><div id="panel-content"></div>';
+    root=host.querySelector("#panel-content");
+    host.querySelector("#panel-logout").onclick=async()=>{await db.auth.signOut();login();};
+    host.querySelectorAll("[data-panel-tab]").forEach(b=>b.onclick=()=>switchTab(b.dataset.panelTab));
+    updateTabs();
+  }
+  function updateTabs(){host.querySelectorAll("[data-panel-tab]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.panelTab===activeTab)));}
+  function switchTab(tab){if(working||tab===activeTab)return;activeTab=tab;history.replaceState(null,"",tab==="config"?"#configuracoes":"#estatisticas");updateTabs();if(configData&&reportData)drawPanel();else refresh();}
+  function drawPanel(){if(activeTab==="stats")renderCodeReport();else renderConfig();}
+  function panelNotice(message,bad=false){const el=host.querySelector("#panel-notice");if(el){el.className=bad?"museum-error":"museum-success";el.textContent=message;el.hidden=false;}}
   async function refresh(){
     if(!logged)return;
-    loading("Atualizando dados da oficina…");
-    if(statisticsPage){try{await codeReport();}catch(e){root.innerHTML=eText(err(e));}return;}
-    try{
-      const [settings,stages,questions,artworks,sessions,answers,guesses]=await Promise.all([
-        db.from("workshop_settings").select("*").eq("singleton",1).single(),
-        every("workshop_stages"),every("workshop_questions"),every("gallery_artworks"),
-        every("workshop_sessions"),every("workshop_answers"),every("workshop_guesses")
-      ]);
-      if(settings.error)throw settings.error;
-      data={settings:settings.data,stages:stages.sort((a,b)=>a.position-b.position),
-        questions:questions.sort((a,b)=>a.position-b.position),artworks:artworks.sort((a,b)=>a.position-b.position),
-        sessions:sessions.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))),
-        answers,guesses};
-      data.participantNumbers=new Map(data.sessions.slice().sort((a,b)=>String(a.created_at).localeCompare(String(b.created_at))||String(a.id).localeCompare(String(b.id))).map((session,i)=>[session.id,i+1]));
-      render();
-    }catch(error){root.innerHTML='<div class="admin-card">'+eText("Não foi possível carregar: "+err(error))+
-      '<button type="button" id="reload" class="museum-btn">Tentar novamente</button></div>';
-      root.querySelector("#reload").onclick=refresh;}
+    try{const [codes,responses,artworks,questions]=await Promise.all([every("description_codes"),every("description_responses"),every("gallery_artworks"),every("workshop_questions")]);
+      configData={artworks:artworks.sort((a,b)=>a.position-b.position||String(a.id).localeCompare(String(b.id))),questions:questions.sort((a,b)=>a.position-b.position||String(a.id).localeCompare(String(b.id)))};
+      reportData={codes,responses,artworks,questions:configData.questions.filter(q=>q.active)};drawPanel();
+    }catch(e){panelNotice("Não foi possível atualizar: "+err(e),true);if(!configData)root.innerHTML='<button id="reload" class="museum-btn">Tentar novamente</button>';root.querySelector("#reload")?.addEventListener("click",refresh);}
+  }
+  let configSearch="",configShow="active",questionEdit=null,configSection="images";
+  async function saveConfig(fn,message){if(working)return;working=true;const buttons=[...root.querySelectorAll("button")];buttons.forEach(b=>b.disabled=true);try{await fn();await refresh();panelNotice(message);}catch(e){panelNotice(err(e),true);}finally{working=false;buttons.forEach(b=>b.disabled=false);}}
+  async function checked(query){const r=await query;if(r.error)throw r.error;return r.data;}
+  function configPicture(w){return w.image_path?db.storage.from("gallery-images").getPublicUrl(w.image_path).data.publicUrl:w.image_url;}
+  function renderConfig(){
+    const {artworks,questions}=configData,activeImages=artworks.filter(w=>w.active).length,activeQs=questions.filter(q=>q.active).length;
+    const filtered=artworks.filter(w=>(configShow==="all"||(configShow==="active"?w.active:!w.active))&&String(w.title).toLowerCase().includes(configSearch.toLowerCase()));
+    const imageCards=filtered.map(w=>'<article class="config-image"><img loading="lazy" src="'+esc(configPicture(w))+'" alt=""><div><strong>'+esc(w.title)+'</strong><small>'+(w.active?"Visível na oficina":"Arquivada")+'</small></div><button type="button" class="museum-btn secondary small" data-toggle-image="'+esc(w.id)+'">'+(w.active?"Retirar":"Reativar")+'</button></article>').join("");
+    const questionCards=questions.map(q=>'<article class="config-question"><div class="config-question-title"><span class="config-qnum">'+q.position+'</span><div><strong>'+esc(q.prompt)+'</strong><small>'+(q.active?"Ativa":"Arquivada")+' · '+(q.multiple?"Múltipla escolha":"Escolha única")+' · '+q.options.length+' alternativas</small></div></div><div class="config-actions"><button type="button" class="museum-btn secondary small" data-edit-question="'+esc(q.id)+'">Editar</button><button type="button" class="museum-btn secondary small" data-toggle-question="'+esc(q.id)+'">'+(q.active?"Retirar":"Reativar")+'</button></div></article>').join("");
+    root.innerHTML='<section class="admin-card config-overview"><div><h2>Prepare sua oficina</h2><p>Escolha as imagens e personalize o questionário. As alterações valem para novos códigos; os anteriores conservam a versão original.</p></div><div class="config-ready"><strong>'+activeImages+'</strong> imagens ativas <strong>'+activeQs+'</strong> perguntas ativas <span>'+(activeImages>=2&&activeQs>0?"Pronta para participação":"Adicione pelo menos 2 imagens e 1 pergunta")+'</span></div></section><div class="config-tabs"><button data-config-section="images" aria-pressed="'+(configSection==="images")+'">Acervo de imagens</button><button data-config-section="questions" aria-pressed="'+(configSection==="questions")+'">Perguntas da oficina</button></div>'+
+      (configSection==="images"?'<section class="admin-card config-section"><h2>Acervo de imagens</h2><p>Envie uma ou várias imagens. Elas serão incluídas na escolha aleatória e na galeria de respostas. Retirar uma imagem preserva as pesquisas anteriores.</p><form id="config-upload" class="config-upload"><label for="config-files"><strong>Adicionar imagens</strong><small>JPG, PNG, WebP ou GIF · até 10 MB por arquivo</small></label><input id="config-files" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple required><button type="submit" class="museum-btn">Enviar imagens</button></form><div class="config-image-tools"><div class="field"><label for="config-search">Buscar imagem</label><input id="config-search" value="'+esc(configSearch)+'" placeholder="Nome da imagem"></div><div class="field"><label for="config-show">Exibir</label><select id="config-show">'+[["active","Ativas"],["archived","Arquivadas"],["all","Todas"]].map(([k,v])=>'<option value="'+k+'" '+(configShow===k?"selected":"")+'>'+v+'</option>').join("")+'</select></div></div><div class="config-images">'+(imageCards||'<p>Nenhuma imagem neste filtro.</p>')+'</div></section>':'<section class="admin-card config-section"><div class="dashboard-section-head"><div><h2>Perguntas da oficina</h2><p>Crie, edite e organize as perguntas. Use a posição para definir a ordem. Perguntas retiradas não aparecem em novos questionários.</p></div><button id="new-question" class="museum-btn small">+ Nova pergunta</button></div><div id="config-question-editor"></div><div class="config-questions">'+(questionCards||'<p>Nenhuma pergunta cadastrada.</p>')+'</div></section>');
+    root.querySelectorAll("[data-config-section]").forEach(b=>b.onclick=()=>{configSection=b.dataset.configSection;questionEdit=null;renderConfig();});
+    if(configSection==="images"){
+      root.querySelector("#config-search").onchange=e=>{configSearch=e.target.value;renderConfig();};
+      root.querySelector("#config-show").onchange=e=>{configShow=e.target.value;renderConfig();};
+      root.querySelectorAll("[data-toggle-image]").forEach(b=>b.onclick=()=>{const w=artworks.find(x=>x.id===b.dataset.toggleImage);if(!w)return;if(w.active&&activeImages<=2){panelNotice("Mantenha pelo menos duas imagens ativas para a atividade.",true);return;}saveConfig(()=>checked(db.from("gallery_artworks").update({active:!w.active}).eq("id",w.id)),w.active?"Imagem retirada da oficina.":"Imagem reativada.");});
+      root.querySelector("#config-upload").onsubmit=e=>{e.preventDefault();const files=[...root.querySelector("#config-files").files];if(!files.length)return;
+        if(files.some(f=>!["image/jpeg","image/png","image/webp","image/gif"].includes(f.type)||f.size>10*1024*1024)){panelNotice("Selecione imagens nos formatos permitidos, com até 10 MB cada.",true);return;}
+        saveConfig(async()=>{let pos=Math.max(0,...artworks.map(w=>w.position));let sent=0;for(const file of files){const id="obra-"+crypto.randomUUID(),ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/gif":"gif"}[file.type],path="oficina/"+id+"."+ext;try{await checked(db.storage.from("gallery-images").upload(path,file,{contentType:file.type,upsert:false}));const title=file.name.replace(/\.[^.]+$/,"").trim().slice(0,140)||"Imagem "+(pos+1);await checked(db.from("gallery_artworks").insert({id,title,image_url:db.storage.from("gallery-images").getPublicUrl(path).data.publicUrl,image_path:path,position:++pos,active:true}));sent++;}catch(e){await db.storage.from("gallery-images").remove([path]);throw Error(sent+" imagem(ns) enviada(s). Falha em "+file.name+": "+err(e));}}configShow="active";configSearch="";},"Imagens adicionadas ao acervo.");};
+    }else{
+      root.querySelector("#new-question").onclick=()=>{questionEdit="new";drawEditor();};
+      root.querySelectorAll("[data-edit-question]").forEach(b=>b.onclick=()=>{questionEdit=b.dataset.editQuestion;drawEditor();});
+      root.querySelectorAll("[data-toggle-question]").forEach(b=>b.onclick=()=>{const q=questions.find(x=>x.id===b.dataset.toggleQuestion);if(q.active&&activeQs<=1){panelNotice("Mantenha pelo menos uma pergunta ativa.",true);return;}saveConfig(()=>checked(db.from("workshop_questions").update({active:!q.active}).eq("id",q.id)),q.active?"Pergunta retirada.":"Pergunta reativada.");});
+      if(questionEdit)drawEditor();
+    }
+  }
+  function drawEditor(){
+    const holder=root.querySelector("#config-question-editor");if(!holder)return;const q=configData.questions.find(x=>x.id===questionEdit),opts=q?q.options.map(o=>o.text):["",""];
+    holder.innerHTML='<form id="config-question-form" class="config-editor"><h3>'+(q?"Editar pergunta":"Cadastrar pergunta")+'</h3><div class="field"><label for="config-prompt">Enunciado</label><textarea id="config-prompt" required minlength="5" maxlength="1000">'+esc(q?.prompt||"")+'</textarea></div><div class="config-editor-fields"><div class="field"><label for="config-position">Posição</label><input id="config-position" type="number" min="1" max="999" required value="'+(q?.position||Math.max(0,...configData.questions.map(x=>x.position))+1)+'"></div><div class="field"><label for="config-multiple">Tipo de resposta</label><select id="config-multiple"><option value="true" '+(q?.multiple!==false?"selected":"")+'>Múltipla escolha</option><option value="false" '+(q?.multiple===false?"selected":"")+'>Escolha única</option></select></div></div><div class="field"><label>Alternativas</label><div id="config-options"></div><button type="button" id="add-option" class="museum-btn secondary small">+ Adicionar alternativa</button></div><div class="config-actions"><button type="submit" class="museum-btn">Salvar pergunta</button><button id="cancel-question" type="button" class="museum-btn secondary">Cancelar</button></div></form>';
+    const list=holder.querySelector("#config-options");function append(value){if(list.children.length>=12)return;const row=document.createElement("div");row.className="config-option";row.innerHTML='<span></span><input required maxlength="400" placeholder="Texto da alternativa"><button type="button" class="museum-btn secondary small" aria-label="Remover alternativa">×</button>';row.querySelector("input").value=value;row.querySelector("button").onclick=()=>{if(list.children.length>2){row.remove();number();}};list.append(row);number();}
+    function number(){[...list.children].forEach((row,i)=>{row.querySelector("span").textContent=String.fromCharCode(65+i);row.querySelector("input").setAttribute("aria-label","Alternativa "+String.fromCharCode(65+i));});}
+    opts.forEach(append);holder.querySelector("#add-option").onclick=()=>append("");holder.querySelector("#cancel-question").onclick=()=>{questionEdit=null;holder.innerHTML="";};
+    holder.querySelector("form").onsubmit=e=>{e.preventDefault();const options=[...list.querySelectorAll("input")].map((i,n)=>({code:String.fromCharCode(65+n),text:i.value.trim()}));if(options.some(o=>!o.text)){panelNotice("Preencha todas as alternativas.",true);return;}const payload={prompt:holder.querySelector("#config-prompt").value.trim(),position:Number(holder.querySelector("#config-position").value),multiple:holder.querySelector("#config-multiple").value==="true",options};if(payload.prompt.length<5){panelNotice("Informe um enunciado com pelo menos cinco caracteres.",true);return;}saveConfig(async()=>{await checked(q?db.from("workshop_questions").update(payload).eq("id",q.id):db.from("workshop_questions").insert({...payload,active:true}));questionEdit=null;},"Pergunta salva.");};
+    holder.scrollIntoView({block:"nearest"});
   }
 
   let codeFilter="all", artworkFilter="all", reportData=null;
@@ -135,9 +168,9 @@
       return '<details class="dashboard-image"><summary>'+picture(cs[0].artwork_snapshot||images.get(id))+'<div class="dashboard-image-name"><strong>'+esc(label(id))+'</strong><small>'+cs.length+' código(s) · '+rr.filter(r=>r.answers).length+' respostas</small></div><span class="dashboard-image-rate"><strong>'+percent(ok,done.length)+'</strong><small>'+ok+'/'+done.length+' acertos</small></span></summary><div class="dashboard-detail">'+cs.map(c=>codeRows(c,rr.filter(r=>r.code===c.code))).join("")+'</div></details>';
     }).join("");
     const individual='<details class="dashboard-individual"><summary><strong>Respostas individuais</strong><span>'+rows.length+' participações</span></summary><div class="dashboard-detail"><div class="presenter-table-wrap"><table class="presenter-table"><thead><tr><th>Participante</th><th>Código</th><th>Imagem original</th><th>Respostas</th><th>Imagem escolhida</th><th>Resultado</th></tr></thead><tbody>'+rows.map(r=>'<tr><th>Participante '+participantNumbers.get(r.id)+'</th><td>'+esc(r.code)+'</td><td>'+picture(byCode.get(r.code)?.artwork_snapshot)+esc(label(byCode.get(r.code)?.artwork_id))+'</td><td>'+esc((r.answers||[]).map((q,j)=>"Q"+(j+1)+": "+q.selections.join(", ")).join(" | ")||"Pendente")+'</td><td>'+picture(images.get(r.guessed_artwork_id))+esc(label(r.guessed_artwork_id))+'</td><td>'+(!r.guessed_artwork_id?"Pendente":r.guessed_artwork_id===byCode.get(r.code)?.artwork_id?"Correta":"Diferente")+'</td></tr>').join("")+'</tbody></table></div>'+(rows.length?'':'<p>Nenhuma participação registrada.</p>')+'</div></details>';
-    root.innerHTML='<div class="admin-heading"><div><span class="dashboard-kicker">Museu das Percepções · Pesquisa</span><h1>Estatísticas · Audiodescrição</h1><p>Uma visão consolidada das respostas e da identificação das imagens.</p></div><div class="museum-actions"><button class="museum-btn secondary small" id="refresh-codes">Atualizar</button><button class="museum-btn small" id="export-codes">Exportar CSV</button><a href="apresentador.html" class="museum-btn secondary small">Configuração / histórico</a><button class="museum-btn secondary small" id="logout-codes">Sair</button></div></div><div class="dashboard-shell"><section class="admin-card dashboard-filters"><div class="field"><label for="artwork-filter">Imagem original</label><select id="artwork-filter"><option value="all">Todas as imagens</option>'+[...new Set(codes.map(c=>c.artwork_id))].map(id=>'<option value="'+esc(id)+'" '+(id===artworkFilter?'selected':'')+'>'+esc(label(id))+'</option>').join("")+'</select></div><div class="field"><label for="code-filter">Código</label><select id="code-filter"><option value="all">Todos os códigos</option>'+codes.filter(c=>artworkFilter==="all"||c.artwork_id===artworkFilter).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).map(c=>'<option value="'+esc(c.code)+'" '+(c.code===codeFilter?'selected':'')+'>'+esc(c.code+' — '+label(c.artwork_id))+'</option>').join("")+'</select></div><button class="museum-btn secondary small" id="clear-filters">Limpar filtros</button></section>'+metrics+'<section class="admin-card dashboard-section"><div class="dashboard-section-head"><div><h2>Questionário de percepção</h2><p>Uma visualização por questão. Barras mostram o percentual dos respondentes que marcaram cada alternativa; múltipla escolha pode somar mais de 100%.</p></div></div><div class="dashboard-grid">'+charts+'</div></section><section class="admin-card dashboard-section"><div class="dashboard-section-head"><div><h2>Imagens descritas</h2><p>Expanda uma imagem para consultar seus códigos e as escolhas dos respondentes.</p></div>'+(groups.size?'<button class="museum-btn secondary small" id="toggle-images">Expandir todas</button>':'')+'</div><div class="dashboard-images">'+(groupHtml||'<div class="dashboard-empty"><strong>Nenhuma imagem descrita</strong><p>As imagens e seus resultados aparecerão aqui após o início da atividade.</p></div>')+'</div></section><section class="admin-card dashboard-section">'+individual+'</section></div>';
+    root.innerHTML='<div class="admin-heading"><div><span class="dashboard-kicker">Museu das Percepções · Pesquisa</span><h1>Estatísticas · Audiodescrição</h1><p>Uma visão consolidada das respostas e da identificação das imagens.</p></div><div class="museum-actions"><button class="museum-btn secondary small" id="refresh-codes">Atualizar</button><button class="museum-btn small" id="export-codes">Exportar CSV</button></div></div><div class="dashboard-shell"><section class="admin-card dashboard-filters"><div class="field"><label for="artwork-filter">Imagem original</label><select id="artwork-filter"><option value="all">Todas as imagens</option>'+[...new Set(codes.map(c=>c.artwork_id))].map(id=>'<option value="'+esc(id)+'" '+(id===artworkFilter?'selected':'')+'>'+esc(label(id))+'</option>').join("")+'</select></div><div class="field"><label for="code-filter">Código</label><select id="code-filter"><option value="all">Todos os códigos</option>'+codes.filter(c=>artworkFilter==="all"||c.artwork_id===artworkFilter).sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).map(c=>'<option value="'+esc(c.code)+'" '+(c.code===codeFilter?'selected':'')+'>'+esc(c.code+' — '+label(c.artwork_id))+'</option>').join("")+'</select></div><button class="museum-btn secondary small" id="clear-filters">Limpar filtros</button></section>'+metrics+'<section class="admin-card dashboard-section"><div class="dashboard-section-head"><div><h2>Questionário de percepção</h2><p>Uma visualização por questão. Barras mostram o percentual dos respondentes que marcaram cada alternativa; múltipla escolha pode somar mais de 100%.</p></div></div><div class="dashboard-grid">'+charts+'</div></section><section class="admin-card dashboard-section"><div class="dashboard-section-head"><div><h2>Imagens descritas</h2><p>Expanda uma imagem para consultar seus códigos e as escolhas dos respondentes.</p></div>'+(groups.size?'<button class="museum-btn secondary small" id="toggle-images">Expandir todas</button>':'')+'</div><div class="dashboard-images">'+(groupHtml||'<div class="dashboard-empty"><strong>Nenhuma imagem descrita</strong><p>As imagens e seus resultados aparecerão aqui após o início da atividade.</p></div>')+'</div></section><section class="admin-card dashboard-section">'+individual+'</section></div>';
     root.querySelector("#refresh-codes").onclick=refresh;
-    root.querySelector("#logout-codes").onclick=async()=>{await db.auth.signOut();login();};
+
     root.querySelector("#artwork-filter").onchange=e=>{artworkFilter=e.target.value;codeFilter="all";renderCodeReport();};
     root.querySelector("#code-filter").onchange=e=>{codeFilter=e.target.value;renderCodeReport();};
     root.querySelector("#clear-filters").onclick=()=>{artworkFilter=codeFilter="all";renderCodeReport();};
