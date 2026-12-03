@@ -153,21 +153,22 @@ try{
     }
     await page.goto(host+"apresentador.html",{waitUntil:"domcontentloaded"});
     await page.locator(".presenter-setup").waitFor();
-    assert.equal(await page.locator(".presenter-media-item").count(),3);
+    assert.equal(await page.locator(".presenter-media-item").count(),1);
     assert.equal(await page.locator("audio, input[accept*=audio]").count(),0);
     assert.doesNotMatch(await page.locator(".presenter-setup").textContent(),/áudio|transcrição/i);
-    assert.equal(await page.locator(".presenter-result").count(),3);
+    assert.equal(await page.locator(".presenter-result").count(),1);
     assert.equal(await page.locator("[data-question-form]").count(),5);
-    assert.equal(await page.locator(".presenter-question-stats").count(),15);
+    assert.equal(await page.locator(".presenter-question-stats").count(),5);
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Participante 1/);
     assert.doesNotMatch(await page.locator(".presenter-table-wrap").textContent(),/Pessoa teste/);
     await page.goto(host+"estatisticas.html",{waitUntil:"domcontentloaded"});
     await page.locator(".stats-compare").waitFor();
-    assert.equal(await page.locator(".stats-overview article").count(),3);
+    assert.equal(await page.locator(".stats-overview article").count(),1);
     assert.equal(await page.locator(".stats-question").count(),5);
-    await page.locator('[data-stage-filter="chatgpt"]').click();
     assert.equal(await page.locator(".presenter-result:visible").count(),1);
-    assert.match(await page.locator(".presenter-result:visible").textContent(),/gerada por IA/);
+    assert.match(await page.locator(".presenter-result:visible h3").textContent(),/^Audiodescrição$/);
+    assert.doesNotMatch(await page.locator("#admin-root").textContent(),/gerada por IA|museológica/i);
+    assert.equal(await page.locator(".presenter-table thead th").count(),2);
     assert.equal(errors.length,0,errors.join(" | "));
     console.log("Oficina e apresentador aprovados: "+viewport.width+"px");
     await context.close();

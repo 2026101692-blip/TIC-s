@@ -5,8 +5,10 @@
   const db=api.client,esc=api.escape,order=["colega","chatgpt","museologica"];
   let data=null,logged=false,working=false;
   const statisticsPage=/\/estatisticas\.html$/.test(window.location.pathname);
-  let selectedStage="all";
-  const stageNames={colega:"1. Audiodescrição",chatgpt:"2. Audiodescrição gerada por IA",museologica:"3. Audiodescrição museológica"};
+  // Temporariamente, apenas a primeira descrição é publicada nos relatórios.
+  const visibleStages=["colega"];
+  const visibleStage=stage=>visibleStages.includes(stage);
+  const stageNames={colega:"Audiodescrição",chatgpt:"2. Audiodescrição gerada por IA",museologica:"3. Audiodescrição museológica"};
   const stageName=stage=>stageNames[stage]||"Descrição";
   const err=e=>api.errorMessage(e);
   const eText=t=>'<div class="museum-error" role="alert">'+esc(t)+'</div>';
@@ -88,7 +90,7 @@
   }
   function counts(){
     const a=data.answers,g=data.guesses,correct=data.settings.correct_artwork_id;
-    return data.stages.map(stage=>{
+    return data.stages.filter(st=>visibleStage(st.stage)).map(stage=>{
       const aa=a.filter(x=>x.stage===stage.stage);
       const gg=g.filter(x=>x.stage===stage.stage);
       const hits=correct?gg.filter(x=>x.artwork_id===correct).length:0;
@@ -115,12 +117,12 @@
       '<option value="'+esc(w.id)+'" '+(w.id===settings.correct_artwork_id?'selected':'')+'>'+esc(w.title)+' — '+esc(w.artist||"")+'</option>').join("");
     const activeQuestions=data.questions.filter(x=>x.active);
     return '<section class="admin-card presenter-setup"><h2>Preparação da oficina</h2>'+
-      '<p>As três rodadas usam o mesmo questionário e o mesmo conjunto de obras para que as respostas sejam comparáveis. As descrições são realizadas presencialmente. O gabarito só é visível nesta página e pode ser informado depois, se ainda não estiver definido.</p>'+
+      '<p>A oficina utiliza o questionário de percepção e o conjunto de obras cadastradas. As descrições são realizadas presencialmente. O gabarito só é visível nesta página e pode ser informado depois, se ainda não estiver definido.</p>'+
       (locked?'<div class="museum-note">Já existem participantes registrados. O questionário e as descrições estão preservados. Se o gabarito ainda não foi definido, você pode cadastrá-lo uma única vez.</div>':'')+
-      '<form id="workshop-target-form" class="admin-form"><div class="field"><label for="workshop-target">Qual é a obra correta nas três rodadas?</label>'+
+      '<form id="workshop-target-form" class="admin-form"><div class="field"><label for="workshop-target">Qual é a obra correta da oficina?</label>'+
       '<select id="workshop-target" required '+(targetLocked?'disabled':'')+'><option value="">Selecione a obra correta…</option>'+options+'</select></div>'+
       (!targetLocked?'<button type="submit" class="museum-btn small">Salvar obra correta</button>':'')+'</form>'+
-      '<h3>Etapas da oficina</h3><div class="presenter-media-grid">'+data.stages.map((x,i)=>
+      '<h3>Etapas da oficina</h3><div class="presenter-media-grid">'+data.stages.filter(x=>visibleStage(x.stage)).map((x,i)=>
         '<article class="admin-card presenter-media-item"><h4>'+esc(stageName(x.stage))+'</h4><p>Escuta '+(i+1)+'</p></article>'
       ).join("")+'</div>'+
       '<h3>Questionário de percepção ('+activeQuestions.length+' questões)</h3>'+
@@ -132,23 +134,23 @@
       '<div class="admin-divider"></div><h3>Liberação</h3>'+
       '<p>'+dataBadge(data.stages.every(x=>x.active),"Oficina publicada","Oficina não publicada")+'</p>'+
       (!locked?'<button type="button" id="workshop-publish" class="museum-btn" '+(!configured()?'disabled':'')+'>'+
-        (data.stages.every(x=>x.active)?"Oficina já liberada":"Liberar três rodadas para participantes")+'</button>':'')+
+        (data.stages.every(x=>x.active)?"Oficina já liberada":"Liberar oficina para participantes")+'</button>':'')+
       '<p class="field-help">A oficina pode ser liberada antes da definição do gabarito. A primeira participação preserva o questionário. A obra correta pode ser definida posteriormente, se ainda não cadastrada.</p></section>';
   }
   function anonymousLabel(sessionId){return "Participante "+(data.participantNumbers.get(sessionId)||"?");}
   function summaryHtml(){
     const sums=counts(),correct=data.settings.correct_artwork_id;
     const lookup=new Map(data.artworks.map(w=>[w.id,w]));
-    const finished=data.sessions.filter(sess=>order.every(step=>data.guesses.some(g=>g.session_id===sess.id&&g.stage===step))).length;
+    const finished=data.sessions.filter(sess=>visibleStages.every(step=>data.guesses.some(g=>g.session_id===sess.id&&g.stage===step))).length;
+    const visibleAnswers=data.answers.filter(x=>visibleStage(x.stage));
     return '<section class="admin-card presenter-report"><h2>Estatísticas do apresentador</h2>'+
       '<div class="presenter-metrics"><article><strong>'+data.sessions.length+'</strong><span>Participantes registrados</span></article>'+
-      '<article><strong>'+finished+'</strong><span>Participações concluídas</span></article>'+
-      '<article><strong>'+data.answers.length+'</strong><span>Questionários preenchidos</span></article></div>'+
-      '<p class="field-help">Percentuais de acerto consideram apenas quem concluiu a escolha daquela rodada; seleções de percepção podem ser múltiplas.</p>'+
+      '<article><strong>'+finished+'</strong><span>Escolhas concluídas</span></article>'+
+      '<article><strong>'+visibleAnswers.length+'</strong><span>Questionários preenchidos</span></article></div>'+
+      '<p class="field-help">Percentuais de acerto consideram apenas quem concluiu a escolha da audiodescrição exibida; seleções de percepção podem ser múltiplas.</p>'+
       (statisticsPage?comparisonHtml(sums):"")+
-      (statisticsPage?'<nav class="stats-tabs" aria-label="Filtrar por descrição">'+[["all","Todas"],...order.map(k=>[k,stageName(k)])].map(([k,label])=>'<button type="button" class="museum-btn small secondary" data-stage-filter="'+k+'" aria-pressed="'+(selectedStage===k)+'">'+esc(label)+'</button>').join("")+'</nav>':"")+
-      '<div class="presenter-report-grid'+(statisticsPage?' stats-detail-grid':'')+'">'+sums.map(item=>
-        '<article class="presenter-result" data-result-stage="'+esc(item.stage)+'" '+(statisticsPage&&selectedStage!=="all"&&selectedStage!==item.stage?'hidden':'')+'><h3>'+esc(item.label)+'</h3>'+
+      '<div class="presenter-report-grid stats-single">'+sums.map(item=>
+        '<article class="presenter-result" data-result-stage="'+esc(item.stage)+'"><h3>'+esc(item.label)+'</h3>'+
         '<p><strong>'+item.answers+'</strong> questionários · <strong>'+item.guesses+'</strong> escolhas</p>'+
 
         '<p class="presenter-hit">'+(item.rate===null?(correct?'Nenhuma escolha registrada':'Gabarito ainda não definido'):item.rate+'% de identificação correta ('+item.hits+'/'+item.guesses+')')+'</p>'+
@@ -167,9 +169,9 @@
       ).join("")+'</div>'+
       '<div class="museum-actions"><button type="button" id="presenter-csv" class="museum-btn secondary">Exportar respostas em CSV</button></div>'+
       '<h3>Participações individuais</h3><div class="presenter-table-wrap"><table class="presenter-table"><thead><tr><th>Participante</th>'+
-      data.stages.map(st=>'<th>'+esc(stageName(st.stage))+'</th>').join("")+'</tr></thead><tbody>'+
+      data.stages.filter(st=>visibleStage(st.stage)).map(st=>'<th>'+esc(stageName(st.stage))+'</th>').join("")+'</tr></thead><tbody>'+
       data.sessions.map(sess=>'<tr><th>'+esc(anonymousLabel(sess.id))+'</th>'+
-        order.map(step=>{
+        visibleStages.map(step=>{
           const guess=data.guesses.find(g=>g.session_id===sess.id&&g.stage===step);
           const answer=data.answers.find(a=>a.session_id===sess.id&&a.stage===step);
           const codes=answer?(answer.answers||[]).map((q,i)=>"Q"+(i+1)+": "+(q.selections||[]).join(", ")).join(" | "):"";
@@ -183,13 +185,13 @@
   function comparisonHtml(sums){
     const active=data.questions.filter(q=>q.active);
     const colors=["#317353","#476da5","#a46a35"];
-    return '<section class="stats-compare"><h3>Comparação das três descrições</h3><p class="field-help">Questões da versão atual. Cada barra representa a proporção de participantes que marcou a alternativa entre os que responderam àquela pergunta. As opções são cumulativas e podem somar mais de 100%. Sem respostas, a porcentagem não é calculada.</p>'+
-      '<div class="stats-overview">'+sums.map((item,i)=>'<article><span style="color:'+colors[i]+'">'+esc(item.label)+'</span><strong>'+item.answers+'</strong><small>questionários · '+item.guesses+' escolhas</small><small>'+ (item.rate===null?'Identificação: sem dados ou gabarito':'Identificação correta: '+item.rate+'%')+'</small></article>').join("")+'</div>'+
+    return '<section class="stats-compare"><h3>Visão geral da audiodescrição</h3><p class="field-help">Questões da versão atual. Cada barra representa a proporção de participantes que marcou a alternativa entre os que responderam àquela pergunta. As opções são cumulativas e podem somar mais de 100%. Sem respostas, a porcentagem não é calculada.</p>'+
+      '<div class="stats-overview stats-single">'+sums.map((item,i)=>'<article><span style="color:'+colors[i]+'">'+esc(item.label)+'</span><strong>'+item.answers+'</strong><small>questionários · '+item.guesses+' escolhas</small><small>'+ (item.rate===null?'Identificação: sem dados ou gabarito':'Identificação correta: '+item.rate+'%')+'</small></article>').join("")+'</div>'+
       active.map((q,i)=>'<details class="stats-question" '+(i===0?'open':'')+'><summary>Questão '+(i+1)+' · '+esc(q.prompt)+'</summary><div class="stats-question-body">'+(q.options||[]).map(o=>
         '<div class="stats-option"><strong>'+esc(o.code)+' — '+esc(o.text)+'</strong>'+
         sums.map((item,j)=>{const total=item.questionTotals.get(String(q.id))||0,n=item.options.get(String(q.id)+"::"+o.code)||0,pct=total?Math.round(n/total*100):0;
           return '<div class="stats-series"><span>'+esc(item.label)+'</span><div class="presenter-track" aria-hidden="true"><i style="width:'+pct+'%;background:'+colors[j]+'"></i></div><strong>'+(total?pct+'% ('+n+'/'+total+')':'Sem respostas')+'</strong></div>';}).join("")+'</div>').join("")+'</div></details>').join("")+
-      '</section><h3>Detalhamento por descrição</h3><p class="field-help">Inclui versões anteriores separadas por pergunta, sem misturar alternativas de versões distintas.</p>';
+      '</section><h3>Detalhamento da audiodescrição</h3><p class="field-help">Inclui versões anteriores separadas por pergunta, sem misturar alternativas de versões distintas.</p>';
   }
   function parseOptions(raw){
     const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),seen=new Set();
@@ -203,7 +205,7 @@
   }
   function csvExport(){
     const lookup=new Map(data.artworks.map(w=>[w.id,w.title])),line=[["participante_anonimo","etapa","questionario","escolha","acertou"]];
-    data.sessions.forEach(sess=>order.forEach(step=>{
+    data.sessions.forEach(sess=>visibleStages.forEach(step=>{
       const a=data.answers.find(x=>x.session_id===sess.id&&x.stage===step);
       const g=data.guesses.find(x=>x.session_id===sess.id&&x.stage===step);
       if(!a&&!g)return;
@@ -219,7 +221,7 @@
   }
   function render(){
     root.innerHTML='<div class="admin-heading"><div><h1>'+ (statisticsPage?'Estatísticas · Questionário de percepção':'Oficina · Painel do apresentador')+'</h1>'+
-      '<p>'+ (statisticsPage?'Resultados por descrição e comparação das três escutas.':'Configuração da oficina e comparação das respostas das três escutas.')+'</p></div>'+
+      '<p>'+ (statisticsPage?'Resultados do questionário de percepção da audiodescrição.':'Configuração da oficina e resultados da audiodescrição.')+'</p></div>'+
       '<div class="museum-actions"><a class="museum-btn secondary small" href="'+(statisticsPage?'apresentador.html':'estatisticas.html')+'">'+(statisticsPage?'Configuração':'Abrir estatísticas')+'</a><button type="button" id="presenter-refresh" class="museum-btn secondary small">Atualizar estatísticas</button>'+
       '<button type="button" id="presenter-logout" class="museum-btn secondary small">Sair</button></div></div>'+
       '<p id="presenter-notice" role="status" hidden></p>'+
@@ -227,14 +229,7 @@
     root.querySelector("#presenter-refresh").onclick=refresh;
     root.querySelector("#presenter-logout").onclick=async()=>{await db.auth.signOut();login();};
     root.querySelector("#presenter-csv").onclick=csvExport;
-    if(statisticsPage){
-      root.querySelectorAll("[data-stage-filter]").forEach(button=>button.onclick=()=>{
-        selectedStage=button.dataset.stageFilter;
-        root.querySelectorAll("[data-stage-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.stageFilter===selectedStage)));
-        root.querySelectorAll("[data-result-stage]").forEach(card=>card.hidden=selectedStage!=="all"&&card.dataset.resultStage!==selectedStage);
-      });
-      return;
-    }
+    if(statisticsPage)return;
     root.querySelector("#workshop-target-form").addEventListener("submit",async ev=>{
       ev.preventDefault();await action(async()=>{
         const id=root.querySelector("#workshop-target").value;if(!id)throw Error("Escolha uma obra.");

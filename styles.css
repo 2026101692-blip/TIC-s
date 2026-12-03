@@ -422,3 +422,7 @@ input,textarea,select{max-width:100%}
 .stats-detail-grid .presenter-result[hidden]{display:none}
 .stats-detail-grid:has(.presenter-result[hidden]){grid-template-columns:minmax(0,1fr)}
 @media(max-width:650px){.stats-overview{grid-template-columns:1fr}.stats-series{grid-template-columns:1fr auto}.stats-series .presenter-track{grid-row:2;grid-column:1/-1}.stats-series>strong{grid-column:2;grid-row:1}}
+
+/* Apenas a descrição publicada no painel ocupa toda a largura. */
+.presenter-report-grid.stats-single,.stats-overview.stats-single{grid-template-columns:minmax(0,1fr)}
+.presenter-media-grid:has(> .presenter-media-item:only-child){grid-template-columns:minmax(0,1fr)}
