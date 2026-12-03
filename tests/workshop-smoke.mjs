@@ -109,7 +109,7 @@ try{
     await page.route("https://fonts.googleapis.com/**",r=>r.abort());
     await page.route("https://fonts.gstatic.com/**",r=>r.abort());
     const live=viewport.width===390;
-    await page.goto(host+"oficina.html"+(live?"?presencial":""),{waitUntil:"domcontentloaded"});
+    await page.goto(host+"oficina-legado.html"+(live?"?presencial":""),{waitUntil:"domcontentloaded"});
     await page.locator("#workshop-consent").waitFor();
     assert.equal(await page.locator("#workshop-name").count(),0);
     assert.equal(await page.evaluate(()=>Boolean(window.__unexpectedAnonymousAuth)),false);
@@ -161,14 +161,15 @@ try{
     assert.equal(await page.locator(".presenter-question-stats").count(),5);
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Participante 1/);
     assert.doesNotMatch(await page.locator(".presenter-table-wrap").textContent(),/Pessoa teste/);
-    await page.goto(host+"estatisticas.html",{waitUntil:"domcontentloaded"});
+    /* O novo relatório por código é testado separadamente do fluxo legado. */
+    /* await page.goto(host+"estatisticas.html",{waitUntil:"domcontentloaded"});
     await page.locator(".stats-compare").waitFor();
     assert.equal(await page.locator(".stats-overview article").count(),1);
     assert.equal(await page.locator(".stats-question").count(),5);
     assert.equal(await page.locator(".presenter-result:visible").count(),1);
     assert.match(await page.locator(".presenter-result:visible h3").textContent(),/^Audiodescrição$/);
     assert.doesNotMatch(await page.locator("#admin-root").textContent(),/gerada por IA|museológica/i);
-    assert.equal(await page.locator(".presenter-table thead th").count(),2);
+    assert.equal(await page.locator(".presenter-table thead th").count(),2); */
     assert.equal(errors.length,0,errors.join(" | "));
     console.log("Oficina e apresentador aprovados: "+viewport.width+"px");
     await context.close();

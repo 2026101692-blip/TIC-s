@@ -71,6 +71,7 @@
   async function refresh(){
     if(!logged)return;
     loading("Atualizando dados da oficina…");
+    if(statisticsPage){try{await codeReport();}catch(e){root.innerHTML=eText(err(e));}return;}
     try{
       const [settings,stages,questions,artworks,sessions,answers,guesses]=await Promise.all([
         db.from("workshop_settings").select("*").eq("singleton",1).single(),
@@ -88,6 +89,33 @@
       '<button type="button" id="reload" class="museum-btn">Tentar novamente</button></div>';
       root.querySelector("#reload").onclick=refresh;}
   }
+
+  let codeFilter="all", reportData=null;
+  async function codeReport(){
+    const [codes,responses,artworks]=await Promise.all([every("description_codes"),every("description_responses"),every("gallery_artworks")]);
+    reportData={codes,responses,artworks};renderCodeReport();
+  }
+  function renderCodeReport(){
+    const {codes,responses,artworks}=reportData;
+    const images=new Map(artworks.map(w=>[w.id,w])),byCode=new Map(codes.map(c=>[c.code,c]));
+    const label=id=>images.get(id)?.title||id||"—";
+    const picture=(w)=>w?'<img class="activity-thumb" alt="" src="'+esc(w.image_path?db.storage.from("gallery-images").getPublicUrl(w.image_path).data.publicUrl:w.image_url)+'">':"";
+    const filtered=codes.filter(c=>codeFilter==="all"||c.code===codeFilter);
+    const rows=responses.filter(r=>filtered.some(c=>c.code===r.code));
+    const answered=rows.filter(r=>Array.isArray(r.answers)),completed=rows.filter(r=>r.guessed_artwork_id),hits=completed.filter(r=>byCode.get(r.code)?.artwork_id===r.guessed_artwork_id).length;
+    const metrics='<div class="presenter-metrics"><article><strong>'+filtered.length+'</strong><span>Códigos gerados</span></article><article><strong>'+answered.length+'</strong><span>Questionários respondidos</span></article><article><strong>'+completed.length+'</strong><span>Escolhas concluídas</span></article><article><strong>'+(completed.length?Math.round(100*hits/completed.length)+"%":"—")+'</strong><span>Identificação correta ('+hits+'/'+completed.length+')</span></article></div>';
+    const questions=new Map();answered.forEach(r=>r.answers.forEach(q=>{const k=q.question_id;if(!questions.has(k))questions.set(k,{q,n:0,counts:new Map()});const m=questions.get(k);m.n++;new Set(q.selections).forEach(v=>m.counts.set(v,(m.counts.get(v)||0)+1));}));
+    const charts=[...questions.values()].map(({q,n,counts})=>'<div class="presenter-question-stats"><h3>'+esc(q.prompt)+'</h3><p>'+n+' respostas</p>'+q.options.map(o=>{const v=counts.get(o.code)||0,p=Math.round(v/n*100);return '<div class="presenter-bar-row"><span>'+esc(o.code+' — '+o.text)+'</span><strong>'+v+' · '+p+'%</strong><div class="presenter-track"><i style="width:'+p+'%"></i></div></div>';}).join("")+'</div>').join("");
+    root.innerHTML='<div class="admin-heading"><div><h1>Estatísticas · Audiodescrição</h1><p>Imagem descrita, respostas de percepção e imagem escolhida por código.</p></div><div class="museum-actions"><button class="museum-btn secondary small" id="refresh-codes">Atualizar</button><a href="apresentador.html" class="museum-btn secondary small">Histórico anterior</a><button class="museum-btn secondary small" id="logout-codes">Sair</button></div></div><section class="admin-card"><div class="field"><label for="code-filter">Filtrar por código / obra original</label><select id="code-filter"><option value="all">Todos os códigos</option>'+codes.slice().sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))).map(c=>'<option value="'+esc(c.code)+'" '+(c.code===codeFilter?'selected':'')+'>'+esc(c.code+' — '+label(c.artwork_id))+'</option>').join("")+'</select></div>'+metrics+'<h2>Imagens descritas e escolhidas</h2>'+ (filtered.length?filtered.map(c=>{const rr=rows.filter(r=>r.code===c.code),done=rr.filter(r=>r.guessed_artwork_id),ok=done.filter(r=>r.guessed_artwork_id===c.artwork_id).length;const votes=new Map();done.forEach(r=>votes.set(r.guessed_artwork_id,(votes.get(r.guessed_artwork_id)||0)+1));return '<details class="stats-question"><summary>'+esc(c.code+' · '+label(c.artwork_id))+' · '+rr.filter(r=>r.answers).length+' questionários · '+ok+'/'+done.length+' acertos</summary><div class="stats-question-body"><div class="activity-result-image">'+picture(c.artwork_snapshot)+'<span>Imagem original: '+esc(label(c.artwork_id))+'</span></div>'+[...votes].map(([id,n])=>'<div class="activity-result-image">'+picture(images.get(id))+'<span>'+esc(label(id))+' — '+n+' escolha(s)'+(id===c.artwork_id?' · correta':'')+'</span></div>').join("")+'</div></details>';}).join(""):'<p>Nenhum código gerado.</p>')+'<h2>Questionário de percepção</h2><p>Percentual calculado por pergunta; múltiplas escolhas podem somar mais de 100%. Versões diferentes permanecem separadas.</p>'+(charts||'<p>Nenhuma resposta registrada.</p>')+'<h2>Respostas individuais</h2><div class="presenter-table-wrap"><table class="presenter-table"><thead><tr><th>Participante</th><th>Código</th><th>Imagem original</th><th>Respostas</th><th>Imagem escolhida</th><th>Resultado</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><th>Participante '+(i+1)+'</th><td>'+esc(r.code)+'</td><td>'+picture(byCode.get(r.code)?.artwork_snapshot)+esc(label(byCode.get(r.code)?.artwork_id))+'</td><td>'+esc((r.answers||[]).map((q,j)=>"Q"+(j+1)+": "+q.selections.join(", ")).join(" | ")||"Pendente")+'</td><td>'+picture(images.get(r.guessed_artwork_id))+esc(label(r.guessed_artwork_id))+'</td><td>'+(!r.guessed_artwork_id?"Pendente":r.guessed_artwork_id===byCode.get(r.code)?.artwork_id?"Correta":"Diferente")+'</td></tr>').join("")+'</tbody></table></div><button class="museum-btn secondary" id="export-codes">Exportar CSV</button></section>';
+    root.querySelector("#refresh-codes").onclick=refresh;root.querySelector("#logout-codes").onclick=async()=>{await db.auth.signOut();login();};
+    root.querySelector("#code-filter").onchange=e=>{codeFilter=e.target.value;renderCodeReport();};
+    root.querySelector("#export-codes").onclick=()=>{
+      const header=["participante","codigo","imagem_original_id","imagem_original","question_id","pergunta","alternativas","imagem_escolhida_id","imagem_escolhida","acerto"];
+      const lines=[header];rows.forEach((r,i)=>{const target=byCode.get(r.code)?.artwork_id;(r.answers||[]).forEach(q=>lines.push([i+1,r.code,target,label(target),q.question_id,q.prompt,q.selections.join("|"),r.guessed_artwork_id||"",label(r.guessed_artwork_id),r.guessed_artwork_id?(r.guessed_artwork_id===target?"sim":"não"):""]));});
+      const csv="\ufeff"+lines.map(row=>row.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="tics-audiodescricao-por-codigo.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    };
+  }
+
   function counts(){
     const a=data.answers,g=data.guesses,correct=data.settings.correct_artwork_id;
     return data.stages.filter(st=>visibleStage(st.stage)).map(stage=>{

@@ -49,8 +49,8 @@ test("Banco tem gabarito restrito, isolamento de respostas e bloqueio de reorden
  assert.match(migration,/not active or audio_path is not null/);
 });
 test("Páginas integradas à navegação sem remover museu livre",()=>{
- assert.match(fs.readFileSync("index.html","utf8"),/href="oficina\.html"/);
- assert.match(fs.readFileSync("oficina.html","utf8"),/src="oficina\.js"/);
+ assert.match(fs.readFileSync("index.html","utf8"),/src="atividade\.js"/);
+ assert.match(fs.readFileSync("oficina-legado.html","utf8"),/src="oficina\.js"/);
  assert.match(fs.readFileSync("apresentador.html","utf8"),/src="apresentador\.js"/);
  assert.match(fs.readFileSync("backend.js","utf8"),/admin\|apresentador/);
  assert.match(fs.readFileSync("gallery.js","utf8"),/Participar da oficina/);
@@ -127,7 +127,7 @@ test("Questionário definitivo: cinco questões, oito alternativas cumulativas e
 
 test("Oficina é a entrada principal, galeria secundária e títulos neutros",()=>{
  const home=fs.readFileSync("index.html","utf8"), gallery=fs.readFileSync("gallery.js","utf8");
- assert.match(home,/src="oficina\.js"/);
+ assert.match(home,/src="atividade\.js"/);
  assert.doesNotMatch(home,/gallery\.html|gallery\.js/);
  assert.match(fs.readFileSync("admin.html","utf8"),/href="gallery\.html"/);
  assert.doesNotMatch(gallery,/esc\(e\.(title|artist|year_label)\)/);
@@ -140,4 +140,12 @@ test("Oficina é a entrada principal, galeria secundária e títulos neutros",()
  assert.match(presenter,/colega:"Audiodescrição"/);
  assert.match(presenter,/Audiodescrição gerada por IA/);
  assert.match(presenter,/Sem respostas/);
+});
+
+test("Atividade por código não carrega imagem-alvo no questionário",()=>{
+ const js=fs.readFileSync("atividade.js","utf8");
+ assert.match(js,/rpc\("create"\)/);assert.match(js,/rpc\("join",code\)/);
+ assert.match(js,/rpc\("answers",null,session,answers\)/);
+ assert.match(js,/rpc\("guess",null,session/);
+ assert.match(presenter,/description_codes/);assert.match(presenter,/description_responses/);
 });
