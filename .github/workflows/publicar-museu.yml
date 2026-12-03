@@ -42,7 +42,7 @@ jobs:
       - name: Preparar pasta pública
         run: |
           mkdir -p site/assets
-          cp index.html pesquisa.html admin.html oficina.html apresentador.html demo.html styles.css app.js admin.js demo.js backend.js public-config.js research-analysis.js config.js gallery.js gallery-admin.js oficina.js apresentador.js artworks-catalog.js site/
+          cp index.html pesquisa.html admin.html oficina.html apresentador.html estatisticas.html gallery.html demo.html styles.css app.js admin.js demo.js backend.js public-config.js research-analysis.js config.js gallery.js gallery-admin.js oficina.js apresentador.js artworks-catalog.js site/
           cp assets/if-simbolo.svg site/assets/
           cp -R assets/obras site/assets/
           printf '' > site/.nojekyll
