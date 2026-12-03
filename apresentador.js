@@ -4,7 +4,9 @@
   if(!root||!api)return;
   const db=api.client,esc=api.escape,order=["colega","chatgpt","museologica"];
   let data=null,logged=false,working=false;
-  const stageNames={colega:"Descrição do colega",chatgpt:"Descrição com ChatGPT",museologica:"Descrição museológica"};
+  const statisticsPage=/\/estatisticas\.html$/.test(window.location.pathname);
+  let selectedStage="all";
+  const stageNames={colega:"1. Leitura da Silvia",chatgpt:"2. Audiodescrição gerada por IA",museologica:"3. Audiodescrição museológica"};
   const stageName=stage=>stageNames[stage]||"Descrição";
   const err=e=>api.errorMessage(e);
   const eText=t=>'<div class="museum-error" role="alert">'+esc(t)+'</div>';
@@ -95,7 +97,7 @@
       aa.forEach(x=>(Array.isArray(x.answers)?x.answers:[]).forEach(answer=>{
         const id=String(answer.question_id);
         questionTotals.set(id,(questionTotals.get(id)||0)+1);
-        (answer.selections||[]).forEach(code=>{
+        new Set(answer.selections||[]).forEach(code=>{
           const key=String(answer.question_id)+"::"+code;
           options.set(key,(options.get(key)||0)+1);
         });
@@ -143,8 +145,10 @@
       '<article><strong>'+finished+'</strong><span>Participações concluídas</span></article>'+
       '<article><strong>'+data.answers.length+'</strong><span>Questionários preenchidos</span></article></div>'+
       '<p class="field-help">Percentuais de acerto consideram apenas quem concluiu a escolha daquela rodada; seleções de percepção podem ser múltiplas.</p>'+
-      '<div class="presenter-report-grid">'+sums.map(item=>
-        '<article class="presenter-result"><h3>'+esc(item.label)+'</h3>'+
+      (statisticsPage?comparisonHtml(sums):"")+
+      (statisticsPage?'<nav class="stats-tabs" aria-label="Filtrar por descrição">'+[["all","Todas"],...order.map(k=>[k,stageName(k)])].map(([k,label])=>'<button type="button" class="museum-btn small secondary" data-stage-filter="'+k+'" aria-pressed="'+(selectedStage===k)+'">'+esc(label)+'</button>').join("")+'</nav>':"")+
+      '<div class="presenter-report-grid'+(statisticsPage?' stats-detail-grid':'')+'">'+sums.map(item=>
+        '<article class="presenter-result" data-result-stage="'+esc(item.stage)+'" '+(statisticsPage&&selectedStage!=="all"&&selectedStage!==item.stage?'hidden':'')+'><h3>'+esc(item.label)+'</h3>'+
         '<p><strong>'+item.answers+'</strong> questionários · <strong>'+item.guesses+'</strong> escolhas</p>'+
 
         '<p class="presenter-hit">'+(item.rate===null?(correct?'Nenhuma escolha registrada':'Gabarito ainda não definido'):item.rate+'% de identificação correta ('+item.hits+'/'+item.guesses+')')+'</p>'+
@@ -156,8 +160,9 @@
         data.questions.filter(q=>q.active||item.questionTotals.has(String(q.id))).map(q=>'<div class="presenter-question-stats"><p>'+esc(q.prompt)+(q.active?'':' (versão anterior)')+' · '+(item.questionTotals.get(String(q.id))||0)+' respostas</p>'+
           (q.options||[]).map(o=>{
             const n=item.options.get(String(q.id)+"::"+o.code)||0;
-            return '<div class="presenter-bar-row"><span>'+esc(o.code)+' — '+esc(o.text)+'</span><strong>'+n+'</strong>'+
-              '<div class="presenter-track"><i style="width:'+(item.questionTotals.get(String(q.id))?Math.round(n/item.questionTotals.get(String(q.id))*100):0)+'%"></i></div></div>';
+            const total=item.questionTotals.get(String(q.id))||0, pct=total?Math.round(n/total*100):0;
+            return '<div class="presenter-bar-row"><span>'+esc(o.code)+' — '+esc(o.text)+'</span><strong>'+n+' · '+(total?pct+'%':'—')+'</strong>'+
+              '<div class="presenter-track" aria-hidden="true"><i style="width:'+pct+'%"></i></div></div>';
           }).join("")+'</div>').join("")+'</article>'
       ).join("")+'</div>'+
       '<div class="museum-actions"><button type="button" id="presenter-csv" class="museum-btn secondary">Exportar respostas em CSV</button></div>'+
@@ -173,6 +178,18 @@
             '<small>Percepção: '+esc(codes)+'</small>':answer?'Percepção registrada · aguardando escolha':'Pendente')+'</td>';
         }).join("")+'</tr>').join("")+'</tbody></table></div>'+
       (data.sessions.length?'':'<p>Nenhum participante registrado até agora.</p>')+'</section>';
+  }
+
+  function comparisonHtml(sums){
+    const active=data.questions.filter(q=>q.active);
+    const colors=["#317353","#476da5","#a46a35"];
+    return '<section class="stats-compare"><h3>Comparação das três descrições</h3><p class="field-help">Questões da versão atual. Cada barra representa a proporção de participantes que marcou a alternativa entre os que responderam àquela pergunta. As opções são cumulativas e podem somar mais de 100%. Sem respostas, a porcentagem não é calculada.</p>'+
+      '<div class="stats-overview">'+sums.map((item,i)=>'<article><span style="color:'+colors[i]+'">'+esc(item.label)+'</span><strong>'+item.answers+'</strong><small>questionários · '+item.guesses+' escolhas</small><small>'+ (item.rate===null?'Identificação: sem dados ou gabarito':'Identificação correta: '+item.rate+'%')+'</small></article>').join("")+'</div>'+
+      active.map((q,i)=>'<details class="stats-question" '+(i===0?'open':'')+'><summary>Questão '+(i+1)+' · '+esc(q.prompt)+'</summary><div class="stats-question-body">'+(q.options||[]).map(o=>
+        '<div class="stats-option"><strong>'+esc(o.code)+' — '+esc(o.text)+'</strong>'+
+        sums.map((item,j)=>{const total=item.questionTotals.get(String(q.id))||0,n=item.options.get(String(q.id)+"::"+o.code)||0,pct=total?Math.round(n/total*100):0;
+          return '<div class="stats-series"><span>'+esc(item.label)+'</span><div class="presenter-track" aria-hidden="true"><i style="width:'+pct+'%;background:'+colors[j]+'"></i></div><strong>'+(total?pct+'% ('+n+'/'+total+')':'Sem respostas')+'</strong></div>';}).join("")+'</div>').join("")+'</div></details>').join("")+
+      '</section><h3>Detalhamento por descrição</h3><p class="field-help">Inclui versões anteriores separadas por pergunta, sem misturar alternativas de versões distintas.</p>';
   }
   function parseOptions(raw){
     const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean),seen=new Set();
@@ -201,15 +218,23 @@
     window.setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function render(){
-    root.innerHTML='<div class="admin-heading"><div><h1>Oficina · Painel do apresentador</h1>'+
-      '<p>Configuração da oficina e comparação das respostas das três escutas.</p></div>'+
-      '<div class="museum-actions"><button type="button" id="presenter-refresh" class="museum-btn secondary small">Atualizar estatísticas</button>'+
+    root.innerHTML='<div class="admin-heading"><div><h1>'+ (statisticsPage?'Estatísticas · Questionário de percepção':'Oficina · Painel do apresentador')+'</h1>'+
+      '<p>'+ (statisticsPage?'Resultados por descrição e comparação das três escutas.':'Configuração da oficina e comparação das respostas das três escutas.')+'</p></div>'+
+      '<div class="museum-actions"><a class="museum-btn secondary small" href="'+(statisticsPage?'apresentador.html':'estatisticas.html')+'">'+(statisticsPage?'Configuração':'Abrir estatísticas')+'</a><button type="button" id="presenter-refresh" class="museum-btn secondary small">Atualizar estatísticas</button>'+
       '<button type="button" id="presenter-logout" class="museum-btn secondary small">Sair</button></div></div>'+
       '<p id="presenter-notice" role="status" hidden></p>'+
-      '<div class="presenter-layout">'+settingsHtml()+summaryHtml()+'</div>';
+      '<div class="presenter-layout">'+(statisticsPage?'':settingsHtml())+summaryHtml()+'</div>';
     root.querySelector("#presenter-refresh").onclick=refresh;
     root.querySelector("#presenter-logout").onclick=async()=>{await db.auth.signOut();login();};
     root.querySelector("#presenter-csv").onclick=csvExport;
+    if(statisticsPage){
+      root.querySelectorAll("[data-stage-filter]").forEach(button=>button.onclick=()=>{
+        selectedStage=button.dataset.stageFilter;
+        root.querySelectorAll("[data-stage-filter]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.stageFilter===selectedStage)));
+        root.querySelectorAll("[data-result-stage]").forEach(card=>card.hidden=selectedStage!=="all"&&card.dataset.resultStage!==selectedStage);
+      });
+      return;
+    }
     root.querySelector("#workshop-target-form").addEventListener("submit",async ev=>{
       ev.preventDefault();await action(async()=>{
         const id=root.querySelector("#workshop-target").value;if(!id)throw Error("Escolha uma obra.");

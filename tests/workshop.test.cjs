@@ -124,3 +124,18 @@ test("Questionário definitivo: cinco questões, oito alternativas cumulativas e
  assert.doesNotMatch(sql,/delete from public.workshop_/i);
  assert.match(participant,/workshop-new-version/);
 });
+
+test("Oficina é a entrada principal, galeria secundária e títulos neutros",()=>{
+ const home=fs.readFileSync("index.html","utf8"), gallery=fs.readFileSync("gallery.js","utf8");
+ assert.match(home,/src="oficina\.js"/);
+ assert.doesNotMatch(home,/gallery\.html|gallery\.js/);
+ assert.match(fs.readFileSync("admin.html","utf8"),/href="gallery\.html"/);
+ assert.doesNotMatch(gallery,/esc\(e\.(title|artist|year_label)\)/);
+ assert.match(fs.readFileSync("estatisticas.html","utf8"),/src="apresentador\.js"/);
+ assert.match(fs.readFileSync("backend.js","utf8"),/admin\|apresentador\|estatisticas/);
+ assert.match(presenter,/comparisonHtml\(sums\)/);
+ assert.match(presenter,/data-stage-filter/);
+ assert.match(presenter,/Leitura da Silvia/);
+ assert.match(presenter,/Audiodescrição gerada por IA/);
+ assert.match(presenter,/Sem respostas/);
+});

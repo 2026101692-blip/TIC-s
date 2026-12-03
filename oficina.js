@@ -40,8 +40,7 @@
       s.rounds=results[0].data||[];s.questions=results[1].data||[];s.artworks=results[2].data||[];
       if(s.rounds.length!==3||stageOrder.some((name,i)=>s.rounds[i]?.stage!==name)||!s.questions.length||!s.artworks.length){
         layout("A oficina está em preparação.","O apresentador ainda precisa liberar as três etapas da oficina.",
-          '<p class="workshop-info">Enquanto isso, você pode explorar a galeria de obras.</p>'+
-          '<div class="museum-actions"><a class="museum-btn" href="./">Visitar o museu</a></div>');
+          '<p class="workshop-info">Aguarde a liberação pelo apresentador e atualize a página.</p>');
         return;
       }
       const id=window.sessionStorage.getItem(store);
@@ -203,7 +202,7 @@
       '<p>Suas três percepções e suas três escolhas de obras foram registradas anonimamente.'+
       ' Obrigado por participar. O apresentador fará a análise das respostas no painel da oficina.</p>'+
       (!completed?alertHtml("Há uma etapa pendente. Retome a oficina para completá-la."):"")+
-      '<div class="museum-actions"><a class="museum-btn secondary" href="./">Visitar o acervo livre</a></div></div></section>';
+      '</div></section>';
   }
   load();
 }());

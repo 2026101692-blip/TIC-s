@@ -401,3 +401,24 @@ input,textarea,select{max-width:100%}
 .presenter-choice-status{font-weight:800}
 @media(max-width:950px){.presenter-media-grid,.presenter-report-grid{grid-template-columns:1fr}}
 @media(max-width:600px){.workshop-view{padding:16px 10px 55px}.workshop-panel{padding:21px 15px}.workshop-panel h1{font-size:2.6rem}.workshop-progress{flex-direction:column;align-items:flex-start}.workshop-media{padding:14px}.workshop-panel .form-question{padding:13px}.workshop-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.workshop-art-frame{min-height:95px}.presenter-metrics{grid-template-columns:1fr}}
+
+/* Statistics: readable comparison with explicit denominators. */
+.admin-nav{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.stats-compare{margin:25px 0 35px}
+.stats-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.stats-overview article{display:grid;gap:5px;padding:16px;border:1px solid #d8cbb1;border-radius:7px;background:#fffdf8}
+.stats-overview article>span{font-weight:700;font-size:.85rem}
+.stats-overview article>strong{font-size:2rem;color:#233e30}
+.stats-overview small{font-size:.78rem}
+.stats-question{border:1px solid #d8cbb1;border-radius:7px;margin:12px 0;background:#fffdf8}
+.stats-question summary{cursor:pointer;padding:16px;font-weight:700}
+.stats-question-body{padding:0 16px 12px}
+.stats-option{padding:14px 0;border-top:1px solid #eae2d3}
+.stats-option>strong{font-size:.85rem}
+.stats-series{display:grid;grid-template-columns:minmax(130px,1fr) minmax(70px,2fr) minmax(100px,auto);gap:8px;align-items:center;margin:9px 0;font-size:.75rem}
+.stats-series .presenter-track{grid-column:auto;height:9px}
+.stats-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.stats-tabs button[aria-pressed="true"]{background:#245d40;color:white;border-color:#245d40}
+.stats-detail-grid .presenter-result[hidden]{display:none}
+.stats-detail-grid:has(.presenter-result[hidden]){grid-template-columns:minmax(0,1fr)}
+@media(max-width:650px){.stats-overview{grid-template-columns:1fr}.stats-series{grid-template-columns:1fr auto}.stats-series .presenter-track{grid-row:2;grid-column:1/-1}.stats-series>strong{grid-column:2;grid-row:1}}

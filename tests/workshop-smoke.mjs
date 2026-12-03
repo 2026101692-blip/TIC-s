@@ -161,6 +161,13 @@ try{
     assert.equal(await page.locator(".presenter-question-stats").count(),15);
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Participante 1/);
     assert.doesNotMatch(await page.locator(".presenter-table-wrap").textContent(),/Pessoa teste/);
+    await page.goto(host+"estatisticas.html",{waitUntil:"domcontentloaded"});
+    await page.locator(".stats-compare").waitFor();
+    assert.equal(await page.locator(".stats-overview article").count(),3);
+    assert.equal(await page.locator(".stats-question").count(),5);
+    await page.locator('[data-stage-filter="chatgpt"]').click();
+    assert.equal(await page.locator(".presenter-result:visible").count(),1);
+    assert.match(await page.locator(".presenter-result:visible").textContent(),/gerada por IA/);
     assert.equal(errors.length,0,errors.join(" | "));
     console.log("Oficina e apresentador aprovados: "+viewport.width+"px");
     await context.close();

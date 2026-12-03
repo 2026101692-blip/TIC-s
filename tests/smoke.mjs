@@ -59,7 +59,7 @@ try{
     await page.route("https://raw.githubusercontent.com/**",route=>route.fulfill({status:200,contentType:"image/svg+xml",body:'<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"/>'}));
     await page.route("https://fonts.googleapis.com/**",route=>route.abort());
     await page.route("https://fonts.gstatic.com/**",route=>route.abort());
-    await page.goto(url,{waitUntil:"domcontentloaded"});
+    await page.goto(url+"gallery.html",{waitUntil:"domcontentloaded"});
     await page.locator("#visitor-name").waitFor();
     await page.locator('button[data-choose="obra-07"]').click();
     assert.equal(await page.locator("#visitor-error").isVisible(),true,"Consentimento obrigatório");

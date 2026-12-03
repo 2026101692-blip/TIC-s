@@ -35,7 +35,7 @@ async function load(){
   if(!db){root.innerHTML='<section class="museum-hero"><div class="museum-hero-content"><h1>Galeria temporariamente indisponível</h1><p>O serviço de registro não foi carregado. Tente novamente mais tarde.</p><button id="retry-gallery" class="museum-btn">Tentar novamente</button></div></section>';root.querySelector("#retry-gallery").onclick=load;return;}
   root.innerHTML='<section class="museum-hero"><div class="museum-hero-content"><h1>Preparando a exposição…</h1></div></section>';
   const [a,q]=await Promise.all([
-    db.from("gallery_artworks").select("id,title,artist,year_label,image_url,image_path,position").eq("active",true).order("position"),
+    db.from("gallery_artworks").select("id,image_url,image_path,position").eq("active",true).order("position"),
     db.from("gallery_questions").select("id,artwork_id,prompt,options,multiple,position").eq("active",true).order("position")
   ]);
   if(a.error||q.error){root.innerHTML='<section class="museum-hero"><div class="museum-hero-content"><h1>Não foi possível abrir o acervo</h1><p>'+esc(api.errorMessage(a.error||q.error))+'</p><button id="retry-gallery" class="museum-btn">Tentar novamente</button></div></section>';root.querySelector("#retry-gallery").onclick=load;return;}
@@ -72,9 +72,9 @@ function welcome(){
       '<button type="submit" class="museum-btn">Iniciar visita registrada</button></form>')+
     '<div class="museum-actions"><button class="museum-btn secondary" type="button" id="browse">Explorar as salas ↓</button></div></div></section>'+
     '<section class="museum-catalog" id="catalog" aria-label="Escolha uma obra"><div class="catalog-head"><span class="museum-kicker">Acervo da exposição</span><h2>Qual obra você deseja visitar?</h2><p>Escolha livremente uma moldura. Para responder, é necessário registrar seu consentimento.</p></div>'+
-    '<div class="catalog-grid">'+entries.map((e,i)=>'<button type="button" class="museum-card" data-choose="'+esc(e.id)+'" aria-label="Visitar '+esc(e.title)+'">'+
+    '<div class="catalog-grid">'+entries.map((e,i)=>'<button type="button" class="museum-card" data-choose="'+esc(e.id)+'" aria-label="Visitar imagem '+(i+1)+'">'+
       '<span class="museum-card-art"><img loading="lazy" data-art="'+esc(e.id)+'" src="'+esc(artImage(e))+'" alt="" /></span>'+
-      '<span class="museum-card-label"><small>Sala '+String(i+1).padStart(2,"0")+(answers.has(e.id)?' · Avaliada':'')+'</small><strong>'+esc(e.title)+'</strong><em>'+esc(e.artist)+'</em></span></button>').join("")+'</div></section>';
+      '<span class="museum-card-label"><small>Sala '+String(i+1).padStart(2,"0")+(answers.has(e.id)?' · Avaliada':'')+'</small><strong>Imagem '+String(i+1).padStart(2,"0")+'</strong></span></button>').join("")+'</div></section>';
   const intro=root.querySelector("#visitor-intro-form");
   if(intro)intro.addEventListener("submit",async ev=>{
     ev.preventDefault();captureVisitorName("#visitor-name");
@@ -105,12 +105,12 @@ function questionHtml(e){
 function room(e){
   const qs=questions.filter(q=>q.artwork_id===e.id);
   root.innerHTML='<section class="gallery-stage visitor-gallery">'+
-    '<div class="gallery-top"><span class="room-label">Sala '+String(entries.indexOf(e)+1).padStart(2,"0")+' · '+esc(e.artist)+'</span>'+
+    '<div class="gallery-top"><span class="room-label">Sala '+String(entries.indexOf(e)+1).padStart(2,"0") +'</span>'+
     '<button type="button" id="back-gallery" class="museum-btn ghost">← Escolher outra obra</button></div>'+
     '<p class="visitor-welcome" aria-live="polite">'+(visitorName?'Visitante: '+esc(visitorName):'Visita sem nome informado')+'</p>'+
     '<div class="visitor-art-zone" style="grid-template-columns:minmax(0,1fr)"><div class="exhibit-display"><div class="spotlight"></div>'+
-    '<div class="art-frame visitor-frame"><img data-art="'+esc(e.id)+'" src="'+esc(artImage(e))+'" alt="Reprodução de '+esc(e.title)+'" /></div>'+
-    '<p class="wall-plaque">'+esc(e.title)+(e.year_label?' · '+esc(e.year_label):'')+'</p></div>'+
+    '<div class="art-frame visitor-frame"><img data-art="'+esc(e.id)+'" src="'+esc(artImage(e))+'" alt="Imagem '+(entries.indexOf(e)+1)+'" /></div>'+
+    '<p class="wall-plaque">'+'Imagem '+String(entries.indexOf(e)+1).padStart(2,"0")+'</p></div>'+
     '</div><div class="visitor-questions"><span class="museum-kicker">Primeiro olhar · Avaliação visual</span>'+
     '<h2>O que esta obra despertou em você?</h2><p>Observe com atenção e escolha as alternativas que representam sua percepção.</p>'+
     '<form id="visitor-form">'+questionHtml(e)+

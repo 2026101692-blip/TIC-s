@@ -3,7 +3,7 @@ const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const data=fs.readFileSync("artworks-catalog.js","utf8");
 const gallery=fs.readFileSync("gallery.js","utf8");
-const home=fs.readFileSync("index.html","utf8");
+const home=fs.readFileSync("gallery.html","utf8");
 const research=fs.readFileSync("pesquisa.html","utf8");
 test("Acervo de 40 obras selecionáveis livremente",()=>{
   assert.equal((data.match(/"driveId":/g)||[]).length,40);
@@ -22,7 +22,7 @@ test("Galeria exibe obras e questões sem controles de gravação",()=>{
   assert.doesNotMatch(gallery,/áudio|transcrição/i);
   assert.match(gallery,/visitor-questions/);
 });
-test("Página principal coleta apenas após consentimento e registra no backend",()=>{
+test("Galeria secundária coleta apenas após consentimento e registra no backend",()=>{
   assert.match(home,/src="artworks-catalog\.js"/);
   assert.match(home,/src="gallery\.js"/);
   assert.match(home,/src="backend\.js"/);
