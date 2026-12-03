@@ -157,3 +157,12 @@ test("Código curto, sem reaproveitar identificadores antigos",()=>{
  assert.match(sql,/not exists \(select 1 from public.description_codes/);
  assert.match(fs.readFileSync("atividade.js","utf8"),/Ex\.: A7/);
 });
+
+test("Administração unificada: navegação local e edição do acervo/questionário",()=>{
+ assert.match(presenter,/data-panel-tab="stats"/);
+ assert.match(presenter,/data-panel-tab="config"/);
+ assert.match(presenter,/history\.replaceState/);
+ assert.match(presenter,/gallery-images"\)\.upload/);
+ assert.match(presenter,/workshop_questions"\)\.insert/);
+ assert.match(presenter,/active:!w\.active/);
+});

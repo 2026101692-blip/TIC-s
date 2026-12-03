@@ -108,7 +108,7 @@ window.supabase={createClient:function(){
       }
       return Promise.resolve({data:true,error:null});
     },
-    storage:{from(bucket){return {getPublicUrl(path){return {data:{publicUrl:"https://example.com/"+bucket+"/"+path}}}}}}
+    storage:{from(bucket){return {getPublicUrl(path){return {data:{publicUrl:"https://example.com/"+bucket+"/"+path}}},upload(path){return Promise.resolve({data:{path},error:null})},remove(){return Promise.resolve({data:[],error:null})}}}}
   };
 }};
 `;
@@ -168,13 +168,23 @@ try{
     await page.goto(host+"apresentador.html",{waitUntil:"domcontentloaded"});
     await page.locator(".config-images").waitFor();
     assert.equal(await page.locator(".config-image").count(),2);
+    await page.locator("#config-files").setInputFiles({name:"teste.png",mimeType:"image/png",buffer:Buffer.from("test-image")});
+    await page.locator("#config-upload button[type=submit]").click();
+    await page.locator(".config-image").filter({hasText:"teste"}).waitFor();
+    assert.equal(await page.locator(".config-image").count(),3);
+    await page.locator(".config-image").filter({hasText:"teste"}).locator("button").click();
+    await page.locator(".config-image").filter({hasText:"teste"}).waitFor({state:"detached"});
     await page.locator('[data-config-section="questions"]').click();
     assert.equal(await page.locator(".config-question").count(),5);
     await page.locator("#new-question").click();
     await page.locator("#config-prompt").fill("Uma pergunta de teste?");
     await page.locator("#config-options input").nth(0).fill("Sim");
     await page.locator("#config-options input").nth(1).fill("Não");
-    await page.locator("#cancel-question").click();
+    await page.locator("#config-question-form button[type=submit]").click();
+    await page.locator(".config-question").filter({hasText:"Uma pergunta de teste?"}).waitFor();
+    assert.equal(await page.locator(".config-question").count(),6);
+    await page.locator(".config-question").filter({hasText:"Uma pergunta de teste?"}).locator("[data-toggle-question]").click();
+    await page.locator(".config-question").filter({hasText:"Uma pergunta de teste?"}).filter({hasText:"Arquivada"}).waitFor();
     const originalUrl=page.url().split("#")[0];
     await page.locator('[data-panel-tab="stats"]').click();
     await page.locator(".dashboard-grid").waitFor();
