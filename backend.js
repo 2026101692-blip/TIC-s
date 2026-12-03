@@ -7,8 +7,8 @@
   var client = validUrl && validKey && libraryReady
     ? window.supabase.createClient(settings.url.trim(), settings.publishableKey.trim(), {
       auth: {
-        persistSession: !/\/(?:oficina\.html|index\.html)?$/.test(window.location.pathname),
-        autoRefreshToken: !/\/(?:oficina\.html|index\.html)?$/.test(window.location.pathname),
+        persistSession: !/\/(?:oficina(?:-legado)?\.html|index\.html)?$/.test(window.location.pathname),
+        autoRefreshToken: !/\/(?:oficina(?:-legado)?\.html|index\.html)?$/.test(window.location.pathname),
         detectSessionInUrl: false,
         storageKey: /\/(?:admin|apresentador|estatisticas)\.html$/.test(window.location.pathname)
           ? "tics-museu-admin-session"

@@ -32,8 +32,12 @@ window.supabase={createClient:function(){
       {id:"obra-1",title:"Primeira obra",artist:"Artista 1",position:1,active:true,image_url:"https://example.com/a.jpg",image_path:null},
       {id:"obra-2",title:"Segunda obra",artist:"Artista 2",position:2,active:true,image_url:"https://example.com/b.jpg",image_path:null}
     ],
+    description_codes:[],description_responses:[],
     workshop_sessions:/\/(?:apresentador|estatisticas)\.html$/.test(location.pathname)?[{id:"session-id",owner_id:null,created_at:"2026-12-01T10:00:00Z"}]:[],workshop_answers:[],workshop_guesses:[]
   };
+  const target=data.gallery_artworks[1];
+  data.description_codes=[{code:"ABCD1234",artwork_id:target.id,artwork_snapshot:target,created_at:"2026-12-02T12:00:00Z"}];
+  data.description_responses=[{id:"response-1",code:"ABCD1234",guessed_artwork_id:"obra-1",answers:data.workshop_questions.map(q=>({question_id:q.id,prompt:q.prompt,options:q.options,selections:["A"]}))}];
   function query(table){
     let filters=[],newRows=null,patch=null;
     function run(single){
@@ -64,6 +68,15 @@ window.supabase={createClient:function(){
     },
     from:query,
     rpc(name,args={}){
+      if(name==="description_activity"){
+        const p=args.p_action;
+        if(p==="create")return Promise.resolve({data:{code:"ABCD1234",image:target},error:null});
+        if(p==="join"&&args.p_code!=="ABCD1234")return Promise.resolve({data:null,error:{message:"Código inválido"}});
+        if(p==="join"||p==="resume")return Promise.resolve({data:{session:"response-1",code:"ABCD1234",questions:data.workshop_questions,step:"survey"},error:null});
+        window.__writes.push({action:p,payload:args.p_payload});
+        if(p==="answers")return Promise.resolve({data:{session:"response-1",step:"choice",choices:data.gallery_artworks},error:null});
+        if(p==="guess")return Promise.resolve({data:{session:"response-1",step:"done"},error:null});
+      }
       if(name==="workshop_start_guest"){
         const id="session-id";
         const row={id,owner_id:null,consent_version:"oficina-v3-sem-identificacao"};
@@ -161,15 +174,40 @@ try{
     assert.equal(await page.locator(".presenter-question-stats").count(),5);
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Participante 1/);
     assert.doesNotMatch(await page.locator(".presenter-table-wrap").textContent(),/Pessoa teste/);
-    /* O novo relatório por código é testado separadamente do fluxo legado. */
-    /* await page.goto(host+"estatisticas.html",{waitUntil:"domcontentloaded"});
-    await page.locator(".stats-compare").waitFor();
-    assert.equal(await page.locator(".stats-overview article").count(),1);
-    assert.equal(await page.locator(".stats-question").count(),5);
-    assert.equal(await page.locator(".presenter-result:visible").count(),1);
-    assert.match(await page.locator(".presenter-result:visible h3").textContent(),/^Audiodescrição$/);
-    assert.doesNotMatch(await page.locator("#admin-root").textContent(),/gerada por IA|museológica/i);
-    assert.equal(await page.locator(".presenter-table thead th").count(),2); */
+    await page.goto(host,{waitUntil:"domcontentloaded"});
+    await page.locator("#describe").click();
+    await page.locator(".activity-code strong").waitFor();
+    assert.equal(await page.locator(".activity-code strong").textContent(),"ABCD1234");
+    assert.equal(await page.locator(".activity-original img").count(),1);
+    await page.locator("#back").click();
+    await page.locator("#respond").click();
+    await page.locator("#description-code").fill("FFFFFFFF");
+    await page.locator("#join-form input[type=checkbox]").check();
+    await page.locator("#join-form button[type=submit]").click();
+    await page.locator("#activity-error").waitFor();
+    await page.locator("#description-code").fill("ABCD1234");
+    await page.locator("#join-form button[type=submit]").click();
+    await page.locator("#survey").waitFor();
+    assert.equal(await page.locator("#survey img").count(),0);
+    assert.equal(await page.locator("#survey fieldset").count(),5);
+    for(const q of completeQuestions)await page.locator('input[name="q-'+q.id+'"]').first().check();
+    await page.locator("#survey button[type=submit]").click();
+    await page.locator("#choice").waitFor();
+    assert.equal(await page.locator(".workshop-art-option").count(),2);
+    await page.locator("input[name=guess]").first().check();
+    await page.locator("#choice button[type=submit]").click();
+    await page.locator("#app h1").filter({hasText:"Participação concluída"}).waitFor();
+    const activityWrites=await page.evaluate(()=>window.__writes);
+    assert.deepEqual(activityWrites.map(w=>w.action),["answers","guess"]);
+    assert.equal(activityWrites[0].payload.length,5);
+    assert.equal(activityWrites[1].payload.artwork_id,"obra-1");
+    await page.goto(host+"estatisticas.html",{waitUntil:"domcontentloaded"});
+    await page.locator("#code-filter").waitFor();
+    await page.locator("#code-filter").selectOption("ABCD1234");
+    assert.match(await page.locator(".presenter-table-wrap").textContent(),/Segunda obra/);
+    assert.match(await page.locator(".presenter-table-wrap").textContent(),/Primeira obra/);
+    assert.match(await page.locator(".presenter-table-wrap").textContent(),/Diferente/);
+    assert.equal(await page.locator(".presenter-question-stats").count(),5);
     assert.equal(errors.length,0,errors.join(" | "));
     console.log("Oficina e apresentador aprovados: "+viewport.width+"px");
     await context.close();
