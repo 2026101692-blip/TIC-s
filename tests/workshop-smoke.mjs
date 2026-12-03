@@ -36,8 +36,8 @@ window.supabase={createClient:function(){
     workshop_sessions:/\/(?:apresentador|estatisticas)\.html$/.test(location.pathname)?[{id:"session-id",owner_id:null,created_at:"2026-12-01T10:00:00Z"}]:[],workshop_answers:[],workshop_guesses:[]
   };
   const target=data.gallery_artworks[1];
-  data.description_codes=[{code:"ABCD1234",artwork_id:target.id,artwork_snapshot:target,created_at:"2026-12-02T12:00:00Z"}];
-  data.description_responses=[{id:"response-1",code:"ABCD1234",guessed_artwork_id:"obra-1",answers:data.workshop_questions.map(q=>({question_id:q.id,prompt:q.prompt,options:q.options,selections:["A"]}))}];
+  data.description_codes=[{code:"A7",artwork_id:target.id,artwork_snapshot:target,created_at:"2026-12-02T12:00:00Z"}];
+  data.description_responses=[{id:"response-1",code:"A7",guessed_artwork_id:"obra-1",answers:data.workshop_questions.map(q=>({question_id:q.id,prompt:q.prompt,options:q.options,selections:["A"]}))}];
   function query(table){
     let filters=[],newRows=null,patch=null;
     function run(single){
@@ -70,9 +70,9 @@ window.supabase={createClient:function(){
     rpc(name,args={}){
       if(name==="description_activity"){
         const p=args.p_action;
-        if(p==="create")return Promise.resolve({data:{code:"ABCD1234",image:target},error:null});
-        if(p==="join"&&args.p_code!=="ABCD1234")return Promise.resolve({data:null,error:{message:"Código inválido"}});
-        if(p==="join"||p==="resume")return Promise.resolve({data:{session:"response-1",code:"ABCD1234",questions:data.workshop_questions,step:"survey"},error:null});
+        if(p==="create")return Promise.resolve({data:{code:"A7",image:target},error:null});
+        if(p==="join"&&args.p_code!=="A7")return Promise.resolve({data:null,error:{message:"Código inválido"}});
+        if(p==="join"||p==="resume")return Promise.resolve({data:{session:"response-1",code:"A7",questions:data.workshop_questions,step:"survey"},error:null});
         window.__writes.push({action:p,payload:args.p_payload});
         if(p==="answers")return Promise.resolve({data:{session:"response-1",step:"choice",choices:data.gallery_artworks},error:null});
         if(p==="guess")return Promise.resolve({data:{session:"response-1",step:"done"},error:null});
@@ -177,15 +177,15 @@ try{
     await page.goto(host,{waitUntil:"domcontentloaded"});
     await page.locator("#describe").click();
     await page.locator(".activity-code strong").waitFor();
-    assert.equal(await page.locator(".activity-code strong").textContent(),"ABCD1234");
+    assert.equal(await page.locator(".activity-code strong").textContent(),"A7");
     assert.equal(await page.locator(".activity-original img").count(),1);
     await page.locator("#back").click();
     await page.locator("#respond").click();
-    await page.locator("#description-code").fill("FFFFFFFF");
+    await page.locator("#description-code").fill("Z9");
     await page.locator("#join-form input[type=checkbox]").check();
     await page.locator("#join-form button[type=submit]").click();
     await page.locator("#activity-error").waitFor();
-    await page.locator("#description-code").fill("ABCD1234");
+    await page.locator("#description-code").fill("A7");
     await page.locator("#join-form button[type=submit]").click();
     await page.locator("#survey").waitFor();
     assert.equal(await page.locator("#survey img").count(),0);
@@ -203,7 +203,7 @@ try{
     assert.equal(activityWrites[1].payload.artwork_id,"obra-1");
     await page.goto(host+"estatisticas.html",{waitUntil:"domcontentloaded"});
     await page.locator("#code-filter").waitFor();
-    await page.locator("#code-filter").selectOption("ABCD1234");
+    await page.locator("#code-filter").selectOption("A7");
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Segunda obra/);
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Primeira obra/);
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Diferente/);

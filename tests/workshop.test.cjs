@@ -149,3 +149,11 @@ test("Atividade por código não carrega imagem-alvo no questionário",()=>{
  assert.match(js,/rpc\("guess",null,session/);
  assert.match(presenter,/description_codes/);assert.match(presenter,/description_responses/);
 });
+
+test("Código curto, sem reaproveitar identificadores antigos",()=>{
+ const sql=fs.readFileSync("supabase/migrations/20261202224000_description_short_codes.sql","utf8");
+ assert.match(sql,/generate_series\(0,25\)/);
+ assert.match(sql,/pg_advisory_xact_lock/);
+ assert.match(sql,/not exists \(select 1 from public.description_codes/);
+ assert.match(fs.readFileSync("atividade.js","utf8"),/Ex\.: A7/);
+});
