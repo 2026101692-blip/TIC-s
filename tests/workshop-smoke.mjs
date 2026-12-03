@@ -213,6 +213,14 @@ try{
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Primeira obra/);
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Diferente/);
     assert.equal(await page.locator(".presenter-question-stats").count(),5);
+    assert.equal(await page.locator(".dashboard-image[open]").count(),0);
+    await page.locator(".dashboard-image summary").first().click();
+    assert.equal(await page.locator(".dashboard-image[open]").count(),1);
+    await page.locator(".dashboard-code summary").first().click();
+    assert.equal(await page.locator(".dashboard-vote").count(),1);
+    await page.locator(".dashboard-legend summary").first().click();
+    assert.equal(await page.locator(".dashboard-legend[open]").count(),1);
+    assert.equal(await page.locator(".dashboard-individual[open]").count(),0);
     assert.equal(errors.length,0,errors.join(" | "));
     console.log("Oficina e apresentador aprovados: "+viewport.width+"px");
     await context.close();
