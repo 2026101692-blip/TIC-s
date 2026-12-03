@@ -144,7 +144,7 @@ test("Oficina é a entrada principal, galeria secundária e títulos neutros",()
 
 test("Atividade por código não carrega imagem-alvo no questionário",()=>{
  const js=fs.readFileSync("atividade.js","utf8");
- assert.match(js,/rpc\("create"\)/);assert.match(js,/rpc\("join",code\)/);
+ assert.match(js,/rpc\("create",null,null,/);assert.match(js,/rpc\("catalogue"\)/);assert.match(js,/rpc\("join",code\)/);
  assert.match(js,/rpc\("answers",null,session,answers\)/);
  assert.match(js,/rpc\("guess",null,session/);
  assert.match(presenter,/description_codes/);assert.match(presenter,/description_responses/);
@@ -168,3 +168,5 @@ test("Administração unificada: navegação local e edição do acervo/question
 });
 
 test("Exclusão definitiva de perguntas com confirmação",()=>{assert.match(presenter,/data-delete-question/);assert.match(presenter,/window\.confirm\("Excluir definitivamente/);assert.match(presenter,/from\("workshop_questions"\)\.delete\(\)/);});
+
+test("Modalidade e obra escolhida pelo descritor, filtros e exportação",()=>{const js=fs.readFileSync("atividade.js","utf8");assert.match(js,/description_type:modality.value,artwork_id:art.value/);assert.match(presenter,/modalityFilter==="all"\|\|c.description_type===modalityFilter/);assert.match(presenter,/tipo_descricao/);});

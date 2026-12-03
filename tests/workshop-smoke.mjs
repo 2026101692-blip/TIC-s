@@ -36,7 +36,7 @@ window.supabase={createClient:function(){
     workshop_sessions:/\/(?:apresentador|estatisticas)\.html$/.test(location.pathname)?[{id:"session-id",owner_id:null,created_at:"2026-12-01T10:00:00Z"}]:[],workshop_answers:[],workshop_guesses:[]
   };
   const target=data.gallery_artworks[1];
-  data.description_codes=[{code:"A7",artwork_id:target.id,artwork_snapshot:target,created_at:"2026-12-02T12:00:00Z"}];
+  data.description_codes=[{code:"A7",description_type:"human",artwork_id:target.id,artwork_snapshot:target,created_at:"2026-12-02T12:00:00Z"}];
   data.description_responses=[{id:"response-1",code:"A7",guessed_artwork_id:"obra-1",answers:data.workshop_questions.map(q=>({question_id:q.id,prompt:q.prompt,options:q.options,selections:["A"]}))}];
   if(location.search.includes("vazio")){data.description_codes=[];data.description_responses=[];}
   function query(table){
@@ -72,7 +72,8 @@ window.supabase={createClient:function(){
     rpc(name,args={}){
       if(name==="description_activity"){
         const p=args.p_action;
-        if(p==="create")return Promise.resolve({data:{code:"A7",image:target},error:null});
+        if(p==="catalogue")return Promise.resolve({data:{artworks:data.gallery_artworks.filter(w=>w.active)},error:null});
+        if(p==="create"){const selected=data.gallery_artworks.find(w=>w.id===args.p_payload?.artwork_id);return Promise.resolve({data:{code:"A7",image:selected,description_type:args.p_payload.description_type},error:null});}
         if(p==="join"&&args.p_code!=="A7")return Promise.resolve({data:null,error:{message:"Código inválido"}});
         if(p==="join"||p==="resume")return Promise.resolve({data:{session:"response-1",code:"A7",questions:data.workshop_questions,step:"survey"},error:null});
         window.__writes.push({action:p,payload:args.p_payload});
@@ -205,7 +206,15 @@ try{
     assert.match(await page.locator(".activity-lobby h1").textContent(),/Museu das.*Percepções/);
     assert.equal(await page.locator(".activity-role").count(),2);
     await page.locator("#describe").click();
+    await page.locator("#descriptor-form").waitFor();
+    assert.equal(await page.locator('[name="description-type"]').count(),3);
+    await page.locator('[name="description-type"][value="ai"]').check();
+    await page.locator('[name="description-type"][value="human"]').check();
+    assert.equal(await page.locator('[name="description-type"]:checked').count(),1);
+    await page.locator('[name="descriptor-art"][value="obra-2"]').check();
+    await page.locator("#generate-code").click();
     await page.locator(".activity-code strong").waitFor();
+    assert.match(await page.locator(".descriptor-plaque").textContent(),/Segunda obra.*Descrição humana/);
     assert.equal(await page.locator(".activity-code strong").textContent(),"A7");
     assert.equal(await page.locator(".activity-original img").count(),1);
     assert.equal(await page.locator(".activity-original.art-frame").count(),1);
@@ -234,6 +243,11 @@ try{
     assert.equal(activityWrites[1].payload.artwork_id,"obra-1");
     await page.goto(host+"estatisticas.html",{waitUntil:"domcontentloaded"});
     await page.locator("#code-filter").waitFor();
+    await page.locator('[name="modality-filter"][value="ai"]').check();
+    assert.equal(await page.locator(".dashboard-image").count(),0);
+    await page.locator('[name="modality-filter"][value="human"]').check();
+    assert.equal(await page.locator(".dashboard-image").count(),1);
+    await page.locator('[name="modality-filter"][value="all"]').check();
     await page.locator("#code-filter").selectOption("A7");
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Segunda obra/);
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Primeira obra/);

@@ -599,3 +599,17 @@ input,textarea,select{max-width:100%}
 .config-questions{display:grid;gap:10px}.config-question{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;border:1px solid #ddd4c2;border-radius:6px;background:#fffdf8}.config-question-title{display:flex;align-items:center;gap:12px;min-width:0}.config-qnum{display:grid;place-items:center;flex:none;width:32px;height:32px;background:#e7ecdf;border-radius:4px;color:#34583e;font-weight:800}.config-question-title strong{font-size:.9rem;overflow-wrap:anywhere}.config-actions{display:flex;gap:8px;flex-wrap:wrap}
 .config-editor{padding:18px;margin-bottom:18px;border:1px solid #bcad8c;border-radius:6px;background:#f5f2e9}.config-editor h3{margin-top:0}.config-option{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;margin-bottom:8px}.config-option span{font-weight:800;color:#34583e}.config-option input{min-width:0}.config-option button{min-width:38px}
 @media(max-width:650px){.config-overview{grid-template-columns:1fr}.unified-tabs button,.config-tabs button{flex:1;padding:11px 8px;font-size:.75rem}.config-upload{padding:13px;display:grid;grid-template-columns:1fr}.config-image-tools{grid-template-columns:1fr;gap:0}.config-images{grid-template-columns:repeat(2,minmax(0,1fr))}.config-question{align-items:stretch;flex-direction:column}.config-actions button{flex:1}.config-editor{padding:12px}.config-option button{width:auto}.config-image img{height:100px}}
+
+/* Modalidades e escolha da obra */
+.description-modes,.dashboard-modality fieldset{margin:0;border:0;padding:0;min-width:0}
+.description-modes legend,.dashboard-modality legend{font-size:.83rem;font-weight:800;margin-bottom:12px}
+.description-mode-grid{display:flex;gap:10px;flex-wrap:wrap}
+.description-mode{display:flex;gap:9px;align-items:center;padding:13px 15px;border:1px solid #baa57c;border-radius:5px;cursor:pointer;font-size:.82rem;font-weight:700;min-height:48px}
+.description-mode input{width:19px;height:19px;accent-color:#356249;flex:none;margin:0}
+.description-mode:has(input:checked){background:#e7efdf;border-color:#456b4d;color:#23432d}
+.activity-choice .description-mode-grid{justify-content:center}.activity-choice .description-mode{background:#1d3025;color:#f1e5cc}
+.activity-choice .description-mode:has(input:checked){background:#d8b77b;color:#17271f;border-color:#f4d797}
+.descriptor-gallery-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;text-align:left}.descriptor-gallery-head h2{font:600 2rem "Cormorant Garamond",Georgia,serif;margin:0}.descriptor-gallery-head>span{font-size:.76rem;color:#d7c8a6}
+.descriptor-art .activity-art-plaque{text-align:left;gap:8px;letter-spacing:0;line-height:1.4}.descriptor-plaque{display:grid;gap:6px;margin:12px auto 0;max-width:600px;color:#f5e2b9}.descriptor-plaque strong{font:600 1.65rem "Cormorant Garamond",Georgia,serif}.descriptor-plaque span{font-size:.76rem;color:#dfc590}
+#generate-code{justify-self:center;min-width:min(320px,100%);margin-top:12px}.dashboard-modality{padding:16px 20px}
+@media(max-width:600px){.description-mode-grid{display:grid;grid-template-columns:1fr}.description-mode{padding:11px 13px}.dashboard-modality .description-mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-modality .description-mode{font-size:.72rem;padding:9px;gap:6px}.descriptor-gallery-head h2{font-size:1.65rem}}
