@@ -6,7 +6,7 @@
   let data=null,logged=false,working=false;
   const statisticsPage=/\/estatisticas\.html$/.test(window.location.pathname);
   let selectedStage="all";
-  const stageNames={colega:"1. Leitura da Silvia",chatgpt:"2. Audiodescrição gerada por IA",museologica:"3. Audiodescrição museológica"};
+  const stageNames={colega:"1. Audiodescrição",chatgpt:"2. Audiodescrição gerada por IA",museologica:"3. Audiodescrição museológica"};
   const stageName=stage=>stageNames[stage]||"Descrição";
   const err=e=>api.errorMessage(e);
   const eText=t=>'<div class="museum-error" role="alert">'+esc(t)+'</div>';

@@ -135,7 +135,7 @@ test("Oficina é a entrada principal, galeria secundária e títulos neutros",()
  assert.match(fs.readFileSync("backend.js","utf8"),/admin\|apresentador\|estatisticas/);
  assert.match(presenter,/comparisonHtml\(sums\)/);
  assert.match(presenter,/data-stage-filter/);
- assert.match(presenter,/Leitura da Silvia/);
+ assert.match(presenter,/colega:"1\. Audiodescrição"/);
  assert.match(presenter,/Audiodescrição gerada por IA/);
  assert.match(presenter,/Sem respostas/);
 });
