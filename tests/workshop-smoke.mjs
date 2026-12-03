@@ -40,9 +40,10 @@ window.supabase={createClient:function(){
   data.description_responses=[{id:"response-1",code:"A7",guessed_artwork_id:"obra-1",answers:data.workshop_questions.map(q=>({question_id:q.id,prompt:q.prompt,options:q.options,selections:["A"]}))}];
   if(location.search.includes("vazio")){data.description_codes=[];data.description_responses=[];}
   function query(table){
-    let filters=[],newRows=null,patch=null;
+    let filters=[],newRows=null,patch=null,removing=false;
     function run(single){
       const records=(data[table]||[]).filter(r=>filters.every(([k,v])=>r[k]===v));
+      if(removing){data[table]=data[table].filter(r=>!records.includes(r));return {data:null,error:null};}
       if(newRows){
         const rows=newRows.map(r=>({...r,id:r.id||"session-id"}));
         data[table].push(...rows);
@@ -54,7 +55,7 @@ window.supabase={createClient:function(){
     }
     const q={
       select(){return q},eq(k,v){filters.push([k,v]);return q},order(){return q},range(){return q},
-      insert(r){newRows=Array.isArray(r)?r:[r];return q},update(r){patch=r;return q},
+      insert(r){newRows=Array.isArray(r)?r:[r];return q},update(r){patch=r;return q},delete(){removing=true;return q},
       single(){return Promise.resolve(run(true))},maybeSingle(){return Promise.resolve(run(true))},
       then(ok,bad){return Promise.resolve(run(false)).then(ok,bad)}
     };
@@ -185,6 +186,13 @@ try{
     assert.equal(await page.locator(".config-question").count(),6);
     await page.locator(".config-question").filter({hasText:"Uma pergunta de teste?"}).locator("[data-toggle-question]").click();
     await page.locator(".config-question").filter({hasText:"Uma pergunta de teste?"}).filter({hasText:"Arquivada"}).waitFor();
+    page.once("dialog",d=>d.dismiss());
+    await page.locator(".config-question").filter({hasText:"Uma pergunta de teste?"}).locator("[data-delete-question]").click();
+    assert.equal(await page.locator(".config-question").filter({hasText:"Uma pergunta de teste?"}).count(),1);
+    page.once("dialog",d=>d.accept());
+    await page.locator(".config-question").filter({hasText:"Uma pergunta de teste?"}).locator("[data-delete-question]").click();
+    await page.locator(".config-question").filter({hasText:"Uma pergunta de teste?"}).waitFor({state:"detached"});
+    assert.equal(await page.locator(".config-question").count(),5);
     const originalUrl=page.url().split("#")[0];
     await page.locator('[data-panel-tab="stats"]').click();
     await page.locator(".dashboard-grid").waitFor();

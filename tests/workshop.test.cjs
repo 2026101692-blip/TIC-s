@@ -166,3 +166,5 @@ test("Administração unificada: navegação local e edição do acervo/question
  assert.match(presenter,/workshop_questions"\)\.insert/);
  assert.match(presenter,/active:!w\.active/);
 });
+
+test("Exclusão definitiva de perguntas com confirmação",()=>{assert.match(presenter,/data-delete-question/);assert.match(presenter,/window\.confirm\("Excluir definitivamente/);assert.match(presenter,/from\("workshop_questions"\)\.delete\(\)/);});
