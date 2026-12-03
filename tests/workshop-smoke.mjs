@@ -16,7 +16,7 @@ await new Promise(done=>server.listen(0,"127.0.0.1",done));
 const host="http://127.0.0.1:"+server.address().port+"/";
 const questionSql=await readFile(resolve(base,"supabase/migrations/20261201221000_oficina_cinco_questoes.sql"),"utf8");
 const completeQuestions=JSON.parse(questionSql.split("$questionario$")[1]).map(q=>({...q,id:"q"+q.position,active:true}));
-const fake=`
+const fake=String.raw`
 window.__writes=[];
 window.supabase={createClient:function(){
   const data={
@@ -175,10 +175,14 @@ try{
     assert.match(await page.locator(".presenter-table-wrap").textContent(),/Participante 1/);
     assert.doesNotMatch(await page.locator(".presenter-table-wrap").textContent(),/Pessoa teste/);
     await page.goto(host,{waitUntil:"domcontentloaded"});
+    await page.locator(".activity-lobby h1").waitFor();
+    assert.match(await page.locator(".activity-lobby h1").textContent(),/Museu das.*Percepções/);
+    assert.equal(await page.locator(".activity-role").count(),2);
     await page.locator("#describe").click();
     await page.locator(".activity-code strong").waitFor();
     assert.equal(await page.locator(".activity-code strong").textContent(),"A7");
     assert.equal(await page.locator(".activity-original img").count(),1);
+    assert.equal(await page.locator(".activity-original.art-frame").count(),1);
     await page.locator("#back").click();
     await page.locator("#respond").click();
     await page.locator("#description-code").fill("Z9");
@@ -188,6 +192,7 @@ try{
     await page.locator("#description-code").fill("A7");
     await page.locator("#join-form button[type=submit]").click();
     await page.locator("#survey").waitFor();
+    assert.equal(await page.locator(".activity-progress [aria-current=step]").textContent(),"2Percepção");
     assert.equal(await page.locator("#survey img").count(),0);
     assert.equal(await page.locator("#survey fieldset").count(),5);
     for(const q of completeQuestions)await page.locator('input[name="q-'+q.id+'"]').first().check();

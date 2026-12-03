@@ -436,3 +436,103 @@ input,textarea,select{max-width:100%}
 .activity-thumb{width:84px;height:64px;object-fit:contain;display:block;margin-bottom:5px}
 .activity-result-image{display:flex;align-items:center;gap:12px;margin:12px 0}
 @media(max-width:600px){.activity-role-grid{grid-template-columns:1fr}.activity-role{padding:20px}}
+
+/* Museu das Percepções — identidade do percurso por código.
+   Escopo restrito às páginas da atividade, sem alterar a administração. */
+.activity-museum{--museum-brass:#d5b579;--museum-cream:#f6e9d0;--museum-wine:#661b2a;--museum-green:#17271f}
+.activity-museum .museum-header,.activity-museum .museum-footer{background:#111d17;border-color:#bda16c40}
+.activity-museum .museum-footer a{font-size:.68rem;color:#c9b98d}
+.activity-lobby{position:relative;isolation:isolate;overflow:hidden;flex:1;display:grid;place-items:center;min-height:calc(100svh - 145px);padding:clamp(40px,6vw,92px) 22px 55px;background:radial-gradient(ellipse at 50% 24%,#52604b 0%,#2b3c2e 35%,#15251d 70%,#0b1510 100%)}
+.activity-lobby:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#080d0b95,transparent 24%,transparent 76%,#080d0b95),repeating-linear-gradient(90deg,transparent 0 19.8%,#b7ad7822 20%,#10181040 20.6%,transparent 21.4%)}
+.activity-lobby:after{content:"";position:absolute;z-index:-1;inset:auto 0 0;height:16%;background:linear-gradient(180deg,#292e20,#121a13);border-top:4px double #a6915c77}
+.lobby-architecture{position:absolute;z-index:-1;inset:5% 4% 15%;display:flex;justify-content:space-between;align-items:stretch;pointer-events:none}
+.lobby-architecture i{width:20%;border:12px double #b0976352;border-radius:48% 48% 0 0;background:#10191222;box-shadow:inset 0 0 70px #10181055}
+.lobby-architecture i:nth-child(2){width:51%;border-color:#cbb47c66;box-shadow:0 0 0 10px #15231a50,inset 0 0 80px #d7c99516}
+.lobby-content{width:min(900px,100%);text-align:center;position:relative}
+.lobby-content .museum-kicker{color:#e5cda0;letter-spacing:.22em;margin-bottom:12px}
+.lobby-ornament{font-size:1.5rem;color:#e4c78e;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;gap:16px}
+.lobby-ornament:before,.lobby-ornament:after{content:"";height:1px;width:55px;background:linear-gradient(90deg,transparent,#c6a76c)}
+.lobby-ornament:after{transform:rotate(180deg)}
+.lobby-content h1{font:500 clamp(4rem,8vw,7.5rem)/.83 "Cormorant Garamond",Georgia,serif;letter-spacing:-.035em;color:#fbf2df;margin:0;text-shadow:0 6px 30px #0b150e88}
+.lobby-content h1 em{color:#e6c88f;font-weight:500}
+.lobby-intro{font:italic 500 clamp(1.35rem,3vw,2.1rem)/1.4 "Cormorant Garamond",Georgia,serif;color:#f0e4c9;margin:24px 0 4px}
+.lobby-question,.lobby-note{font-size:.84rem;color:#d6d8c8;line-height:1.6}
+.activity-museum .activity-role-grid{max-width:750px;margin:28px auto 0;gap:20px}
+.activity-museum .activity-role{position:relative;overflow:hidden;min-width:0;min-height:218px;padding:23px 27px;display:grid;grid-template-columns:1fr auto;gap:9px 14px;background:linear-gradient(145deg,#374737,#1b2c22);border:1px solid #b6a06a;border-radius:4px;color:#f4ead5;box-shadow:inset 0 0 0 5px #16231b77,0 14px 35px #0b100d66;transition:transform .22s,border-color .22s,background .22s}
+.activity-museum .activity-role:nth-child(2){background:linear-gradient(145deg,#592e33,#342127)}
+.activity-museum .activity-role:hover:not(:disabled){transform:translateY(-4px);border-color:#f1d39a}
+.activity-museum .activity-role .role-number{font-size:.66rem;letter-spacing:.17em;text-transform:uppercase;color:#e5c88f;align-self:center}
+.role-icon{grid-column:2;grid-row:1/3;width:52px;height:52px;color:#e3c58c;align-self:center}
+.role-icon svg{display:block;width:100%;height:100%}
+.activity-museum .activity-role strong{font:600 2.65rem/.9 "Cormorant Garamond",Georgia,serif;color:#fff0d6;grid-column:1}
+.activity-museum .activity-role .role-copy{grid-column:1/-1;font-size:.88rem;color:#e2ded0;line-height:1.65;max-width:250px}
+.activity-museum .activity-role .role-cta{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding-top:13px;margin-top:4px;border-top:1px solid #ddc78e55;color:#f2d9a4;font-size:.75rem;font-weight:700}
+.role-cta b{font-size:1.2rem}
+.lobby-note{font-size:.72rem;letter-spacing:.06em;color:#c2c8b6;margin:24px 0 0}
+.activity-museum .activity-scene{padding:clamp(25px,5vw,65px) clamp(14px,3vw,36px) 75px;background:radial-gradient(ellipse at 50% 6%,#52604b,#25382a 48%,#111d16 100%)}
+.activity-museum .activity-scene .workshop-panel{border-radius:4px;border:1px solid #c3ac7c;box-shadow:0 22px 70px #07100980;position:relative}
+.activity-museum .activity-scene h1:focus{outline:none!important}
+.activity-museum .activity-scene .workshop-panel:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,#86663c,#e3c78e,#86663c)}
+.activity-museum .activity-scene .museum-btn.secondary{color:#314631;border-color:#a79773}
+.activity-museum .activity-scene .museum-btn.secondary:hover{background:#e8e2d2}
+.activity-museum .activity-exhibit .workshop-panel,.activity-museum .activity-choice .workshop-panel{background:transparent;border:0;box-shadow:none;color:#f2e7d2;max-width:1250px;width:100%;padding:clamp(12px,2.5vw,30px);text-align:center}
+.activity-museum .activity-exhibit .workshop-panel:before,.activity-museum .activity-choice .workshop-panel:before{display:none}
+.activity-museum .activity-exhibit h1,.activity-museum .activity-choice h1{color:#f6e7ca}
+.activity-museum .activity-exhibit .museum-kicker,.activity-museum .activity-choice .museum-kicker{color:#e3c78e}
+.activity-museum .activity-exhibit .workshop-subtitle,.activity-museum .activity-choice .workshop-subtitle{color:#e0dfd0;margin-inline:auto}
+.activity-exhibit>.workshop-panel>.activity-exhibit{position:relative;isolation:isolate;padding:22px 12px 25px}
+.activity-museum .activity-original{max-width:100%;width:fit-content}
+.activity-museum .activity-original img{width:auto;max-width:100%;height:auto;max-height:53vh;min-height:0}
+.activity-museum .activity-code{max-width:400px;margin:22px auto 0;background:#18291f;border:1px solid #baa16d;border-radius:3px;box-shadow:0 5px 22px #090f0b77;padding:17px 22px;color:#f1e6cd;gap:6px}
+.activity-museum .activity-code>span{text-transform:uppercase;font-size:.68rem;letter-spacing:.2em;color:#e6c994;font-weight:800}
+.activity-museum .activity-code strong{font:600 clamp(3.3rem,10vw,5.5rem)/1 "Cormorant Garamond",Georgia,serif;color:#f5dcaa;letter-spacing:.12em;padding-left:.12em}
+.activity-museum .activity-code p{font-size:.76rem;color:#e0daca;margin:3px 0 9px}
+.activity-museum .activity-exhibit .museum-btn.secondary{color:#f3e5cb}
+.activity-museum .activity-join .workshop-panel{max-width:610px;padding:clamp(25px,5vw,48px)}
+.activity-museum #description-code{font:600 2.6rem/1.25 "Cormorant Garamond",Georgia,serif;letter-spacing:.12em;text-align:center;text-transform:uppercase;min-height:76px;background:#fffcf5;border:1px solid #b9a477}
+.activity-progress{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 28px;padding-bottom:12px;border-bottom:1px solid #b8a57477}
+.activity-progress span{font-size:.74rem;display:flex;align-items:center;gap:7px;color:#6e7167;font-weight:600}
+.activity-progress span i{font-style:normal;width:24px;height:24px;border:1px solid #ad9c78;border-radius:50%;display:grid;place-items:center;flex:none}
+.activity-progress .current{color:#35543a;font-weight:800}.activity-progress .current i,.activity-progress .passed i{background:#35543a;color:#fff;border-color:#35543a}
+.activity-choice .activity-progress span{color:#d9d4c5}.activity-choice .activity-progress .current{color:#ffe0a8}.activity-choice .activity-progress .current i{background:#d8b77b;color:#1d2b20;border-color:#d8b77b}
+.activity-survey .workshop-panel{max-width:870px}.activity-survey .form-question legend{font-size:1.06rem;line-height:1.6}
+.activity-survey .workshop-answer{min-height:49px}.activity-survey .workshop-answer span{font-size:.93rem}
+.activity-museum .activity-choice .workshop-choice-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:20px}
+.activity-museum .activity-choice .workshop-art-option{background:#18261d;border:1px solid #8c7853;padding:10px;border-radius:3px;box-shadow:0 6px 20px #0a130c80}
+.activity-museum .activity-choice .workshop-art-frame{background:#101a13;border:7px ridge #b49a62;min-height:130px;aspect-ratio:4/3}
+.activity-museum .activity-choice .workshop-art-option input{top:16px;left:16px;accent-color:#26603b;z-index:2}
+.activity-museum .activity-choice .workshop-art-option:has(input:checked){border-color:#ffe1a1;box-shadow:0 0 0 3px #dfbf78,0 9px 28px #09140c}
+.activity-art-plaque{display:flex;justify-content:space-between;align-items:center;color:#e9d7af;padding:12px 3px 2px;font-size:.73rem;letter-spacing:.08em}
+.activity-selected{opacity:0;font-weight:800;color:#ffe1a1}.workshop-art-option:has(input:checked) .activity-selected{opacity:1}
+.activity-choice #choice>.museum-btn{justify-self:center;min-width:min(320px,100%);margin-top:18px}
+.activity-museum .activity-finish .workshop-panel{max-width:670px;text-align:center;border:8px double #b69b61;padding:48px 30px}
+.activity-finish .workshop-subtitle{margin-inline:auto}.activity-finish-seal{display:grid;place-items:center;width:90px;height:90px;margin:25px auto;border:3px double #b49b68;border-radius:50%;color:#98783f;font-size:2.7rem;background:#efe5ce}
+.activity-museum .museum-transition{background:transparent}
+.activity-museum .museum-transition .moving-gallery{display:none}
+.activity-museum .transition-curtain{width:52%;background:repeating-linear-gradient(90deg,#3d0a16 0%,#8d263a 7%,#5b1021 15%,#32101a 20%,#a33346 26%,#4d101e 34%);box-shadow:inset 0 0 60px #1b040b95;border-color:#c19c60;border-width:6px}
+.activity-museum .museum-transition.active .curtain-left{animation:activity-curtain-left 1.2s cubic-bezier(.55,.05,.25,1) both}
+.activity-museum .museum-transition.active .curtain-right{animation:activity-curtain-right 1.2s cubic-bezier(.55,.05,.25,1) both}
+.activity-museum .museum-transition.active .transition-caption{animation:activity-caption 1.1s ease both;bottom:44%;padding:0 22px}
+@keyframes activity-curtain-left{0%,16%{transform:translateX(0)}100%{transform:translateX(-105%)}}
+@keyframes activity-curtain-right{0%,16%{transform:translateX(0)}100%{transform:translateX(105%)}}
+@keyframes activity-caption{0%{opacity:0}15%,40%{opacity:1}90%,100%{opacity:0}}
+@media(max-width:600px){
+ .activity-lobby{padding:36px 16px 28px;min-height:0}
+ .lobby-content h1{font-size:clamp(3.6rem,14vw,5rem)}
+ .lobby-content .museum-kicker{font-size:.61rem;letter-spacing:.14em}
+ .lobby-intro{margin:18px 0 4px}.lobby-question{margin:8px 0}
+ .activity-museum .activity-role-grid{grid-template-columns:1fr;gap:12px;margin-top:20px}
+ .activity-museum .activity-role{min-height:0;padding:18px 20px;gap:6px 12px}
+ .activity-museum .activity-role strong{font-size:2.3rem}.role-icon{width:44px;height:44px}
+ .activity-museum .activity-role .role-copy{max-width:none;font-size:.8rem}.activity-museum .activity-role .role-cta{padding-top:9px}
+ .lobby-note{margin-top:17px}.lobby-architecture i{border-width:5px}
+ .activity-museum .activity-scene{padding:20px 10px 45px}
+ .activity-museum .activity-scene .workshop-panel{padding:22px 15px}
+ .activity-museum .activity-exhibit .workshop-panel,.activity-museum .activity-choice .workshop-panel{padding:12px 5px}
+ .activity-museum .activity-choice .workshop-choice-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .activity-museum .activity-choice .workshop-art-option{padding:7px}
+ .activity-museum .activity-choice .workshop-art-frame{border-width:5px;min-height:0}
+ .activity-museum .activity-choice .workshop-art-option input{top:11px;left:11px}
+ .activity-progress{gap:4px;margin-bottom:18px}.activity-progress span{font-size:.66rem;gap:5px}.activity-progress span i{width:21px;height:21px}
+ .activity-museum .activity-finish .workshop-panel{padding:32px 18px}
+}
